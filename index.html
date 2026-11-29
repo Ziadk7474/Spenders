@@ -30780,6 +30780,8 @@ AMCViewport.onSettle(function(){
     if(instant){ void k.offsetWidth; noAnim(k, false); }
   }
   /* moving on screen: ease-in-out, 260ms; the press: 150ms ease-out with no bounce (m31 motion rules) */
+  /* (Nov 30) the glass slider tells us where the pill was let go, so a redrawn switch starts there */
+  M8.segMem = function(c, t){ try{ var k = c && (c.__g22key || keyOf(c)); if(k && t) mem[k] = { x:t.offsetLeft, y:t.offsetTop, w:t.offsetWidth, h:t.offsetHeight }; }catch(e){} };
   var EASE = 'cubic-bezier(.77,0,.175,1)';
   var TR = 'transform .26s ' + EASE + ', width .26s ' + EASE + ', height .26s ' + EASE + ', background-color .15s ease, opacity .15s ease, scale .15s cubic-bezier(.32,.72,0,1), box-shadow .15s ease';
   /* set inline (with !important) so no older "transition:none" rule can switch the slide off */
@@ -31745,8 +31747,11 @@ AMCViewport.onSettle(function(){
   function lensOn(g){
     clearTimeout(g.__m23t); g.classList.add('m23-lens');
     var k = knobFor(g); if(!k) return;
+    /* (Nov 30) on/off switches: the knob itself turns into a light glass capsule (CSS, m43) — the floating
+       lens looked like an orange blob with a dark rim on the phone */
+    if(g.classList.contains('m22-sw') || g.classList.contains('ios-tgl-track')) return;
     var f = floatFor(g);
-    if(g.classList.contains('m22-sw') || g.classList.contains('ios-tgl-track')){
+    if(false){
       f.show(k, 52, 36, 18, { M:12, out:true, mag:1.16, A:10, B:13, k:2.3, chroma:0.2, soft:0.35, eb:1.3, ez:1.15, sat:1.5, bright:1.05, light:0.9 });
     } else {
       var w = k.offsetWidth, h = k.offsetHeight; if(!w || !h) return;
@@ -31764,7 +31769,7 @@ AMCViewport.onSettle(function(){
     var g = e.target.closest && glassOf(e.target); if(!g) return;
     held = g; lensOn(g);
   }, true);
-  ['pointerup', 'pointercancel'].forEach(function(ev){ document.addEventListener(ev, function(){ if(held){ lensOff(held, 480); held = null; } }, true); });
+  ['pointerup', 'pointercancel'].forEach(function(ev){ document.addEventListener(ev, function(){ if(held){ lensOff(held, held.classList.contains('m10-sw') ? 480 : 140); held = null; } }, true); });
 
   /* ══ 1d · EVERY SEGMENTED SWITCH IS THE SAME LIQUID GLASS SLIDER AS THE TAB BAR ═══════
      Purchase / Sales (top and Home), Auto / Manual, Month / Year, report tabs …
@@ -31810,6 +31815,23 @@ AMCViewport.onSettle(function(){
     if(c.isConnected){ c.style.scale = (1 + 0.03 * Math.max(0, gB.x)).toFixed(4); GS.r = c.getBoundingClientRect(); GS.s = GS.r.width / (c.offsetWidth || 1); }
     var r = GS.r, s = GS.s || 1;
     /* the pill and the drop never show together (that looked like two pills when you let go) */
+    if(GS.pm){
+      /* (Nov 30) pill mode: the pill under the words is the drop — the words stay on top, sharp, and
+         there is only ever one pill (the page-level lens left blank words and two pills on the phone) */
+      var k2 = GS.k;
+      if(k2 && k2.isConnected){
+        var pw = bw + 10 * p - 6 * e, ph = bh + 4 * p + 4 * e;
+        k2.style.setProperty('transition', 'background-color .18s ease, box-shadow .18s ease', 'important');
+        k2.style.setProperty('opacity', '1', 'important');
+        k2.style.width = pw.toFixed(2) + 'px'; k2.style.height = ph.toFixed(2) + 'px';
+        k2.style.transform = 'translate3d(' + (gX.x - pw / 2).toFixed(2) + 'px,' + (GS.cy - ph / 2).toFixed(2) + 'px,0)';
+        k2.classList.toggle('m43-drop', p > 0.3);
+      }
+      gsLens.style.visibility = 'hidden';
+      if(c.isConnected) c.classList.toggle('m23-live', p > 0.25);
+      if(GS.end && !gsSys.raf){ var f0 = GS.end; GS.end = null; f0(); }
+      return;
+    }
     if(GS.k && GS.k.isConnected) GS.k.style.setProperty('opacity', (1 - ss(0, 0.14, p)).toFixed(3), 'important');
     var cs = gsLens.children;
     if(p < 0.004 || !r){ gsLens.style.visibility = 'hidden'; }
@@ -31828,6 +31850,13 @@ AMCViewport.onSettle(function(){
     var c = GS.c;
     if(c){ c.style.removeProperty('scale'); c.classList.remove('m23-live'); }
     if(GS.k) GS.k.style.removeProperty('opacity');
+    if(GS.pm && GS.k){
+      var k3 = GS.k, a3 = (GS.b || []).filter(gsOn)[0];
+      k3.classList.remove('m43-drop');
+      if(a3 && k3.isConnected){ k3.style.width = a3.offsetWidth + 'px'; k3.style.height = a3.offsetHeight + 'px'; k3.style.transform = 'translate3d(' + a3.offsetLeft + 'px,' + a3.offsetTop + 'px,0)'; }
+      if(GS.tr != null){ if(GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition'); }
+    }
+    GS.pm = false; GS.tr = null;
     gsLens.style.visibility = 'hidden';
     GS.c = null;
   }
@@ -31853,6 +31882,7 @@ AMCViewport.onSettle(function(){
     var cr = c.getBoundingClientRect(), s = cr.width / (c.offsetWidth || 1);
     var fx = (e.clientX - cr.left) / s - c.clientLeft;
     GS.b = b; GS.k = k;
+    if(!GS.pm || GS.c !== c){ GS.pm = k.classList.contains('m22-k'); GS.tr = GS.pm ? [k.style.getPropertyValue('transition'), k.style.getPropertyPriority('transition')] : null; }
     var t = gsNear(fx), a = b.filter(gsOn)[0] || t;
     GS.bh = t.offsetHeight; GS.cy = t.offsetTop + t.offsetHeight / 2;
     gsBuild(t.offsetWidth, t.offsetHeight);
@@ -31892,7 +31922,8 @@ AMCViewport.onSettle(function(){
     if(t){
       gX.to = gsMid(t); gW.to = t.offsetWidth; gE.to = 0;
       gsSwallow = performance.now() + 450; gsUpXY = e ? [e.clientX, e.clientY] : null;
-      if(!gsOn(t)){ gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
+      if(GS.pm && M8.segMem) M8.segMem(GS.c, t);
+      if(!gsOn(t)){ if(!GS.pm) gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
     }
     gsSink(0);
   }
@@ -31968,7 +31999,7 @@ AMCViewport.onSettle(function(){
       D.b.forEach(function(q){ var d = Math.abs(q.offsetLeft + q.offsetWidth / 2 - mid); if(d < bd){ bd = d; best = q; } });
       if(best !== D.near){ D.near = best; if(D.k.classList.contains('m22-k')) D.k.style.width = best.offsetWidth + 'px'; }
     } else {
-      if(!D.T){ var tw = D.g.clientWidth || 51, th = D.g.clientHeight || 31; D.T = Math.max(8, tw - 4 - (tw >= 60 ? 37 : th - 4)); }
+      if(!D.T){ var tw = D.g.clientWidth || 51, th = D.g.clientHeight || 31; D.T = Math.max(8, D.g.classList.contains('m10-sw') ? tw - 4 - 37 : tw - 4 - (tw >= 60 ? 37 : th - 4) - 4); }
       D.p = rubber((D.on ? D.T : 0) + dx, 0, D.T);
       D.g.style.setProperty('--m23-kx', D.p.toFixed(2) + 'px');
     }
@@ -31990,7 +32021,7 @@ AMCViewport.onSettle(function(){
         if(t && !isOn(t)) press(t);
       }
     } else {
-      var want = d.p > (d.T || 20) / 2;
+      var want = d.p > (d.T || 12) / 2;
       d.g.style.removeProperty('--m23-kx');
       if(want !== d.on){ var inp = d.g.classList.contains('ios-tgl-track') && d.g.parentNode.querySelector('input'); press(inp || d.g); }
     }
@@ -35848,5 +35879,28 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ anim
   };
 })();
 </script>
+<style id="m43-css">
+/* M43 · Switches like iOS (Nov 30)
+   On / off: while you touch it the knob stretches into a light glass capsule (the track colour shows
+   softly through), slides with a little spring, and turns back into the white knob when you let go.
+   Segmented: the pill itself becomes the drop (code in 1d), words stay sharp on top of it.
+   Count badge: a true circle with the number in the middle. */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transition:transform .34s cubic-bezier(.3,1.3,.5,1), width .22s cubic-bezier(.3,1.3,.5,1), height .22s cubic-bezier(.3,1.3,.5,1), margin .22s cubic-bezier(.3,1.3,.5,1), background-color .18s ease, box-shadow .18s ease !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.m23-lens > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track.m23-lens:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ width:calc(100% - 14px) !important; max-width:45px; height:calc(100% + 2px) !important; margin:-3px 0 0 -4px !important; scale:1 !important; border-radius:999px !important;
+  background:rgba(255,255,255,.6) !important; -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06); backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 4px 12px -3px rgba(0,0,0,.24), 0 1px 2px rgba(0,0,0,.08) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens:not(.m23-drag) > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl input:checked ~ .ios-tgl-track.m23-lens:not(.m23-drag):not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transform:translateX(18px) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-sw.m23-lens > i{ background:rgba(255,255,255,.42) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 4px 12px -3px rgba(0,0,0,.5) !important; }
+
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k.m43-drop{ background:rgba(255,255,255,.55) !important; background-image:none !important;
+  -webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.05); backdrop-filter:blur(2px) saturate(1.7) brightness(1.05);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 8px 20px -8px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.08) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-glide > .m22-k.m43-drop{ background:rgba(255,255,255,.16) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 8px 20px -8px rgba(0,0,0,.6) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k ~ *{ position:relative; z-index:1; }
+
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt{ display:inline-flex !important; align-items:center; justify-content:center; box-sizing:border-box; min-width:18px; height:18px; padding:0 4px !important; margin-left:4px;
+  border-radius:9px; font:700 10.5px/1 var(--k-font) !important; font-variant-numeric:tabular-nums; letter-spacing:-.02em; vertical-align:1px; text-align:center; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt[hidden]{ display:none !important; }
+</style>
 </body>
 </html>
