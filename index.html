@@ -35160,6 +35160,11 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button, html:not(#_#_#_#_) 
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.hit, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb.hit{ transform:scale(.94) !important; animation:none !important; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.p:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.p.hit, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb.hit{ background:#d9d9de; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p).hit{ background:rgba(255,255,255,.26); }
+/* the camera strip when the page is scrolled (full screen only) */
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-top{ position:fixed; left:0; right:0; top:0; height:0; z-index:2147482980; pointer-events:none; opacity:0; transition:opacity .2s ease !important; background:linear-gradient(180deg, #fff 0, #fff var(--m41-ti, 0px), rgba(255,255,255,0) 100%); }
+html:not(#_#_#_#_) body:not(#_#_#_#_).dark-mode #m41-top{ background:linear-gradient(180deg, #151517 0, #151517 var(--m41-ti, 0px), rgba(21,21,23,0) 100%); }
+html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; }
+@media print{ #m41-top{ display:none !important; } }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -35251,7 +35256,8 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html
       g.hd = 0; g.hx = vw / 2; g.H = 36; g.top = t + (coarse.matches ? 6 : 12); g.hy = g.top + g.H / 2;
     }
     D.body.classList.toggle('m41-cam', cam);
-    G = g; return g;
+    G = g; if(typeof topBand === 'function') try{ topBand(); }catch(e){}
+    return g;
   }
   function rest(){   /* the island at rest: the camera itself (or a small dot in the middle) */
     if(G.cam) return { x:G.hx - G.hd / 2, y:G.hy - G.hd / 2, w:G.hd, h:G.hd, r:G.hd / 2 };
@@ -35790,31 +35796,13 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html
   [].forEach.call(D.querySelectorAll('meta[name="theme-color"]'), function(m){ new MutationObserver(tint).observe(m, { attributes:true, attributeFilter:['content'] }); });
   W.addEventListener('resize', function(){ setTimeout(tint, 150); });
 
-  /* ── coming back from Recents: sometimes Android hides the status bar but leaves the app below an
-        empty strip (Chrome forgets the camera area). Switching the camera setting off and on again
-        makes Chrome lay the app out under the camera again. Only runs in full screen, and only when
-        the strip is really missing. ── */
-  var vpm = D.querySelector('meta[name="viewport"]'), nudging = false, healT = 0, healN = 0;
-  function insetsAll(){ var c = getComputedStyle(probe); return (parseFloat(c.paddingTop) || 0) + (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0); }
-  function heal(){
-    if(nudging || !vpm || !isAndroid || !W.matchMedia('(display-mode: fullscreen)').matches) return;
-    if(D.visibilityState !== 'visible' || insetsAll() > 0) return;
-    var now = Date.now(); if(now - healT > 4000){ healT = now; healN = 0; } if(++healN > 3) return;
-    var v = vpm.getAttribute('content') || ''; if(!/viewport-fit=cover/.test(v)) return;
-    nudging = true;
-    vpm.setAttribute('content', v.replace('viewport-fit=cover', 'viewport-fit=auto'));
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
-      vpm.setAttribute('content', v); nudging = false;
-      setTimeout(function(){ geo(); if(!open) jump(rest()); }, 250);
-    }); });
-  }
-  function healSoon(){ [350, 1200, 2600].forEach(function(t){ setTimeout(heal, t); }); }
-  D.addEventListener('visibilitychange', function(){ if(D.visibilityState === 'visible') healSoon(); });
-  W.addEventListener('pageshow', healSoon); W.addEventListener('focus', healSoon);
-  healSoon();
+  /* ── full screen: when the page scrolls, content would slide up behind the camera. A soft band in
+        the page colour sits in the camera strip so content fades out under it instead ── */
+  var topB = D.createElement('div'); topB.id = 'm41-top'; topB.setAttribute('aria-hidden', 'true'); D.body.appendChild(topB);
+  function topBand(){ topB.style.height = (G.cam ? G.inset + 8 : 0) + 'px'; topB.style.setProperty('--m41-ti', (G.cam ? G.inset : 0) + 'px'); }
 
   /* ── start ── */
-  geo(); jump(rest()); watch(); tint();
+  geo(); topBand(); jump(rest()); watch(); tint();
   setTimeout(watch, 1200);
   if(D.readyState === 'complete') setTimeout(hookUnlock, 400); else W.addEventListener('load', function(){ setTimeout(hookUnlock, 400); });
 
