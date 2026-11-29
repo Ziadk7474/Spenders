@@ -12838,7 +12838,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
 <div class="modal-overlay" id="cheque-modal" style="display:none;align-items:center;justify-content:center">
   <div class="modal" style="max-width:540px;width:100%">
     <div class="modal-header">
-      <h2 id="cheque-modal-title">Add Cheque</h2>
+      <h2 id="cheque-modal-title">Add cheque</h2>
       <button class="modal-close" onclick="closeChequeModal()">×</button>
     </div>
     <div class="modal-body">
@@ -12858,14 +12858,14 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
       </div>
       <div class="form-group"><label>Note (optional)</label><input type="text" id="chq-note" placeholder="e.g. rent, salary, party payment…"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)">
-        <span style="font-size:13px;font-weight:700;color:var(--t1)">Mark as Cleared</span>
+        <span style="font-size:13px;font-weight:700;color:var(--t1)">Mark as cleared</span>
         <input type="checkbox" id="chq-cleared" style="width:20px;height:20px;accent-color:var(--gold2)">
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-danger" id="chq-delete-btn" style="display:none;margin-right:auto" onclick="deleteChequeConfirm()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
       <button class="btn btn-ghost" onclick="closeChequeModal()">Cancel</button>
-      <button class="btn btn-success" onclick="saveCheque()">Save Cheque</button>
+      <button class="btn btn-success" onclick="saveCheque()">Save cheque</button>
     </div>
   </div>
 </div>
@@ -12898,7 +12898,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
 <div class="modal-overlay" id="payment-modal" style="display:none;align-items:center;justify-content:center">
   <div class="modal" style="max-width:720px;width:100%">
     <div class="modal-header">
-      <h2 id="pm-modal-title">Record Payment</h2>
+      <h2 id="pm-modal-title">Record payment</h2>
       <button class="modal-close" onclick="closePaymentModal()">×</button>
     </div>
     <div class="modal-body" style="padding:0">
@@ -12959,8 +12959,8 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
           <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px">Invoice Allocation</div>
           <div class="alloc-seg">
-            <button type="button" id="pm-mode-auto" class="alloc-seg-btn on" onclick="allocSetMode('pm','auto')">Auto Allocate</button>
-            <button type="button" id="pm-mode-manual" class="alloc-seg-btn" onclick="allocSetMode('pm','manual')">Allocate Manually</button>
+            <button type="button" id="pm-mode-auto" class="alloc-seg-btn on" onclick="allocSetMode('pm','auto')">Auto allocate</button>
+            <button type="button" id="pm-mode-manual" class="alloc-seg-btn" onclick="allocSetMode('pm','manual')">Allocate manually</button>
           </div>
         </div>
         <div id="pm-auto-wrap"></div>
@@ -12978,7 +12978,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closePaymentModal()">Cancel</button>
-      <button class="btn btn-success" style="min-width:160px" onclick="savePayment()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Payment</button>
+      <button class="btn btn-success" style="min-width:160px" onclick="savePayment()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save payment</button>
     </div>
   </div>
 </div>
@@ -13026,8 +13026,8 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
           <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px">Invoice Allocation</div>
           <div class="alloc-seg">
-            <button type="button" id="ep-mode-auto" class="alloc-seg-btn on" onclick="allocSetMode('ep','auto')">Auto Allocate</button>
-            <button type="button" id="ep-mode-manual" class="alloc-seg-btn" onclick="allocSetMode('ep','manual')">Allocate Manually</button>
+            <button type="button" id="ep-mode-auto" class="alloc-seg-btn on" onclick="allocSetMode('ep','auto')">Auto allocate</button>
+            <button type="button" id="ep-mode-manual" class="alloc-seg-btn" onclick="allocSetMode('ep','manual')">Allocate manually</button>
           </div>
         </div>
         <div id="ep-auto-wrap"></div>
@@ -17009,7 +17009,7 @@ function openPaymentModal(preParty) {
   clearLedgerCache();
   populateAllDropdowns();
   const sales = DB.mode==='sales';
-  document.getElementById('pm-modal-title').textContent = sales ? 'Record Receipt' : 'Record Payment';
+  document.getElementById('pm-modal-title').textContent = sales ? 'Record receipt' : 'Record payment';
   document.getElementById('lbl-pm-party').textContent = sales ? 'Customer Name *' : 'Party Name *';
   document.getElementById('pm-date').value   = today();
   document.getElementById('pm-amount').value = '';
@@ -17128,7 +17128,7 @@ function openEditPayment(id) {
   if(!p) return;
   _editPayId = id;
   const sales=DB.mode==='sales';
-  document.getElementById('ep-modal-title').textContent = sales?'Edit Receipt':'Edit Payment';
+  document.getElementById('ep-modal-title').textContent = sales?'Edit receipt':'Edit payment';
   document.getElementById('ep-party').value  = p.party;
   document.getElementById('ep-date').value   = p.date;
   document.getElementById('ep-amount').value = p.amount;
@@ -17572,7 +17572,7 @@ function renderCheques() {
 
 function openChequeModal(id) {
   const c = id ? CHQ().find(x=>x.id===id) : null;
-  document.getElementById('cheque-modal-title').textContent = c ? 'Edit Cheque' : 'Add Cheque';
+  document.getElementById('cheque-modal-title').textContent = c ? 'Edit cheque' : 'Add cheque';
   document.getElementById('chq-id').value = c ? c.id : '';
   document.getElementById('chq-party').value = c ? c.party : '';
   document.getElementById('chq-no').value = c ? (c.chequeNo||'') : '';
@@ -17866,7 +17866,7 @@ function renderPartySummary() {
         <button type="button" class="row-menu-btn" onclick="toggleRowMenu(this, event)" title="Actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/></svg></button>
         <div class="row-menu-panel">
           <button type="button" class="row-menu-item ps-stmt-btn" data-party="${encodeURIComponent(p)}">Statement</button>
-          <button type="button" class="row-menu-item ps-pay-btn" data-party="${encodeURIComponent(p)}">Record Payment</button>
+          <button type="button" class="row-menu-item ps-pay-btn" data-party="${encodeURIComponent(p)}">Record payment</button>
         </div>
       </div></td>
     </tr>`;
@@ -21237,16 +21237,16 @@ function printUrduStmt() {
 </div>
 
 
-<div id="party-edit-modal" style="display:none;position:fixed;inset:0;z-index:9200;background:rgba(0,0,0,.6);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px">
-  <div style="background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border2);width:100%;max-width:600px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)">
-    <div style="background:var(--hdr-bg);border-bottom:2px solid var(--gold2);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+<div class="modal-overlay" id="party-edit-modal" style="display:none;align-items:center;justify-content:center">
+  <div class="modal" style="max-width:600px;width:100%">
+    <div class="modal-header">
       <div>
-        <div style="color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase" id="pem-role-label">Party / Vendor</div>
-        <div style="color:#fff;font-size:15px;font-weight:800;margin-top:2px" id="pem-title">Edit Details</div>
+        <small class="m47-kick" id="pem-role-label">Party / Vendor</small>
+        <h2 id="pem-title">Edit details</h2>
       </div>
-      <button onclick="closePartyEditModal()" style="background:rgba(255,255,255,.09);border:none;border-radius:8px;color:#fff;width:32px;height:32px;font-size:20px;cursor:pointer;line-height:1">×</button>
+      <button class="modal-close" onclick="closePartyEditModal()" aria-label="Close">×</button>
     </div>
-    <div style="overflow-y:auto;padding:18px 20px;flex:1">
+    <div class="modal-body">
       <input type="hidden" id="pem-original-name">
 
       <div style="background:var(--blue-lt);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:11.5px;color:var(--t2);border-left:3px solid var(--blue);line-height:1.6">
@@ -21266,19 +21266,15 @@ function printUrduStmt() {
             <input type="text" id="pem-company-ur" placeholder="القریشی ٹریڈنگ" dir="rtl" style="font-family:var(--ur-font);font-size:14px">
           </div>
         </div>
-      </div>
-
-      <!-- Contact person (this used to be labelled "Party Name" — it's still the record's
-           matching key internally, but on invoices/statements it now shows as a secondary
-           line under the Company Name above, not as the heading). -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
-        <div class="form-group">
-          <label>Contact Person (English)</label>
-          <input type="text" id="pem-name-en" placeholder="e.g. MAJEED QURESHI">
-        </div>
-        <div class="form-group">
-          <label>Contact Person (اردو)</label>
-          <input type="text" id="pem-name-ur" placeholder="e.g. مجید قریشی" dir="rtl" style="font-family:var(--ur-font);font-size:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div class="form-group">
+            <label>Contact Person (English)</label>
+            <input type="text" id="pem-name-en" placeholder="e.g. MAJEED QURESHI">
+          </div>
+          <div class="form-group">
+            <label>Contact Person (اردو)</label>
+            <input type="text" id="pem-name-ur" placeholder="e.g. مجید قریشی" dir="rtl" style="font-family:var(--ur-font);font-size:14px">
+          </div>
         </div>
       </div>
 
@@ -21333,9 +21329,9 @@ function printUrduStmt() {
       </div>
 
     </div>
-    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;background:var(--surface2);flex-shrink:0">
+    <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closePartyEditModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="savePartyDetails()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Details</button>
+      <button class="btn btn-primary" onclick="savePartyDetails()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save details</button>
     </div>
   </div>
 </div>
@@ -22516,7 +22512,7 @@ AMCViewport.onSettle(function(){
     if (has && !parked) { history.pushState({ amcLayer: 1 }, ''); parked = true; }
     else if (!has && parked) { parked = false; }
   }
-  var _syncRaf = 0;
+  var _syncRaf = 0, _menuOnly = false;
   new MutationObserver(function(list){
     /* only changes that can open or close a window matter — not the moving glass, pills and animations
        (checking on every one of those made every animation frame measure all windows → lag) */
@@ -22524,12 +22520,15 @@ AMCViewport.onSettle(function(){
     for(var i = 0; i < list.length && !hit; i++){
       var t = list[i].target;
       if(!t || !t.closest || t.closest('#m10-dock, #m23-lens, .m23-fl, .m14-pill, #m23-slens, .m24-skip')) continue;
-      if(t === document.body){ var so = t.classList.contains('mobile-sidebar-open'); if(so === t.__s2so) continue; t.__s2so = so; hit = true; continue; }
+      if(t === document.body){ var so = t.classList.contains('mobile-sidebar-open'); if(so === t.__s2so) continue; t.__s2so = so; hit = true; _menuOnly = true; continue; }
       if(!((t.matches && t.matches('.modal-overlay, [id$="-modal"], #party-edit-modal, .m8-ov, #m5-create, .m8-menu-scrim, #m10-mp-scrim, #m10-mp, .m8-menu, #drawer, .row-menu-panel, .drange-menu, .dropdown, #m12-hist, #m8-pv, #m9q-lib, #m9q-pop, #m8-chq-menu, #m8-cq-menu, #gsearch-modal')))) continue;
       hit = true;
     }
     if(!hit) return;
     if (_syncRaf) return;                       // many changes in one frame -> one check
+    /* (Nov 30) the side menu opening/closing: check after the card has finished gliding, not in the
+       middle of it (this check measures every window and made the slide stop for a moment) */
+    if (_menuOnly) { _menuOnly = false; _syncRaf = setTimeout(function(){ _syncRaf = 0; sync(); }, 520); return; }
     _syncRaf = requestAnimationFrame(function () { _syncRaf = 0; sync(); });
   }).observe(document.body, {
     subtree: true, attributes: true, attributeFilter: ['class', 'style']
@@ -24329,7 +24328,9 @@ AMCViewport.onSettle(function(){
   /* ── sounds: made in the app, no files needed ── */
   var AC = null;
   function ac(){ try{ if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); } if(AC && AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
-  ['pointerdown','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev, function u(){ ac(); document.removeEventListener(ev, u, true); }, true); });
+  /* (Nov 30) the sound engine is made a little after the first tap ends (making it during the touch
+     froze the first side-menu swipe for a moment) */
+  ['pointerup','keydown'].forEach(function(ev){ document.addEventListener(ev, function u(){ document.removeEventListener(ev, u, true); setTimeout(function(){ (window.requestIdleCallback || function(f){ return setTimeout(f, 0); })(function(){ ac(); }, { timeout:3000 }); }, 900); }, true); });
   var TONES = {
     chime: { name:'Chime', notes:[[880,0,.5],[1175,.18,.5],[1568,.36,.9],[880,1.1,.5],[1175,1.28,.5],[1568,1.46,.9]], type:'sine' },
     bell:  { name:'Bell',  notes:[[659,0,1.6],[659,1.2,1.6]], type:'triangle', harm:true },
@@ -28771,7 +28772,7 @@ AMCViewport.onSettle(function(){
     if(Date.now() - exitHint > 2500 && typeof toast === 'function'){ exitHint = Date.now(); toast('Press back again to close the app'); }
   };
   /* a window that opens with a tap gets its own entry, so Back closes it */
-  var raf = 0;
+  var raf = 0, menuOnly = false;
   new MutationObserver(function(list){
     /* only changes that can open or close a window matter — not the moving glass, pills and animations
        (checking on every one of those made every animation frame measure all windows → lag) */
@@ -28779,18 +28780,20 @@ AMCViewport.onSettle(function(){
     for(var i = 0; i < list.length && !hit; i++){
       var t = list[i].target;
       if(!t || !t.closest || t.closest('#m10-dock, #m23-lens, .m23-fl, .m14-pill, #m23-slens, .m24-skip')) continue;
-      if(t === document.body){ var so = t.classList.contains('mobile-sidebar-open'); if(so === t.__m12so) continue; t.__m12so = so; hit = true; continue; }
+      if(t === document.body){ var so = t.classList.contains('mobile-sidebar-open'); if(so === t.__m12so) continue; t.__m12so = so; hit = true; menuOnly = true; continue; }
       if(!((t.matches && t.matches('.modal-overlay, [id$="-modal"], #party-edit-modal, .m8-ov, #m5-create, .m8-menu-scrim, #m10-mp-scrim, #m10-mp, .m8-menu, #drawer, .row-menu-panel, .drange-menu, .dropdown, #m12-hist, #m8-pv, #m9q-lib, #m9q-pop, #m8-chq-menu, #m8-cq-menu, #gsearch-modal')))) continue;
       hit = true;
     }
     if(!hit) return;
     if(raf) return;
-    raf = requestAnimationFrame(function(){
+    var run = function(){
       raf = 0;
       var has = !!topLayer(true);
       if(has && !parked){ if(activated()){ addEntry('l'); parked = true; } }
       else if(!has && parked) parked = false;
-    });
+    };
+    /* (Nov 30) after the side menu has finished gliding, not in the middle of it */
+    if(menuOnly){ menuOnly = false; raf = setTimeout(run, 520); } else raf = requestAnimationFrame(run);
   }).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class', 'style'] });
 
   /* in-app back (button / Esc) — goes through history so the phone's Back stays in step */
@@ -30548,7 +30551,7 @@ AMCViewport.onSettle(function(){
       return s.apply(this, arguments);
     };
     w.__m19 = true; window.savePartyDetails = w;
-    var m = $('party-edit-modal'); if(m) m.classList.add('m19-pem');
+    /* (Nov 30) the party window is now a normal sheet (.modal-overlay) like every other one */
   }
   function boot(){
     wrapSaveEntry(); wrapDetails(); wireEntryPlus();
@@ -30631,58 +30634,73 @@ AMCViewport.onSettle(function(){
      order people need them — business set-up, backups and data, security and alerts, the app's
      look, help — and Sign out on its own at the very bottom. One list per group, no boxes in boxes.
      On a wide screen the groups flow into two columns; on a phone they stack in the same order. */
+  /* Settings (Nov 30, v2): white cards with a thin line like the rest of the app, no icon circles,
+     each row says what it is set to on the right, the logo is round like everywhere else. */
   function grp(title, rows, cls){
     rows = rows.filter(Boolean); if(!rows.length) return '';
-    return '<section class="m42-sec' + (cls ? ' ' + cls : '') + '">' + (title ? '<h2>' + title + '</h2>' : '') + '<div class="m42-list">' + rows.join('') + '</div></section>';
+    return '<section class="m46-sec' + (cls ? ' ' + cls : '') + '">' + (title ? '<h2>' + title + '</h2>' : '') + '<div class="m46-card">' + rows.join('') + '</div></section>';
   }
-  function val(t, cls){ return '<span class="m42-val' + (cls ? ' ' + cls : '') + '">' + t + '</span><span class="m22-chev">' + icon('right') + '</span>'; }
+  function r2(title, sub, act, right){
+    return '<button type="button" class="m22-row m46-row" data-act="' + act + '"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+      (right != null ? right : '') + '<span class="m46-chev">' + icon('right') + '</span></button>';
+  }
+  function swr(title, sub, key, on){
+    return '<div class="m22-row m46-row" data-act="' + key + '" role="button" tabindex="0"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + sw(on, key) + '</div>';
+  }
+  function v2(t, cls){ return '<span class="m46-val' + (cls ? ' ' + cls : '') + '">' + t + '</span>'; }
+  function themeName(){
+    try{ var h = AMTheme.picked(); var p = AMTheme.presets.filter(function(x){ return x[1] === h; })[0]; return p ? p[0] : String(h).toUpperCase(); }catch(e){ return ''; }
+  }
   function paintSettings(){
     var b = $('m22-set-b'); if(!b) return;
     var a = window.AMAuth, email = a && a.user ? String(a.user.email || '') : '';
     var canInstall = !!(window.AMInstall && AMInstall.can());
     var touch = matchMedia('(pointer:coarse)').matches;
     var co = window.AMCo, name = co ? co.name() : 'am. nexus';
-    var logo = ''; try{ logo = co && co.logoSrc ? co.logoSrc() : ''; }catch(e){}
-    var ini = String(name).replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('') || 'A';
+    var logo = ''; try{ logo = co && co.custom && co.custom() && co.logoSrc ? co.logoSrc() : ''; }catch(e){}
+    var hl = document.querySelector('#m5-logo svg, .m5-logo svg');
+    var mark = logo ? '<img alt="" src="' + esc(logo) + '">' : (hl ? hl.outerHTML : (co && co.logoHTML ? co.logoHTML() : ''));
     var online = navigator.onLine !== false;
-    var hero = '<div class="m42-hero">' +
-      '<span class="m42-av' + (logo ? ' img' : '') + '">' + (logo ? '<img alt="" src="' + esc(logo) + '">' : esc(ini)) + '</span>' +
-      '<span class="m42-who"><b>' + esc(name) + '</b>' + (email ? '<small>' + esc(email) + '</small>' : '') +
-      '<em class="' + (online ? 'on' : 'off') + '"><i></i>' + (online ? (email ? 'Signed in with Google · synced on every device' : 'Synced') : 'Offline · changes are kept on this device') + '</em></span></div>';
+    var inv = co && co.inv ? co.inv() : null;
     var vatOn = co ? co.vatOn() : false;
-    b.innerHTML = '<div class="m42">' + hero +
-      '<div class="m42-cols">' +
+    var hero = '<button type="button" class="m46-hero" data-act="company">' +
+      '<span class="m46-logo' + (logo ? ' img' : '') + '">' + mark + '</span>' +
+      '<span class="m46-who"><b>' + esc(name) + '</b>' + (email ? '<small>' + esc(email) + '</small>' : '') +
+      '<em>' + (online ? (email ? 'Signed in with Google · synced' : 'Synced') : 'Offline · changes wait on this phone') + '</em></span>' +
+      '<span class="m46-chev">' + icon('right') + '</span></button>';
+    b.innerHTML = '<div class="m46">' + hero +
+      '<div class="m46-cols">' +
       (co ? grp('Business', [
-        row('building', 'Company profile', 'Name, logo, TRN, address, phones', 'company'),
-        row('invoice', 'Invoice settings', 'Number code, bank details, terms, footer', 'invset'),
-        row('percent', 'VAT', vatOn ? '5% on sales and purchases' : 'Not added to bills', 'vat', val(vatOn ? 'On' : 'Off', vatOn ? 'on' : '')),
-        row('report', 'VAT report', 'Output and input VAT for any period', 'vatreport')
+        r2('Company profile', 'Logo, stamp, address, TRN, phones', 'company'),
+        r2('Invoice settings', 'Number code, bank details, terms', 'invset', inv && inv.prefix ? v2(esc(inv.prefix)) : null),
+        r2('VAT', vatOn ? '5% on sales and purchases' : 'Not added to bills', 'vat', v2(vatOn ? 'On' : 'Off', vatOn ? 'on' : '')),
+        r2('VAT report', 'Output and input VAT for any period', 'vatreport')
       ]) : '') +
       grp('Backup &amp; data', [
-        row('download', 'Download full backup', 'One file with everything', 'backup'),
-        row('backup', 'Daily copies', 'Last 7 days, kept on this device', 'backups'),
-        row('restore', 'Restore a backup', 'Put a backup file back into the app', 'restore'),
-        row('excel', 'Export to Excel', 'Bills, payments and cheques in one workbook', 'xlsx'),
-        row('trash', 'Trash', 'Bring back anything you deleted', 'trash'),
-        row('zap', 'Data health check', 'Find duplicates and mistakes', 'health')
+        r2('Download full backup', 'One file with everything', 'backup'),
+        r2('Daily copies', 'Last 7 days, kept on this phone', 'backups'),
+        r2('Restore a backup', 'Put a backup file back into the app', 'restore'),
+        r2('Export to Excel', 'Bills, payments and cheques', 'xlsx'),
+        r2('Trash', 'Bring back anything you deleted', 'trash'),
+        r2('Data health check', 'Find duplicates and mistakes', 'health')
       ]) +
       grp('Security &amp; alerts', [
-        row('lock', 'App lock &amp; fingerprint', 'PIN and fingerprint to open the app', 'lockset'),
-        row('bell', 'Cheque reminders', 'Get told before a cheque is due', 'reminders'),
-        row('lock', 'Lock now', touch ? 'Locks the app straight away' : 'Ctrl + L', 'locknow')
+        r2('App lock &amp; fingerprint', 'PIN and fingerprint to open the app', 'lockset'),
+        r2('Cheque reminders', 'Get told before a cheque is due', 'reminders'),
+        r2('Lock now', touch ? 'Locks the app straight away' : 'Ctrl + L', 'locknow')
       ]) +
       grp('Appearance', [
-        row('moon', 'Dark mode', '', 'theme', sw(isDark(), 'theme')),
-        row('palette', 'Theme colour', 'Buttons, pages, invoices and print-outs', 'themecol', '<span class="am-dot" style="background:var(--am-acc)"></span><span class="m22-chev">' + icon('right') + '</span>'),
-        touch ? row('phone', 'Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
+        swr('Dark mode', '', 'theme', isDark()),
+        r2('Theme colour', 'Buttons, pages and print-outs', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
+        touch ? r2('Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
       ]) +
       grp('Help', [
-        row('keyboard', 'Shortcuts &amp; gestures', 'Every key and swipe in one list', 'keys'),
-        canInstall ? row('download', 'Install app', 'Open am. nexus like any other app', 'install') : ''
+        r2('Shortcuts &amp; gestures', 'Every key and swipe in one list', 'keys'),
+        canInstall ? r2('Install app', 'Open am. nexus like any other app', 'install') : ''
       ]) +
       '</div>' +
-      (email ? grp('', ['<button type="button" class="m22-row m42-out" data-act="signout">Sign out</button>'], 'm42-end') : '') +
-      '<p class="m22-ver">am. nexus · ' + esc(name) + '</p></div>';
+      (email ? '<button type="button" class="m46-out" data-act="signout">Sign out</button>' : '') +
+      '<p class="m46-ver">am. nexus</p></div>';
   }
   var ACT = {
     theme:function(){ if(typeof toggleThemeQuick === 'function') toggleThemeQuick(); setTimeout(paintSettings, 60); },
@@ -31003,6 +31021,9 @@ AMCViewport.onSettle(function(){
     $('am-set-b').innerHTML = body; $('am-set-f').innerHTML = foot || ''; $('am-set-f').style.display = foot ? '' : 'none';
     $('am-set-b').scrollTop = 0;
     if(M8.openSheet) M8.openSheet(ov); else { ov.classList.add('open'); ov.style.display = 'flex'; }
+    /* (Nov 30) every panel opens at its top (it kept the last panel's scroll) */
+    [].forEach.call(ov.querySelectorAll('.m8-sheet, .m8-sheet-b'), function(x){ x.scrollTop = 0; });
+    requestAnimationFrame(function(){ [].forEach.call(ov.querySelectorAll('.m8-sheet, .m8-sheet-b'), function(x){ x.scrollTop = 0; }); });
     return ov;
   }
   function close(){
@@ -31015,7 +31036,7 @@ AMCViewport.onSettle(function(){
     o = o || {};
     var inp = o.area ? '<textarea id="' + id + '" rows="' + (o.rows || 3) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.rtl ? ' dir="rtl"' : '') + '>' + esc(val) + '</textarea>'
       : '<input type="' + (o.type || 'text') + '" id="' + id + '" value="' + esc(val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.rtl ? ' dir="rtl"' : '') + (o.mode ? ' inputmode="' + o.mode + '"' : '') + ' autocomplete="off" spellcheck="false">';
-    return '<div class="form-group am-f' + (o.wide ? ' am-wide' : '') + '"><label for="' + id + '">' + label + '</label>' + inp + '</div>';
+    return '<div class="m46-f' + (o.wide ? ' w' : '') + '"><label for="' + id + '">' + label + '</label>' + inp + '</div>';
   }
   function swRow(key, title, sub, on, disabled){
     return '<div class="m10-row am-sw-row' + (disabled ? ' off' : '') + '"><div><b>' + title + '</b><small>' + sub + '</small></div><button type="button" class="m10-sw" role="switch" data-k="' + key + '" aria-checked="' + (on ? 'true' : 'false') + '"' + (disabled ? ' disabled' : '') + '></button></div>';
@@ -31056,22 +31077,21 @@ AMCViewport.onSettle(function(){
     if(!AMCo.custom()){ d.logo = svgData(AMCo.logoHTML()); d.stamp = window.__AMQ_STAMP_DEF || ''; }
     d.phones = (d.phones || []).concat(['', '', '']).slice(0, 3); d.emails = (d.emails || []).concat(['', '', '']).slice(0, 3);
     draft = d;
-    var body =
-      '<div class="am-imgs">' + imgBox('logo', 'Logo', 'Shows on invoices, statements, receipts and quotations') + imgBox('stamp', 'Stamp / signature', 'Printed above "Authorized signature"') + '</div>' +
-      '<div class="am-grid">' +
-        field('amc-name', 'Company name *', d.name, { ph:'e.g. Highland Trading LLC', wide:true }) +
-        field('amc-nameUr', 'Name in Arabic / Urdu', d.nameUr, { rtl:true, ph:'Optional' }) +
-        field('amc-owner', 'Your name (for the greeting)', d.owner || (AMCo.custom() ? '' : 'Ziad'), { ph:'Optional' }) +
-        field('amc-tagline', 'Tagline', d.tagline, { ph:'e.g. Building materials trading', wide:true }) +
-        field('amc-taglineUr', 'Tagline in Urdu', d.taglineUr, { rtl:true, ph:'Optional', wide:true }) +
-        field('amc-address', 'Address', d.address, { area:true, rows:2, ph:'Area, City, Country', wide:true }) +
+    var blk = function(t, inner){ return '<div class="m46-blk"><h3>' + t + '</h3><div class="m46-box">' + inner + '</div></div>'; };
+    var body = '<div class="m46-s">' +
+      '<div class="m46-pics">' + imgBox('logo', 'Logo', 'On invoices and statements') + imgBox('stamp', 'Stamp', 'Above your signature') + '</div>' +
+      blk('Name', field('amc-name', 'Company name *', d.name, { ph:'e.g. Highland Trading LLC', wide:true }) +
+        field('amc-nameUr', 'In Arabic / Urdu', d.nameUr, { rtl:true, ph:'Optional' }) +
+        field('amc-owner', 'Your name (greeting)', d.owner || (AMCo.custom() ? '' : 'Ziad'), { ph:'Optional' })) +
+      blk('Tagline', field('amc-tagline', 'Tagline', d.tagline, { ph:'e.g. Building materials trading', wide:true }) +
+        field('amc-taglineUr', 'In Urdu', d.taglineUr, { rtl:true, ph:'Optional', wide:true })) +
+      blk('Address &amp; tax', field('amc-address', 'Address', d.address, { area:true, rows:2, ph:'Area, City, Country', wide:true }) +
         field('amc-addressUr', 'Address in Urdu', d.addressUr, { area:true, rows:2, rtl:true, ph:'Optional', wide:true }) +
-        field('amc-trn', 'TRN (tax number)', d.trn, { mode:'numeric', ph:'15 digits', wide:true }) +
-        field('amc-p0', 'Phone 1', d.phones[0], { type:'tel', ph:'050-1234567' }) + field('amc-p1', 'Phone 2', d.phones[1], { type:'tel', ph:'Optional' }) + field('amc-p2', 'Phone 3', d.phones[2], { type:'tel', ph:'Optional' }) +
-        field('amc-e0', 'Email 1', d.emails[0], { type:'email', ph:'name@company.com' }) + field('amc-e1', 'Email 2', d.emails[1], { type:'email', ph:'Optional' }) + field('amc-e2', 'Email 3', d.emails[2], { type:'email', ph:'Optional' }) +
-      '</div>' +
-      '<p class="m10-note">Changes show at once on every page, invoice, statement, receipt, cheque list and quotation, on all your signed-in devices.</p>';
-    var ov = sheet('company', 'Company profile', 'Your business details', body,
+        field('amc-trn', 'TRN (tax number)', d.trn, { mode:'numeric', ph:'15 digits', wide:true })) +
+      blk('Phones', field('amc-p0', 'Main', d.phones[0], { type:'tel', ph:'050-1234567', wide:true }) + field('amc-p1', 'Second', d.phones[1], { type:'tel', ph:'Optional' }) + field('amc-p2', 'Third', d.phones[2], { type:'tel', ph:'Optional' })) +
+      blk('Emails', field('amc-e0', 'Main', d.emails[0], { type:'email', ph:'name@company.com', wide:true }) + field('amc-e1', 'Second', d.emails[1], { type:'email', ph:'Optional' }) + field('amc-e2', 'Third', d.emails[2], { type:'email', ph:'Optional' })) +
+      '<p class="m46-note">Changes show at once on every page, invoice, statement, receipt and quotation, on all your signed-in devices.</p></div>';
+    var ov = sheet('company', 'Company profile', 'What prints on your documents', body,
       '<button type="button" class="m8-btn ghost" data-a="cancel">Cancel</button><button type="button" class="m8-btn acc" data-a="save">Save profile</button>');
     paintImgs();
     var b = $('am-set-b'), f = $('am-set-f');
@@ -31097,14 +31117,16 @@ AMCViewport.onSettle(function(){
     return ov;
   }
   function imgBox(k, title, sub){
-    return '<div class="am-img" data-box="' + k + '"><div class="am-img-p" id="am-img-' + k + '"></div><div class="am-img-t"><b>' + title + '</b><small>' + sub + '</small>' +
-      '<div class="am-img-b"><button type="button" class="m8-btn" data-img="' + k + '" data-do="up">' + icon('upload') + '<span>Upload</span></button><button type="button" class="m8-btn ghost" data-img="' + k + '" data-do="rm">Remove</button></div></div></div>';
+    return '<div class="m46-pic" data-box="' + k + '"><div class="m46-pv ' + (k === 'logo' ? 'lg' : 'st') + '" id="am-img-' + k + '"></div><b>' + title + '</b><small>' + sub + '</small>' +
+      '<div class="m46-pb"><button type="button" class="p" data-img="' + k + '" data-do="up">Change</button><button type="button" data-img="' + k + '" data-do="rm">Remove</button></div></div>';
   }
   function paintImgs(){
     ['logo', 'stamp'].forEach(function(k){
       var p = $('am-img-' + k); if(!p) return;
-      p.innerHTML = draft[k] ? '<img src="' + esc(draft[k]) + '" alt="">' : '<span>' + (k === 'logo' ? 'No logo' : 'No stamp') + '</span>';
-      var rm = document.querySelector('[data-img="' + k + '"][data-do="rm"]'); if(rm) rm.disabled = !draft[k];
+      var src = draft[k];
+      if(k === 'logo' && src && !AMCo.custom()){ var hl = document.querySelector('#m5-logo svg, .m5-logo svg'); if(hl && src === svgData(AMCo.logoHTML())){ p.classList.remove('has'); p.innerHTML = hl.outerHTML; } else { p.classList.add('has'); p.innerHTML = '<img src="' + esc(src) + '" alt="">'; } }
+      else { p.classList.toggle('has', !!src); p.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + (k === 'logo' ? 'No logo' : 'No stamp') + '</span>'; }
+      var rm = document.querySelector('[data-img="' + k + '"][data-do="rm"]'); if(rm) rm.disabled = !src;
     });
   }
 
@@ -31115,14 +31137,16 @@ AMCViewport.onSettle(function(){
       return '<button type="button" class="am-swatch' + (p[1] === picked ? ' on' : '') + '" data-hex="' + p[1] + '" style="--sw:' + p[1] + '" aria-label="' + p[0] + '" aria-pressed="' + (p[1] === picked) + '"><i></i><span>' + p[0] + '</span></button>';
     }).join('');
     var c = hexRgb(picked);
-    var body = '<div class="am-swatches">' + sw + '</div>' +
-      '<div class="am-custom"><b>Your own colour</b><small>Pick from the colour box, or type RGB numbers (0–255) or a hex code.</small>' +
-      '<div class="am-custom-r"><label class="am-cpick"><input type="color" id="amt-color" value="' + picked + '"><span style="background:' + picked + '"></span></label>' +
-      '<div class="am-rgb">' + ['R', 'G', 'B'].map(function(L, i){ return '<label><small>' + L + '</small><input type="number" min="0" max="255" inputmode="numeric" id="amt-' + L + '" value="' + c[i] + '"></label>'; }).join('') +
-      '<label class="am-hex"><small>HEX</small><input type="text" id="amt-hex" value="' + picked + '" maxlength="7" spellcheck="false" autocomplete="off"></label></div></div>' +
-      '<div class="am-prev" id="amt-prev"><span class="am-prev-btn">Save</span><span class="am-prev-chip">Paid</span><span class="am-prev-link">View statement</span><span class="am-prev-num">AED 12,450.00</span></div></div>' +
-      '<p class="m10-note">The colour changes buttons, fields, the dashboard, menus, invoices, statements, receipts and print-outs, on every device you are signed in on. Very light colours are made a little deeper so white text stays easy to read.</p>';
-    sheet('theme', 'Theme colour', 'Choose one of 10 colours or your own', body,
+    var body = '<div class="m46-s">' +
+      '<div class="m46-blk"><h3>Colours</h3><div class="m46-box"><div class="m46-sws w">' + sw + '</div></div></div>' +
+      '<div class="m46-blk"><h3>Your own colour</h3><div class="m46-box">' +
+        '<div class="m46-own w"><label class="m46-well am-cpick" style="background:' + picked + '"><input type="color" id="amt-color" value="' + picked + '" aria-label="Pick a colour"><span hidden></span></label>' +
+          '<div class="m46-f"><label for="amt-hex">Hex code</label><input type="text" id="amt-hex" value="' + picked + '" maxlength="7" spellcheck="false" autocomplete="off"></div></div>' +
+        '<div class="m46-rgb w">' + ['R', 'G', 'B'].map(function(L, i){ return '<div class="m46-f"><label for="amt-' + L + '">' + { R:'Red', G:'Green', B:'Blue' }[L] + '</label><input type="number" min="0" max="255" inputmode="numeric" id="amt-' + L + '" value="' + c[i] + '"></div>'; }).join('') + '</div>' +
+      '</div></div>' +
+      '<div class="m46-blk"><h3>Preview</h3><div class="m46-box"><div class="m46-prev w" id="amt-prev"><div class="l1"><div><b>INV-0001 · Highland Trading</b><small>Paid · View statement</small></div><em>AED 12,450.00</em></div><div class="bt">Save</div></div></div></div>' +
+      '<p class="m46-note">The colour changes buttons, the dashboard, menus, invoices, statements, receipts and print-outs on every device you are signed in on. Very light colours are made a little deeper so white text stays easy to read.</p></div>';
+    sheet('theme', 'Theme colour', 'One colour for the whole app', body,
       '<button type="button" class="m8-btn ghost" data-a="reset">Default colour</button><button type="button" class="m8-btn acc" data-a="save">Use this colour</button>');
     var chosen = picked, raf = 0;
     function show(h, fromInput){
@@ -31132,8 +31156,10 @@ AMCViewport.onSettle(function(){
       if(fromInput !== 'rgb') ['R', 'G', 'B'].forEach(function(L, i){ var el = $('amt-' + L); if(el && document.activeElement !== el) el.value = rgb[i]; });
       if(fromInput !== 'hex'){ var hx = $('amt-hex'); if(hx && document.activeElement !== hx) hx.value = h; }
       if(fromInput !== 'pick'){ var cp = $('amt-color'); if(cp) cp.value = h; }
-      var dot = document.querySelector('.am-cpick span'); if(dot) dot.style.background = h;
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ AMTheme.preview(h); });
+      var dot = document.querySelector('.am-cpick'); if(dot) dot.style.background = h;
+      /* (Nov 30) recolouring the whole app is heavy: at most every 140 ms while you drag the picker */
+      var now = Date.now(); clearTimeout(raf);
+      if(now - (show.t || 0) > 140){ show.t = now; AMTheme.preview(h); } else raf = setTimeout(function(){ show.t = Date.now(); AMTheme.preview(chosen); }, 140);
     }
     $('am-set-b').onclick = function(e){ var b = e.target.closest('.am-swatch'); if(b){ show(b.dataset.hex); buzz(); } };
     $('am-set-b').oninput = function(e){
@@ -31145,9 +31171,10 @@ AMCViewport.onSettle(function(){
     $('am-set-f').onclick = function(e){
       var a = e.target.closest('[data-a]'); if(!a) return;
       if(a.dataset.a === 'reset'){ show(AMTheme.def); return; }
-      AMTheme.set(chosen); cur = null; buzz('success');
+      /* (Nov 30) close first; colour the app once the sheet has gone (doing both together stuttered) */
+      cur = null; buzz('success');
       var ov = $('am-set-ov'); if(M8.closeSheet) M8.closeSheet(ov);
-      setTimeout(function(){ after(); }, 30);
+      var pick = chosen; setTimeout(function(){ AMTheme.set(pick); setTimeout(function(){ after(); }, 60); }, 380);
       say('Theme colour saved');
     };
   }
@@ -31178,20 +31205,23 @@ AMCViewport.onSettle(function(){
   function openInvoice(){
     var o = AMCo.inv();
     var yy = String(new Date().getFullYear()).slice(-2);
-    var body = '<div class="am-grid">' +
-      field('ami-prefix', 'Invoice number code', o.prefix, { ph:'e.g. AMC', wide:true }) +
-      '<p class="am-hint am-wide" id="ami-ex">Next sales invoice: <b>INV-' + esc(o.prefix) + '-0001-' + yy + '</b> · Quotation: <b>' + esc(o.prefix) + '-QUO-' + new Date().getFullYear() + '-001</b></p>' +
-      field('ami-footer', 'Footer line on invoices and receipts', o.footer, { ph:'e.g. Thank you for your business', wide:true }) +
-      field('ami-footerUr', 'Footer line in Urdu', o.footerUr, { rtl:true, ph:'Optional', wide:true }) +
-      field('ami-bank', 'Bank details (printed on sales invoices)', o.bank, { area:true, rows:3, ph:'Bank name\nAccount name\nIBAN', wide:true }) +
-      field('ami-terms', 'Terms & conditions (printed on sales invoices)', o.terms, { area:true, rows:3, ph:'e.g. Payment within 30 days', wide:true }) +
-      '</div><p class="m10-note">Changing the code starts the numbering again from 0001 for the new code. Old invoices keep their numbers.</p>';
-    sheet('invoice', 'Invoice settings', 'Numbers, bank details, terms and footer', body,
+    var nums = function(p){ return '<div><span>Next sales invoice</span><b>INV-' + esc(p) + '-0001-' + yy + '</b></div><div><span>Next quotation</span><b>' + esc(p) + '-QUO-' + new Date().getFullYear() + '-001</b></div>'; };
+    var body = '<div class="m46-s">' +
+      '<div class="m46-blk"><h3>Numbering</h3><div class="m46-box">' + field('ami-prefix', 'Code at the start of each number', o.prefix, { ph:'e.g. AMC', wide:true }) +
+        '<div class="m46-nums w" id="ami-ex">' + nums(o.prefix) + '</div></div></div>' +
+      '<div class="m46-blk"><h3>Printed on invoices</h3><div class="m46-box">' +
+        field('ami-footer', 'Footer line', o.footer, { ph:'e.g. Thank you for your business', wide:true }) +
+        field('ami-footerUr', 'Footer line in Urdu', o.footerUr, { rtl:true, ph:'Optional', wide:true }) +
+        field('ami-bank', 'Bank details', o.bank, { area:true, rows:3, ph:'Bank name\nAccount name\nIBAN', wide:true }) +
+        field('ami-terms', 'Terms &amp; conditions', o.terms, { area:true, rows:3, ph:'e.g. Payment within 30 days', wide:true }) +
+      '</div></div>' +
+      '<p class="m46-note">Bank details and terms print on sales invoices. Changing the code starts the numbering again from 0001 for the new code; old invoices keep their numbers.</p></div>';
+    sheet('invoice', 'Invoice settings', 'Numbers and what prints on invoices', body,
       '<button type="button" class="m8-btn ghost" data-a="cancel">Cancel</button><button type="button" class="m8-btn acc" data-a="save">Save</button>');
     $('am-set-b').oninput = function(e){
       if(e.target.id !== 'ami-prefix') return;
       var p = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8) || 'INV';
-      $('ami-ex').innerHTML = 'Next sales invoice: <b>INV-' + esc(p) + '-0001-' + yy + '</b> · Quotation: <b>' + esc(p) + '-QUO-' + new Date().getFullYear() + '-001</b>';
+      $('ami-ex').innerHTML = nums(p);
     };
     $('am-set-f').onclick = function(e){
       var a = e.target.closest('[data-a]'); if(!a) return;
@@ -31589,21 +31619,47 @@ AMCViewport.onSettle(function(){
     sel.style.transform = 'translate3d(' + (X.x - tw / 2).toFixed(2) + 'px,0,0)';
     sel.style.opacity = (1 - ss(0.02, 0.35, p)).toFixed(3);
     var live = p > 0.18;
-    /* Nov 26: the drop is the same liquid glass as the Purchase / Sales switches — real clear glass that
-       bends and magnifies what is under it (no blur), shaped by the movement as before */
-    if(lens.style.visibility !== 'hidden') lens.style.visibility = 'hidden';
-    var gl = barGlass(tw, bh);
-    if(p < 0.004 || !gl){
-      if(gl && gl.el.style.visibility !== 'hidden') gl.el.style.visibility = 'hidden';
+    /* (Nov 30) back to the App Store drop of 24 Nov: sharp, the tab under it in the theme colour, no
+       grainy filter (the 26 Nov bending glass went grainy on Android and lost the orange) */
+    var gl0 = BG; if(gl0 && gl0.el.style.visibility !== 'hidden') gl0.el.style.visibility = 'hidden';
+    if(p < 0.004){
+      if(lens.style.visibility !== 'hidden') lens.style.visibility = 'hidden';
     } else {
       var W = w * kk, H = h * kk;
-      var cx = GM.cx0 + (X.x - GM.ow / 2) * kk, cy = GM.cy, o = ss(0.1, 0.3, p).toFixed(3);
-      gl.el.style.visibility = 'visible';
-      gl.el.style.transform = 'translate3d(' + (cx - gl.g.TW / 2).toFixed(2) + 'px,' + (cy - gl.g.TH / 2).toFixed(2) + 'px,0) scale(' + (W / gl.g.w0).toFixed(4) + ',' + (H / gl.g.h0).toFixed(4) + ')';
-      if(gl.o !== o){ gl.o = o; var cs = gl.el.children; cs[0].style.opacity = o; cs[1].style.opacity = o; cs[2].style.opacity = o; gl.el.style.setProperty('--o', o); }
+      var cx = GM.cx0 + (X.x - GM.ow / 2) * kk, cy = GM.cy;
+      var lx = cx - W / 2, ly = cy - H / 2;
+      var lean = cmp(-vx * 0.006, -6, 6);                         /* it leans back a little, like a drop being pulled */
+      lens.style.visibility = 'visible';
+      lens.style.width = W.toFixed(2) + 'px'; lens.style.height = H.toFixed(2) + 'px';
+      lens.style.transform = 'translate3d(' + lx.toFixed(2) + 'px,' + ly.toFixed(2) + 'px,0) skewX(' + lean.toFixed(2) + 'deg)';
+      var op = ss(0, 0.18, p); lens.style.opacity = op > 0.995 ? '' : op.toFixed(3);
+      /* light: the shine turns with the movement, the rainbow edge gets stronger with speed */
+      lens.style.setProperty('--la', (150 + cmp(vx * 0.05, -70, 70)).toFixed(1) + 'deg');
+      lens.style.setProperty('--sp', (0.45 + 0.55 * sp).toFixed(3));
+      lens.style.setProperty('--gx', cmp(28 - vx * 0.02, 8, 70).toFixed(1) + '%');
+      /* the copy of the tabs: magnified around the drop's middle; it lags a touch behind when moving */
+      var mg = 1 + 0.15 * ss(0.15, 1, p) + 0.05 * sp;
+      var lag = cmp(-vx * 0.006, -6, 6);
+      var bx = GM.cx0 - GM.ow * kk / 2 - lx + lag, by = GM.cy - bh * kk / 2 - ly;
+      function tf(m){ return 'translate(' + (W / 2).toFixed(2) + 'px,' + (H / 2).toFixed(2) + 'px) scale(' + m.toFixed(4) + ') translate(' + (bx - W / 2).toFixed(2) + 'px,' + (by - H / 2).toFixed(2) + 'px) scale(' + kk.toFixed(4) + ')'; }
+      lrow.style.transform = tf(mg);
+      /* the bent edge shows only while moving (still, it would look like a double letter) */
+      var eo = ss(0.15, 0.7, sp); if(ledge.__o !== eo){ ledge.__o = eo; ledge.style.opacity = eo.toFixed(2); }
+      if(lrow2 && eo > 0) lrow2.style.transform = tf(mg * 1.18);
+      /* colours split a little at speed (red one way, blue the other), like light through water */
+      var d = 1.8 * sp * (vx < 0 ? -1 : 1);
+      var f = Math.abs(d) < 0.15 ? '' : 'drop-shadow(' + d.toFixed(2) + 'px 0 0 rgba(255,45,120,.55)) drop-shadow(' + (-d).toFixed(2) + 'px 0 0 rgba(0,165,255,.55))';
+      if(lrow.__f !== f){ lrow.__f = f; lrow.style.filter = f; }
     }
     bar.classList.toggle('m23-live', live);
-    for(var i = 0; i < GM.list.length; i++) unmask(i);
+    /* the real tabs are hidden only where the drop covers them, so nothing shows twice */
+    var L = X.x - w / 2, R = X.x + w / 2;
+    for(var i = 0; i < GM.list.length; i++){
+      var a = L - GM.left[i], b = R - GM.left[i];
+      if(!live || b <= 0 || a >= GM.w[i]){ unmask(i); continue; }
+      var m = 'linear-gradient(90deg,#000 ' + a.toFixed(1) + 'px,transparent ' + (a + 0.5).toFixed(1) + 'px,transparent ' + (b - 0.5).toFixed(1) + 'px,#000 ' + b.toFixed(1) + 'px)';
+      GM.list[i].style.setProperty('-webkit-mask-image', m); GM.list[i].style.setProperty('mask-image', m); masked[i] = 1;
+    }
     if(p > 0.85) rose = true;
     /* a quick tap: the glass first rises fully and glides to the tab, then melts */
     if(sinkThere && !drag && rose && Math.abs(X.x - X.to) < 4){ sinkThere = false; sink(40); }
@@ -31777,7 +31833,10 @@ AMCViewport.onSettle(function(){
      Slide: the drop follows your finger — taller and narrower when fast, wide and flat when it
        slows, with a small jelly wobble — and magnifies the word under it.
      Let go: it lands on the option under your finger and melts back into the pill. */
-  var GS = { c:null }, gsLens = null, gsG = null, gsKey = '', gsSys = null, gX, gW, gP, gE, gB, gsDrag = null, gsSinkT = 0, gsPass = false, gsSwallow = 0;
+  /* (Nov 30) rebuilt like the tab bar's drop: a clear glass drop with a bright rim and a soft rainbow,
+     and inside it a SHARP copy of the words, magnified. No backdrop filter, so on Android nothing goes
+     grainy or blank, and there is only ever one pill (the resting pill fades out under the drop). */
+  var GS = { c:null }, gsLens = null, gsRow = null, gsSys = null, gX, gW, gP, gE, gB, gsDrag = null, gsSinkT = 0, gsPass = false, gsSwallow = 0, gsMask = [];
   function gsBtns(c){ return [].filter.call(c.children, function(k){ return k.tagName === 'BUTTON' || k.getAttribute('role') === 'tab' || k.getAttribute('role') === 'radio'; }); }
   function gsPill(c){ return c.querySelector(':scope > .m22-k, :scope > .m8-switch-thumb'); }
   function gsOn(b){ return b.matches('.on, .active, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]'); }
@@ -31785,88 +31844,87 @@ AMCViewport.onSettle(function(){
   function gsNear(px){ var best = null, bd = 1e9; (GS.b || []).forEach(function(b){ var d = Math.abs(gsMid(b) - px); if(d < bd){ bd = d; best = b; } }); return best; }
   function gsEnsure(){
     if(gsLens) return;
-    gsLens = document.createElement('div'); gsLens.id = 'm23-slens'; gsLens.setAttribute('aria-hidden', 'true'); gsLens.style.visibility = 'hidden';
-    gsLens.innerHTML = '<i class="m23-lsh"></i><i class="m23-lgl"></i><i class="m23-lsp"></i>';
+    gsLens = document.createElement('div'); gsLens.className = 'm45-lens'; gsLens.setAttribute('aria-hidden', 'true'); gsLens.style.visibility = 'hidden';
+    gsLens.innerHTML = '<i class="m45-clip"><span class="m45-row"></span></i><i class="m45-rb"></i><i class="m45-gl"></i><i class="m45-ring"></i><i class="m45-rim"></i>';
     document.body.appendChild(gsLens);
+    gsRow = gsLens.querySelector('.m45-row');
     gsSys = new Sys(gsPaint);
     gX = gsSys.add(420, 40, 0.1); gW = gsSys.add(420, 40, 0.1); gP = gsSys.add(400, 25, 0.002); gE = gsSys.add(190, 13, 0.003); gB = gsSys.add(300, 34, 0.0005);
   }
-  function gsBuild(bw, bh){
-    var W0 = Math.round(bw + 14), H0 = Math.round(bh + 14), key = W0 + 'x' + H0;
-    if(key === gsKey) return; gsKey = key;
-    var A = Math.max(6, Math.min(14, H0 * 0.3)), B = Math.max(7, Math.min(14, H0 * 0.32));
-    /* soft rim with a smooth rainbow, like the tab bar's drop (App Store) */
-    gsG = LG.glass(W0, H0, H0 / 2, { M:18, out:true, mag:1.16, A:A, B:B + 2, k:2.2, chroma:0.2, soft:0.35, eb:1.5, ez:1.15, sat:1.3, bright:1.03, light:0.9 });
-    gsG.w0 = W0; gsG.h0 = H0;
-    var c = gsLens.children;
-    gsLens.style.width = gsG.TW + 'px'; gsLens.style.height = gsG.TH + 'px';
-    if(LG.ok){ LG.setBF(c[1], gsG.filter); c[1].style.inset = '0px'; c[1].style.borderRadius = '0px'; c[1].style.clipPath = 'inset(' + gsG.M + 'px round ' + (H0 / 2) + 'px)'; }
-    else { c[1].style.inset = gsG.M + 'px'; c[1].style.borderRadius = (H0 / 2) + 'px'; }
-    c[2].style.backgroundImage = gsG.spec;
-    c[0].style.inset = gsG.M + 'px'; c[0].style.borderRadius = (H0 / 2) + 'px';
-    gsLens.style.setProperty('--m', gsG.M + 'px'); gsLens.style.setProperty('--r', (H0 / 2) + 'px');
+  /* a sharp copy of the switch's words (no pill), drawn inside the drop */
+  function gsCopy(c){
+    gsRow.textContent = '';
+    var k = c.cloneNode(true);
+    k.removeAttribute('id'); k.setAttribute('aria-hidden', 'true');
+    [].forEach.call(k.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
+    [].forEach.call(k.querySelectorAll(':scope > .m22-k, :scope > .m8-switch-thumb'), function(x){ x.remove(); });
+    k.classList.remove('m23-live', 'm23-lens'); k.classList.add('m45-copy');
+    k.style.cssText = 'position:absolute;left:0;top:0;margin:0;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px;scale:none;transform:none;box-shadow:none;background:transparent;border-color:transparent;pointer-events:none';
+    gsBtns(k).forEach(function(x, i){ var o = GS.b[i]; x.removeAttribute('onclick'); x.style.removeProperty('-webkit-mask-image'); x.style.removeProperty('mask-image'); if(o) x.style.width = o.offsetWidth + 'px'; });
+    gsRow.appendChild(k);
+  }
+  function gsUnmask(){ gsMask.forEach(function(b){ b.style.removeProperty('-webkit-mask-image'); b.style.removeProperty('mask-image'); }); gsMask = []; }
+  /* the page redraws some switches when you pick an option: follow the new one */
+  function gsRelink(){
+    var old = GS.c; if(!old || old.isConnected || !GS.r) return false;
+    var cls = String(old.className).split(/\s+/).filter(function(x){ return x && x.indexOf('m23-') !== 0; }).join('.');
+    var cand = cls ? document.querySelectorAll('.' + cls) : [], best = null, bd = 1e9;
+    [].forEach.call(cand, function(x){ var r = x.getBoundingClientRect(); var d = Math.abs(r.left - GS.r.left) + Math.abs(r.top - GS.r.top); if(r.width && d < bd){ bd = d; best = x; } });
+    if(!best || bd > 60) return false;
+    GS.c = best; GS.b = gsBtns(best); GS.k = gsPill(best); gsMask = [];
+    gsCopy(best);
+    return true;
   }
   function gsPaint(){
-    var c = GS.c; if(!c || !gsG) return;
+    var c = GS.c; if(!c) return;
+    if(!c.isConnected && !gsRelink()){ gsLens.style.visibility = 'hidden'; if(GS.end && !gsSys.raf){ var f0 = GS.end; GS.end = null; f0(); } return; }
+    c = GS.c;
     var p = Math.max(0, gP.x), e = gE.x, bw = gW.x, bh = GS.bh;
     if(gsDrag) gE.to = Math.min(1, Math.abs(gX.v) / 600);
+    var sp = Math.min(1, Math.abs(gX.v) / 900);
     var wl = bw + 14 - 8 * e, hl = bh + 14 + 8 * e;
     var w = bw + (wl - bw) * p, h = bh + (hl - bh) * p;
-    if(c.isConnected){ c.style.scale = (1 + 0.03 * Math.max(0, gB.x)).toFixed(4); GS.r = c.getBoundingClientRect(); GS.s = GS.r.width / (c.offsetWidth || 1); }
-    var r = GS.r, s = GS.s || 1;
-    /* the pill and the drop never show together (that looked like two pills when you let go) */
-    if(GS.pm){
-      /* (Nov 30) pill mode: the pill under the words is the drop — the words stay on top, sharp, and
-         there is only ever one pill (the page-level lens left blank words and two pills on the phone) */
-      var k2 = GS.k;
-      if(k2 && k2.isConnected){
-        var pw = bw + 10 * p - 6 * e, ph = bh + 4 * p + 4 * e;
-        k2.style.setProperty('transition', 'background-color .18s ease, box-shadow .18s ease', 'important');
-        k2.style.setProperty('opacity', '1', 'important');
-        k2.style.width = pw.toFixed(2) + 'px'; k2.style.height = ph.toFixed(2) + 'px';
-        k2.style.transform = 'translate3d(' + (gX.x - pw / 2 - (GS.kl || 0)).toFixed(2) + 'px,' + (GS.cy - ph / 2 - (GS.kt || 0)).toFixed(2) + 'px,0)';
-        k2.classList.toggle('m43-drop', p > 0.3);
-      }
-      gsLens.style.visibility = 'hidden';
-      if(c.isConnected) c.classList.toggle('m23-live', p > 0.25);
-      if(GS.end && !gsSys.raf){ var f0 = GS.end; GS.end = null; f0(); }
-      return;
-    }
+    c.style.scale = (1 + 0.03 * Math.max(0, gB.x)).toFixed(4);
+    var r = c.getBoundingClientRect(), s = r.width / (c.offsetWidth || 1); GS.r = r; GS.s = s;
+    /* the resting pill and the drop never show together */
     if(GS.k && GS.k.isConnected) GS.k.style.setProperty('opacity', (1 - ss(0, 0.14, p)).toFixed(3), 'important');
-    var cs = gsLens.children;
-    if(p < 0.004 || !r){ gsLens.style.visibility = 'hidden'; }
+    var live = p > 0.18;
+    if(p < 0.004){ gsLens.style.visibility = 'hidden'; gsUnmask(); }
     else {
-      var cx = r.left + (c.clientLeft + gX.x) * s, cy = r.top + (c.clientTop + GS.cy) * s, o = ss(0.1, 0.3, p).toFixed(3);
+      var W = w * s, H = h * s;
+      var cx = r.left + (c.clientLeft + gX.x) * s, cy = r.top + (c.clientTop + GS.cy) * s, lx = cx - W / 2, ly = cy - H / 2;
       gsLens.style.visibility = 'visible';
-      gsLens.style.transform = 'translate3d(' + (cx - gsG.TW / 2).toFixed(2) + 'px,' + (cy - gsG.TH / 2).toFixed(2) + 'px,0) scale(' + (w * s / gsG.w0).toFixed(4) + ',' + (h * s / gsG.h0).toFixed(4) + ')';
-      cs[0].style.opacity = o; cs[1].style.opacity = o; cs[2].style.opacity = o; gsLens.style.setProperty('--o', o);
+      gsLens.style.width = W.toFixed(2) + 'px'; gsLens.style.height = H.toFixed(2) + 'px';
+      gsLens.style.transform = 'translate3d(' + lx.toFixed(2) + 'px,' + ly.toFixed(2) + 'px,0)';
+      var op = ss(0, 0.18, p); gsLens.style.opacity = op > 0.995 ? '' : op.toFixed(3);
+      gsLens.style.setProperty('--la', (150 + Math.max(-70, Math.min(70, gX.v * 0.05))).toFixed(1) + 'deg');
+      gsLens.style.setProperty('--sp', (0.45 + 0.55 * sp).toFixed(3));
+      gsLens.style.setProperty('--gx', Math.max(8, Math.min(70, 28 - gX.v * 0.02)).toFixed(1) + '%');
+      /* the copy of the words: magnified around the drop's middle */
+      var mg = 1 + 0.06 * ss(0.15, 1, p) + 0.02 * sp;
+      var bx = r.left - lx, by = r.top - ly;
+      gsRow.style.transform = 'translate(' + (W / 2).toFixed(2) + 'px,' + (H / 2).toFixed(2) + 'px) scale(' + mg.toFixed(4) + ') translate(' + (bx - W / 2).toFixed(2) + 'px,' + (by - H / 2).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+      /* the real words are hidden only where the drop covers them, so nothing shows twice */
+      var L = gX.x - w / 2, R = gX.x + w / 2; gsUnmask();
+      if(live) (GS.b || []).forEach(function(btn){
+        var a = L - btn.offsetLeft, b2 = R - btn.offsetLeft;
+        if(b2 <= 0 || a >= btn.offsetWidth) return;
+        var m = 'linear-gradient(90deg,#000 ' + a.toFixed(1) + 'px,transparent ' + (a + 0.5).toFixed(1) + 'px,transparent ' + (b2 - 0.5).toFixed(1) + 'px,#000 ' + b2.toFixed(1) + 'px)';
+        btn.style.setProperty('-webkit-mask-image', m); btn.style.setProperty('mask-image', m); gsMask.push(btn);
+      });
     }
-    if(c.isConnected) c.classList.toggle('m23-live', p > 0.25);
-    if(GS.end && !gsSys.raf){
-      var f = GS.end; GS.end = null; f();
-    }
+    c.classList.toggle('m23-live', live);
+    if(GS.end && !gsSys.raf){ var f = GS.end; GS.end = null; f(); }
   }
   function gsFinish(){
     var c = GS.c;
     if(c){ c.style.removeProperty('scale'); c.classList.remove('m23-live'); }
     if(GS.k) GS.k.style.removeProperty('opacity');
-    if(GS.pm && GS.k){
-      var k3 = GS.k, a3 = (GS.b || []).filter(gsOn)[0];
-      k3.classList.remove('m43-drop');
-      if(GS.thumb){
-        /* the top Purchase / Sales switch: hand the thumb back to its own CSS place (it glides there) */
-        if(GS.tr && GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition');
-        k3.style.removeProperty('width'); k3.style.removeProperty('height'); k3.style.removeProperty('transform');
-      } else {
-        if(a3 && k3.isConnected){ k3.style.width = a3.offsetWidth + 'px'; k3.style.height = a3.offsetHeight + 'px'; k3.style.transform = 'translate3d(' + a3.offsetLeft + 'px,' + a3.offsetTop + 'px,0)'; }
-        if(GS.tr != null){ if(GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition'); }
-      }
-    }
-    GS.pm = false; GS.tr = null; GS.thumb = false;
+    gsUnmask();
     gsLens.style.visibility = 'hidden';
     GS.c = null;
   }
-  /* the resting pill jumps (unseen, under the glass) to the chosen option, so it never slides under the drop */
+  /* the resting pill jumps (unseen, under the glass) to the chosen option */
   function gsJumpPill(t){
     var k = GS.k; if(!k || !k.isConnected) return;
     if(k.classList.contains('m22-k')){
@@ -31887,13 +31945,13 @@ AMCViewport.onSettle(function(){
     clearTimeout(gsSinkT);
     var cr = c.getBoundingClientRect(), s = cr.width / (c.offsetWidth || 1);
     var fx = (e.clientX - cr.left) / s - c.clientLeft;
+    var fresh = GS.c !== c || gP.x < 0.01;
     GS.b = b; GS.k = k;
-    if(!GS.pm || GS.c !== c){ GS.pm = true; GS.thumb = k.classList.contains('m8-switch-thumb'); GS.tr = [k.style.getPropertyValue('transition'), k.style.getPropertyPriority('transition')]; var kcs = getComputedStyle(k); GS.kl = GS.thumb ? (parseFloat(kcs.left) || 0) : 0; GS.kt = GS.thumb ? (parseFloat(kcs.top) || 0) : 0; }
     var t = gsNear(fx), a = b.filter(gsOn)[0] || t;
     GS.bh = t.offsetHeight; GS.cy = t.offsetTop + t.offsetHeight / 2;
-    gsBuild(t.offsetWidth, t.offsetHeight);
-    if(GS.c !== c || gP.x < 0.01){ gX.x = gsMid(a); gX.v = 0; gW.x = a.offsetWidth; gW.v = 0; }
+    if(fresh){ gX.x = gsMid(a); gX.v = 0; gW.x = a.offsetWidth; gW.v = 0; }
     GS.c = c; GS.r = cr; GS.s = s;
+    if(fresh) gsCopy(c);
     var lo = b[0].offsetLeft + b[0].offsetWidth / 2, hi = b[b.length - 1].offsetLeft + b[b.length - 1].offsetWidth / 2;
     GS.lo = lo; GS.hi = hi;
     gsDrag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, moved:false, fx:fx, t:t };
@@ -31928,17 +31986,15 @@ AMCViewport.onSettle(function(){
     if(t){
       gX.to = gsMid(t); gW.to = t.offsetWidth; gE.to = 0;
       gsSwallow = performance.now() + 450; gsUpXY = e ? [e.clientX, e.clientY] : null;
-      if(GS.pm && !GS.thumb && M8.segMem) M8.segMem(GS.c, t);
-      if(!gsOn(t)){ if(!GS.pm) gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
+      if(M8.segMem) M8.segMem(GS.c, t);
+      if(!gsOn(t)){ gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
     }
-    gsSink(0);
+    /* a short hold so a quick tap still shows the drop landing, like the tab bar */
+    gsSink(d.moved ? 0 : 90);
   }
   document.addEventListener('pointerup', gsUp, true);
   document.addEventListener('pointercancel', gsUp, true);
   /* we choose the option ourselves on release, so the browser's own click is not a second choice */
-  /* The choice can redraw the page (Purchase ⇄ Sales rebuilds Home), so the phone's own click can land on
-     a NEW switch whose other option now sits under the finger — that used to flip it straight back.
-     So the phone's click is matched by where the finger was, not by which element it hits. */
   var gsUpXY = null;
   document.addEventListener('click', function(e){
     if(gsPass || performance.now() > gsSwallow || !e.target.closest) return;
@@ -32154,7 +32210,11 @@ AMCViewport.onSettle(function(){
        away again — the blink). Time-based, because one close can arrive as several changes at once. */
     if(ov.__m23skip){ if(performance.now() < ov.__m23skip) return; ov.__m23skip = 0; }
     if(reduce.matches || ov.__m23c) return;
-    ov.__m23c = setTimeout(function(){ ov.classList.remove('m23-closing'); ov.__m23c = 0; }, CLOSE_MS);
+    ov.__m23c = setTimeout(function(){
+      /* (Nov 30) hide it in the same moment the closing class goes: the shared close hid it 20ms later,
+         and for one frame the sheet stood back in its open place (the blink when closing a popup) */
+      if(ov.classList.contains('m8-ov') && !ov.classList.contains('open')) ov.style.display = 'none';
+      ov.classList.remove('m23-closing'); ov.__m23c = 0; }, CLOSE_MS);
     var pn = ov.querySelector(':scope > .m8-sheet, :scope > .modal');
     if(pn && !(SD && SD.panel === pn)){ pn.style.removeProperty('animation'); pn.style.removeProperty('transform'); }
     ov.classList.add('m23-closing');
@@ -32370,6 +32430,7 @@ AMCViewport.onSettle(function(){
     }
     sdSys.kick();
   }
+  var downOn = null; document.addEventListener('pointerdown', function(e){ downOn = e.target; }, true);
   document.addEventListener('pointerup', sheetUp, true);
   document.addEventListener('pointercancel', sheetUp, true);
   document.addEventListener('click', function(e){
@@ -32378,7 +32439,10 @@ AMCViewport.onSettle(function(){
        swallowing it left the sheet open, and it came back) */
     if(e.isTrusted && performance.now() < sheetSwallow){ e.stopImmediatePropagation(); e.preventDefault(); sheetSwallow = 0; return; }
     /* a tap on the empty space outside a sheet closes it */
-    var ov = e.target; if(!phone.matches || !ov.matches || !ov.matches(OVERLAYS)) return;
+    /* (Nov 30) on every screen size, not only phones: on PC and the open Fold a click outside the payment
+       and cheque windows did nothing, while every other window closed */
+    var ov = e.target; if(!ov.matches || !ov.matches(OVERLAYS)) return;
+    if(downOn && downOn !== ov) return;      /* pressed inside the window (e.g. selecting text) and let go outside: stay open */
     setTimeout(function(){ if(isOpen(ov)) closeSheet(ov); }, 0);
   }, true);
 
@@ -32415,7 +32479,10 @@ AMCViewport.onSettle(function(){
 })();
 
 </script>
-<script id="m24-js">/* m24 — motion like the reference video (see m24.css for the list) */
+<script id="m24-js">/* ⚠ LOCKED (Nov 30) — the phone / tablet side menu. Do NOT edit this block or its CSS for any other
+   change. Every edit here has caused lag or glitches. Slow slides come from OTHER code doing work while the
+   card moves (window checks, press effects, sound setup, theme writes) — fix those, not this.
+   m24 — motion like the reference video (see m24.css for the list) */
 (function(){
   'use strict';
   if(window.__m24) return; window.__m24 = 1;
@@ -33830,13 +33897,21 @@ AMCViewport.onSettle(function(){
     var back = p.el.animate([{ scale:now }, { scale:'1' }], { duration:TIMING.press, easing:OUT });
     back.onfinish = function(){ try{ back.cancel(); }catch(e){} };
   }
+  /* (Nov 30) the press starts after a short moment and never on a swipe — starting it as the finger
+     landed made the side-menu swipe stutter and scaled the card you were swiping */
+  var pend = null;
+  function pendClear(){ if(pend){ clearTimeout(pend.t); pend = null; } }
   document.addEventListener('pointerdown', function(e){
     if(e.button > 0) return;
-    pressOff();
+    pressOff(); pendClear();
     var t = e.target && e.target.closest ? e.target.closest(PRESS) : null;
     if(!t || t.disabled || t.getAttribute('aria-disabled') === 'true' || t.closest(SKIP) || t.matches(SKIP)) return;
-    pressOn(t);
+    if(e.pointerType === 'mouse'){ pressOn(t); return; }
+    pend = { el:t, x:e.clientX, y:e.clientY, id:e.pointerId, t:setTimeout(function(){ var q = pend; pend = null; if(q) pressOn(q.el); }, 70) };
   }, { passive:true, capture:true });
+  document.addEventListener('pointermove', function(e){ if(pend && e.pointerId === pend.id && (Math.abs(e.clientX - pend.x) > 8 || Math.abs(e.clientY - pend.y) > 8)) pendClear(); }, { passive:true, capture:true });
+  document.addEventListener('pointerup', function(e){ if(pend && e.pointerId === pend.id){ var q = pend; pendClear(); pressOn(q.el); } }, { passive:true, capture:true });
+  document.addEventListener('pointercancel', pendClear, { passive:true, capture:true });
   ['pointerup', 'pointercancel', 'dragstart'].forEach(function(n){ document.addEventListener(n, pressOff, { passive:true, capture:true }); });
   document.addEventListener('pointerleave', function(e){ if(pressed && e.target === pressed.el) pressOff(); }, true);
   window.addEventListener('blur', pressOff);
@@ -35107,6 +35182,286 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-hero{ ba
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-list .m22-ic{ background:color-mix(in srgb, var(--k-acc) 20%, var(--k-card)) !important; }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-val.on{ color:#4cd964; }
 </style>
+<style id="m43-css">
+/* M43 · fixes (Nov 30) */
+
+/* ── Liquid glass drop for every switch (same look and motion as the tab bar's drop) ── */
+.m45-lens{ position:fixed; left:0; top:0; z-index:99991; pointer-events:none; border-radius:999px; contain:layout style; will-change:transform, width, height;
+  --la:150deg; --sp:.45; --gx:28%; transform-origin:50% 50%; }
+.m45-lens > i{ position:absolute; inset:0; display:block; border-radius:inherit; pointer-events:none; }
+.m45-lens .m45-clip{ overflow:hidden; background:rgba(255,255,255,.42); -webkit-backdrop-filter:saturate(1.8) brightness(1.06); backdrop-filter:saturate(1.8) brightness(1.06); }
+.m45-lens .m45-row{ position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.m45-lens .m45-row .m45-copy > *{ -webkit-mask-image:none !important; mask-image:none !important; color:var(--k-ink) !important; }
+.m45-lens .m45-rb{ opacity:var(--sp); box-shadow:inset 8px 0 10px -7px rgba(40,150,255,.85), inset -8px 0 10px -7px rgba(255,55,160,.8), inset 0 7px 9px -7px rgba(110,240,255,.55), inset 0 -7px 9px -7px rgba(255,190,70,.5); }
+.m45-lens .m45-gl{ background:radial-gradient(ellipse 38% 34% at var(--gx) 16%, rgba(255,255,255,.75), rgba(255,255,255,.18) 55%, transparent 75%), radial-gradient(ellipse 30% 26% at calc(100% - var(--gx)) 92%, rgba(255,255,255,.35), transparent 70%); }
+.m45-lens .m45-ring{ padding:1.6px; box-sizing:border-box; background:linear-gradient(var(--la), #fff 0%, rgba(255,255,255,.35) 22%, rgba(255,255,255,.06) 48%, rgba(255,255,255,.35) 76%, #fff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.m45-lens .m45-rim{ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6), inset 0 -2px 3px -1px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.08), 0 10px 22px -8px rgba(15,18,35,.30), 0 2px 6px -2px rgba(15,18,35,.12); }
+body.dark-mode .m45-lens .m45-clip{ background:rgba(255,255,255,.03); -webkit-backdrop-filter:saturate(1.7) brightness(1.18); backdrop-filter:saturate(1.7) brightness(1.18); }
+body.dark-mode .m45-lens .m45-gl{ opacity:.55; }
+body.dark-mode .m45-lens .m45-ring{ opacity:.8; }
+body.dark-mode .m45-lens .m45-rim{ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3), 0 0 0 .5px rgba(0,0,0,.4), 0 12px 24px -8px rgba(0,0,0,.65); }
+body.dark-mode .m45-lens .m45-row .m45-copy > *{ color:#fff !important; }
+
+/* on / off switches: while touched the knob becomes the same clear glass drop — the track colour shows
+   through it, a bright rim, a soft rainbow at the edge — then turns back into the white knob */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transition:transform .36s cubic-bezier(.3,1.35,.5,1), width .24s cubic-bezier(.3,1.35,.5,1), height .24s cubic-bezier(.3,1.35,.5,1), margin .24s cubic-bezier(.3,1.35,.5,1), background-color .16s ease, box-shadow .16s ease !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.m23-lens > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track.m23-lens:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ width:calc(100% - 14px) !important; max-width:45px; height:calc(100% + 6px) !important; margin:-5px 0 0 -4px !important; scale:1 !important; border-radius:999px !important;
+  background:radial-gradient(ellipse 40% 34% at 30% 18%, rgba(255,255,255,.85), rgba(255,255,255,.18) 55%, transparent 75%), radial-gradient(ellipse 30% 26% at 72% 92%, rgba(255,255,255,.4), transparent 70%), rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter:saturate(1.8) brightness(1.08); backdrop-filter:saturate(1.8) brightness(1.08);
+  box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.9), inset 8px 0 10px -7px rgba(40,150,255,.7), inset -8px 0 10px -7px rgba(255,55,160,.65), inset 0 7px 9px -7px rgba(110,240,255,.5), inset 0 -7px 9px -7px rgba(255,190,70,.45), 0 0 0 .5px rgba(0,0,0,.08), 0 10px 20px -8px rgba(15,18,35,.32) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens:not(.m23-drag) > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl input:checked ~ .ios-tgl-track.m23-lens:not(.m23-drag):not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transform:translateX(18px) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.m23-drag.m23-lens > i{ width:calc(100% - 10px) !important; max-width:49px; }
+
+
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt{ display:inline-flex !important; align-items:center; justify-content:center; box-sizing:border-box; min-width:18px; height:18px; padding:0 4px !important; margin-left:4px;
+  border-radius:9px; font:700 10.5px/1 var(--k-font) !important; font-variant-numeric:tabular-nums; letter-spacing:-.02em; vertical-align:1px; text-align:center; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt[hidden]{ display:none !important; }
+/* labels in switches change colour at once — the fading colour showed washed-out or white words */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > button, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="tab"], html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="radio"]{ transition-property:transform, opacity !important; }
+
+/* phone: the "By vendor / customer" table becomes cards — nothing cut off at the right edge */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt{ overflow:hidden; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-th{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th){ min-width:0 !important; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-areas:"nm nm amt" "wh wh wh" "c b u"; gap:4px 10px; padding:12px 16px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::after{ box-shadow:none; border:0; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(1){ grid-area:nm; min-width:0; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(2){ grid-area:wh; font-size:12px; color:var(--k-ink3); white-space:normal; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(3){ grid-area:amt; align-self:start; font-weight:650; font-size:14px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4){ grid-area:c; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5){ grid-area:b; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6){ grid-area:u; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4){ text-align:left !important; font-size:12.5px; display:flex; flex-direction:column; gap:1px; margin-top:4px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4)::before{ font-size:10.5px; font-weight:500; color:var(--k-ink3); }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4)::before{ content:"Cash"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5)::before{ content:"Cheque / bank"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6)::before{ content:"Unpaid"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-chips > .m16-pchip{ flex:1 1 140px; }
+}
+/* names in Home lists wrap onto a second line instead of being cut with "…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi) b{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.3; }
+/* chart labels under bars: two short lines instead of "Total…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-bc .bl{ height:auto !important; min-height:20px; line-height:1.15 !important; padding-top:4px; white-space:normal !important; overflow:hidden; text-overflow:clip !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+/* small detail lines under names on Home: wrap, never "…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m5-dsub, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi, .m5-act, .m5-recent) small{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; }
+/* report tables: fit the screen on the Fold and PC (no sideways scrolling, nothing cut) */
+@media (min-width:600px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr{ min-width:0 !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table{ overflow-x:hidden !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ min-width:0; overflow-wrap:anywhere; }
+}
+/* phone: each row of a report table is a small card, every number labelled */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt){ overflow:hidden !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-th{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th){ min-width:0 !important; display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:8px 10px !important; padding:12px 16px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; text-align:left !important; min-width:0; overflow-wrap:anywhere; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :first-child{ grid-column:1 / -1; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child){ display:block !important; font-size:12.5px; line-height:1.35; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child)[data-l]::before{ content:attr(data-l); display:block; margin-bottom:1px; font-size:10.5px; font-weight:500; color:var(--k-ink3); }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child):empty{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) .m16-q :is(small, em){ display:block; text-align:left !important; }
+}
+/* no "…" inside report table cells anywhere — words wrap */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > * *{ white-space:normal !important; text-overflow:clip !important; overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ overflow:visible !important; }
+/* Items & lists tabs on the phone: wrap onto two rows, every tab whole */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs{ flex-wrap:wrap !important; overflow:visible !important; margin:0 0 6px !important; padding:2px 0 8px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs button{ flex:1 1 auto !important; justify-content:center; height:40px; padding:0 12px; }
+}
+/* sideways chip rows: the edge fades out softly, so it reads as "swipe for more", not as cut-off */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-r{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px); mask-image:linear-gradient(90deg, transparent, #000 44px); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l.m43-more-r{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+/* phone / Fold: once you scroll, the menu button and the bell sit on a soft frosted strip instead of
+   floating over the cards' words */
+@media (max-width:899px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #topbar::before{ content:"" !important; display:block !important; position:absolute !important; inset:0 0 -14px 0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .22s ease !important;
+    background:rgba(239,239,239,.94);
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent); }
+  html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) #topbar::before{ background:rgba(18,18,20,.94); }
+  html:not(#_#_#_#_#_) body.m10-scrolled:not(#_#_#_#_#_) #topbar::before{ opacity:1; }
+}
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m10-sw.m23-lens::after{ scale:1.18 1.3 !important; border-radius:999px !important;
+  background:radial-gradient(ellipse 40% 34% at 30% 18%, rgba(255,255,255,.85), rgba(255,255,255,.18) 55%, transparent 75%), rgba(255,255,255,.12) !important;
+  box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.9), inset 7px 0 9px -7px rgba(40,150,255,.7), inset -7px 0 9px -7px rgba(255,55,160,.65), 0 8px 18px -8px rgba(15,18,35,.32) !important; }
+
+/* ══ M47 · one shape everywhere (Nov 30) ══════════════════════════════════════════════
+   Buttons, fields, chips: full pill. Icon tiles: circles. Every card, row, box and sheet: 24px. */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(
+  .m5-card, .m5-kpis, .m5-pi, .m5-ci-row, .m5-create-it, .m8-filt, .m8-dg, .m8-cq, .m8-stat, .m8-rem-cal, .m8-rem-it, .m8-rule, .m8-ch-r,
+  .m8-keys-l > div, #m8-savebar, .m9q-bar, .m9q-desk, .m9-list, .m9-row, .tbl-wrap, .m15-hint, .search-panel, .gsearch-panel, .pay-combined, .pay-cell,
+  .entry-section, .items-table, .m16-group, .m16-pchip, .m16-kp, .m16-total, .m16-ch, .m16-table, .m38n-it, .m27-ob, .m10-row.am-sw-row,
+  .modal-body div[style*="surface2"], .modal-body div[style*="blue-lt"], .modal-body div[style*="border-radius:var(--radius"], textarea
+){ border-radius:24px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .tbl-wrap tbody tr, #line-items-body > tr, .m5-card.m5-bal, .m5-kpis{ border-radius:24px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m17-chip, #pm-alloc-summary > div, .m16-dn-l button, .m9q-tb, .m8-kbds kbd){ border-radius:999px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m16-gic{ border-radius:50% !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov > .m8-sheet, .modal-overlay > .modal, #m5-create .m5-sheet, .page, .m5-body){ border-top-left-radius:24px !important; border-top-right-radius:24px !important; }
+@media (min-width:600px){
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov > .m8-sheet, .modal-overlay > .modal){ border-radius:24px !important; }
+}
+/* the grey borderless boxes inside windows look like the Settings cards now (white, thin line) */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-body div[style*="surface2"]{ background:var(--k-tile) !important; border:1px solid var(--k-line) !important; box-shadow:0 1px 2px rgba(0,0,0,.04) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #payment-modal .modal-body > div[style*="surface2"]{ margin:12px 16px 4px !important; }
+/* window titles: same size and weight as every other sheet title */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-overlay > .modal > .modal-header h2{ font-size:20px !important; font-weight:650 !important; letter-spacing:-.02em !important; color:var(--k-ink) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-header .m47-kick{ display:block; font:500 13px/1.3 var(--k-font); color:var(--k-ink3); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-header > div{ display:flex; flex-direction:column-reverse; gap:2px; min-width:0; }
+/* the save buttons at the bottom of a window: words only, like the rest */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-footer .btn > svg{ display:none !important; }
+/* tick boxes are round, like everything else */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) input[type="checkbox"][style*="accent-color"]{ -webkit-appearance:none !important; appearance:none !important; width:22px !important; height:22px !important; flex:none; margin:0; border-radius:50% !important;
+  border:1.5px solid var(--k-line2, rgba(0,0,0,.25)) !important; background:var(--k-tile) center/14px no-repeat !important; cursor:pointer; transition:background-color .18s, border-color .18s !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) input[type="checkbox"][style*="accent-color"]:checked{ border-color:var(--k-acc) !important; background-color:var(--k-acc) !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) input[type="checkbox"][style*="accent-color"]{ min-width:22px !important; max-width:22px !important; min-height:22px !important; max-height:22px !important; padding:0 !important; box-shadow:none !important; }
+@media (max-width:599px){ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal [style*="grid-template-columns:1fr 1fr"]{ grid-template-columns:minmax(0, 1fr) !important; } }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body [style*="color:var(--gold)"]{ color:var(--k-ink3) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-body div[style*="blue-lt"]{ background:var(--k-card) !important; border:0 !important; color:var(--k-ink2) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) tbody#line-items-body#line-items-body > tr{ border-radius:24px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) table.items-table > tfoot{ border-radius:0 0 24px 24px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-fbox, .m5-tile, .m5-fi, .m5-wstats > div, .m8-day, .items-table-wrap, #all-records-table, #party-summary-table, #pay-table){ border-radius:24px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(button > kbd, .m14-kbd, .bf > i){ border-radius:999px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m16-dn-l button > i{ border-radius:50% !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body{ display:flex !important; flex-direction:column !important; gap:14px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body > div{ margin:0 !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body > div[style*="surface2"]{ padding:16px !important; }
+</style>
+<script id="m43-js">
+/* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
+   as a small card ("Amount 22,006.77") instead of a table cut off at the right edge. */
+(function(){
+  'use strict';
+  function label(){
+    [].forEach.call(document.querySelectorAll('.m16-table'), function(t){
+      var th = t.querySelector(':scope > .m16-th'); if(!th) return;
+      var h = [].map.call(th.children, function(c){ return (c.textContent || '').trim(); });
+      [].forEach.call(t.querySelectorAll(':scope > .m16-tr:not(.m16-th)'), function(r){
+        if(r.__m43 === h.length) return; r.__m43 = h.length;
+        [].forEach.call(r.children, function(c, i){ if(h[i] && !c.hasAttribute('data-l')) c.setAttribute('data-l', h[i]); });
+      });
+    });
+  }
+  /* chip rows that scroll sideways get a soft fade on the side that has more */
+  function fades(){
+    [].forEach.call(document.querySelectorAll('.m5-chips, .m8-chips.scroll'), function(r){
+      var more = r.scrollWidth - r.clientWidth;
+      r.classList.toggle('m43-more-r', more > 2 && r.scrollLeft < more - 2);
+      r.classList.toggle('m43-more-l', more > 2 && r.scrollLeft > 2);
+      if(!r.__m43s){ r.__m43s = 1; r.addEventListener('scroll', function(){ fades(); }, { passive:true }); }
+    });
+  }
+  var t = 0;
+  new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ label(); fades(); }, 60); }).observe(document.body, { childList:true, subtree:true });
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fades, 120); });
+  label(); fades();
+})();
+</script>
+<style id="m46-css">
+/* ═══ M46 · Settings page + its sheets (Nov 30)
+   The app's own look: white cards with a thin line, 28px corners like the Home cards, pill buttons and
+   one-line fields, 22px corners for boxes of long text. No tinted icon circles. ═══ */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46{ display:flex; flex-direction:column; gap:22px; max-width:1080px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings :is(.m46-hero, .m46-card, .m46-out){ background:var(--k-tile); border:1px solid var(--k-line); border-radius:24px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+/* account */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-hero{ display:flex; align-items:center; gap:16px; width:100%; padding:16px 16px 16px 16px; text-align:left; color:var(--k-ink); font:inherit; cursor:pointer; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-logo{ flex:none; width:56px; height:56px; border-radius:50%; overflow:hidden; display:block; background:var(--am-brand, var(--k-acc)); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-logo svg{ width:100%; height:100%; display:block; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-logo.img{ background:#fff; box-shadow:inset 0 0 0 1px var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-logo img{ width:100%; height:100%; object-fit:contain; display:block; padding:6px; box-sizing:border-box; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-who{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-who b{ font:600 17px/1.25 var(--k-font); letter-spacing:-.01em; overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-who small{ font:500 13px/1.35 var(--k-font); color:var(--k-ink2); overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-who em{ font:500 12px/1.35 var(--k-font); font-style:normal; color:var(--k-ink3); margin-top:2px; }
+/* groups */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-cols{ columns:2; column-gap:18px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-sec{ break-inside:avoid; display:inline-block; width:100%; margin:0 0 22px; vertical-align:top; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-sec h2{ margin:0 18px 8px; font:600 12px/1.2 var(--k-font); letter-spacing:.06em; text-transform:uppercase; color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-card{ overflow:hidden; padding:2px 0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:62px; margin:0; padding:11px 16px 11px 20px !important; border:0; border-radius:0 !important; background:transparent !important; box-shadow:none !important; position:relative; text-align:left; color:var(--k-ink); font:inherit; cursor:pointer; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-row + .m46-row::before{ content:""; position:absolute; top:0; left:20px; right:16px; height:1px; background:var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-tx b{ font:550 15px/1.3 var(--k-font); letter-spacing:-.005em; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-tx small{ font:500 12.5px/1.35 var(--k-font); color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-chev{ flex:none; display:grid; place-items:center; color:var(--k-ink3); opacity:.6; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-chev svg{ width:16px; height:16px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-val{ flex:none; font:500 14px/1 var(--k-font); color:var(--k-ink2); font-variant-numeric:tabular-nums; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-val.on{ color:var(--k-acc); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-col{ flex:none; display:inline-flex; align-items:center; gap:8px; font:500 14px/1 var(--k-font); color:var(--k-ink2); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-col i{ width:14px; height:14px; border-radius:50%; display:block; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-row:active, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-hero:active{ background:var(--k-card) !important; }
+@media (hover:hover) and (pointer:fine){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-row:hover{ background:var(--k-card) !important; } }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-out{ width:100%; min-height:56px; color:#d9443a; font:550 15px/1 var(--k-font); cursor:pointer; border-radius:999px !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-ver{ margin:-6px 0 6px; text-align:center; font:500 12px/1.4 var(--k-font); color:var(--k-ink3); }
+@media (max-width:759px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-cols{ columns:1; } }
+@media (max-width:599px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46{ gap:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m46-sec{ margin-bottom:18px; } }
+html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) #page-settings .m46-out{ color:#ff6b61; }
+
+/* ── the settings sheets: sections as white cards, fields inside ── */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-s{ display:flex; flex-direction:column; gap:18px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-blk h3{ margin:0 18px 8px; font:600 12px/1.2 var(--k-font); letter-spacing:.06em; text-transform:uppercase; color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-box{ background:var(--k-tile); border:1px solid var(--k-line); border-radius:24px; padding:16px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-box > .w{ grid-column:1 / -1; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f{ display:flex; flex-direction:column; gap:6px; min-width:0; margin:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f label{ margin:0 0 0 14px; font:500 12.5px/1.2 var(--k-font); color:var(--k-ink2); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f :is(input, textarea){ width:100%; box-sizing:border-box; margin:0; border:1px solid var(--k-line) !important; background:var(--k-tile) !important; color:var(--k-ink); font:500 15px/1.35 var(--k-font) !important; box-shadow:none !important; outline:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f input{ height:48px !important; padding:0 18px !important; border-radius:999px !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f textarea{ min-height:88px; padding:13px 18px !important; border-radius:24px !important; resize:none; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-f :is(input, textarea):focus{ border-color:var(--k-acc) !important; box-shadow:0 0 0 3px rgba(var(--am-acc-rgb), .14) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-note{ margin:0 18px; font:500 12.5px/1.45 var(--k-font); color:var(--k-ink3); }
+/* logo + stamp */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pics{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pic{ background:var(--k-tile); border:1px solid var(--k-line); border-radius:24px; padding:18px 14px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; min-width:0; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv{ width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--k-card); box-shadow:inset 0 0 0 1px var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv.st{ width:120px; height:84px; border-radius:24px; background:#fff; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv img{ width:100%; height:100%; object-fit:contain; display:block; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv.lg:not(.has) img, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv.lg svg{ width:100%; height:100%; object-fit:cover; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv.lg.has{ background:#fff; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv.lg.has img{ padding:8px; box-sizing:border-box; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pv span{ font:500 11.5px/1.3 var(--k-font); color:var(--k-ink3); padding:6px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pic b{ font:600 14px/1.2 var(--k-font); color:var(--k-ink); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pic small{ font:500 11.5px/1.35 var(--k-font); color:var(--k-ink3); margin-top:-6px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pb{ display:flex; gap:6px; width:100%; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pb button{ flex:1; height:38px; border-radius:999px; border:1px solid var(--k-line); background:var(--k-tile); color:var(--k-ink); font:550 13px/1 var(--k-font); padding:0 8px; cursor:pointer; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pb button.p{ background:var(--k-dark); border-color:var(--k-dark); color:var(--k-on-dark, #fff); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-pb button:disabled{ opacity:.4; }
+/* invoice numbers */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-nums{ display:flex; flex-direction:column; border-radius:24px; border:1px solid var(--k-line); padding:4px 16px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-nums div{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-nums div + div{ border-top:1px solid var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-nums span{ font:500 13px/1.2 var(--k-font); color:var(--k-ink2); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-nums b{ font:600 14px/1.2 var(--k-font); color:var(--k-ink); font-variant-numeric:tabular-nums; letter-spacing:.01em; overflow-wrap:anywhere; text-align:right; }
+/* theme colours */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-sws{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px 6px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:0; border:0; background:transparent !important; box-shadow:none !important; color:var(--k-ink2); font:500 12px/1.2 var(--k-font); cursor:pointer; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch i{ position:relative; width:44px; height:44px; border-radius:50%; background:var(--sw); display:grid; place-items:center; box-shadow:none; transition:transform .18s cubic-bezier(.3,1.4,.5,1), box-shadow .18s ease; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.on{ color:var(--k-ink); font-weight:600; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.on i{ transform:none; box-shadow:0 0 0 3px var(--k-tile), 0 0 0 5px var(--sw); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.on i::after{ content:""; width:14px; height:8px; border:solid #fff; border-width:0 0 2.5px 2.5px; transform:translateY(-2px) rotate(-45deg); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch:active i{ transform:scale(.92); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-own{ display:flex; align-items:center; gap:12px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-well{ position:relative; flex:none; width:48px; height:48px; border-radius:50%; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-well input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-own .m46-f{ flex:1; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-rgb{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-rgb input{ text-align:center; padding:0 10px !important; font-variant-numeric:tabular-nums; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev{ display:flex; flex-direction:column; gap:12px; border-radius:24px; border:1px solid var(--k-line); padding:14px 16px 16px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .l1{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .l1 b{ font:600 14px/1.2 var(--k-font); color:var(--k-ink); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .l1 small{ display:block; margin-top:3px; font:500 12px/1.2 var(--k-font); color:var(--k-acc); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .l1 em{ font:600 15px/1 var(--k-font); font-style:normal; color:var(--k-ink); font-variant-numeric:tabular-nums; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .bt{ height:44px; border-radius:999px; background:var(--k-acc); color:#fff; display:grid; place-items:center; font:600 14px/1 var(--k-font); }
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-box{ grid-template-columns:minmax(0, 1fr); padding:14px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-sws{ gap:14px 2px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch i{ width:40px; height:40px; }
+}
+html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) .am-set-sheet .m46-pv.st{ background:#fff; }
+</style>
 <style id="m41-css">
 /* ═══ M41 · Camera island (Dynamic Island style notices) ═══ */
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41{ position:fixed; left:0; top:0; width:0; height:0; z-index:2147483000; opacity:0; pointer-events:none;
@@ -35835,19 +36190,9 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ anim
   var rz = 0;
   W.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ geo(); if(open) relayout(); else jump(rest()); if(calOpen) ringPos(); }, 120); });
 
-  /* ── full screen: the strip Android shows for a moment (after a Back swipe) takes the app's top colour,
-        not white or grey ── */
-  var tintT = 0, tintN = 0;
-  function tint(){
-    var fs = W.matchMedia('(display-mode: fullscreen)').matches || G.cam;
-    if(!fs) return;
-    var c = '#ED532D'; try{ c = (W.AMTheme && AMTheme.brand) ? AMTheme.brand() : (W.__amBrand || c); }catch(e){}
-    /* never fight another script over it */
-    var now = Date.now(); if(now - tintT < 1000){ if(++tintN > 6) return; } else { tintT = now; tintN = 0; }
-    [].forEach.call(D.querySelectorAll('meta[name="theme-color"]'), function(m){ if(m.getAttribute('content') !== c) m.setAttribute('content', c); });
-  }
-  [].forEach.call(D.querySelectorAll('meta[name="theme-color"]'), function(m){ new MutationObserver(tint).observe(m, { attributes:true, attributeFilter:['content'] }); });
-  W.addEventListener('resize', function(){ setTimeout(tint, 150); });
+  /* (Nov 30) the theme-colour tug-of-war with the app's own status-bar colour is gone: it rewrote the
+     colour on every screen change (extra work while the side menu slides) */
+  function tint(){}
 
   /* ── full screen: when the page scrolls, content would slide up behind the camera. A soft band in
         the page colour sits in the camera strip so content fades out under it instead ── */
@@ -35889,129 +36234,6 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ anim
     adjust:openCal,
     geo:function(){ return geo(); }
   };
-})();
-</script>
-<style id="m43-css">
-/* M43 · Switches like iOS (Nov 30)
-   On / off: while you touch it the knob stretches into a light glass capsule (the track colour shows
-   softly through), slides with a little spring, and turns back into the white knob when you let go.
-   Segmented: the pill itself becomes the drop (code in 1d), words stay sharp on top of it.
-   Count badge: a true circle with the number in the middle. */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transition:transform .34s cubic-bezier(.3,1.3,.5,1), width .22s cubic-bezier(.3,1.3,.5,1), height .22s cubic-bezier(.3,1.3,.5,1), margin .22s cubic-bezier(.3,1.3,.5,1), background-color .18s ease, box-shadow .18s ease !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.m23-lens > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track.m23-lens:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ width:calc(100% - 14px) !important; max-width:45px; height:calc(100% + 2px) !important; margin:-3px 0 0 -4px !important; scale:1 !important; border-radius:999px !important;
-  background:rgba(255,255,255,.88) !important; -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06); backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 4px 12px -3px rgba(0,0,0,.24), 0 1px 2px rgba(0,0,0,.08) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens:not(.m23-drag) > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl input:checked ~ .ios-tgl-track.m23-lens:not(.m23-drag):not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transform:translateX(18px) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-sw.m23-lens > i{ background:rgba(255,255,255,.42) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 4px 12px -3px rgba(0,0,0,.5) !important; }
-
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k.m43-drop, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-switch > .m8-switch-thumb.m43-drop{ background:rgba(255,255,255,.55) !important; background-image:none !important;
-  -webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.05); backdrop-filter:blur(2px) saturate(1.7) brightness(1.05);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 8px 20px -8px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.08) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-glide > .m22-k.m43-drop, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m8-switch > .m8-switch-thumb.m43-drop{ background:rgba(255,255,255,.16) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 8px 20px -8px rgba(0,0,0,.6) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k ~ *, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-switch > .m8-switch-thumb ~ *{ position:relative; z-index:1; }
-
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt{ display:inline-flex !important; align-items:center; justify-content:center; box-sizing:border-box; min-width:18px; height:18px; padding:0 4px !important; margin-left:4px;
-  border-radius:9px; font:700 10.5px/1 var(--k-font) !important; font-variant-numeric:tabular-nums; letter-spacing:-.02em; vertical-align:1px; text-align:center; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt[hidden]{ display:none !important; }
-/* labels in switches change colour at once — the fading colour showed washed-out or white words */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > button, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="tab"], html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="radio"]{ transition-property:transform, opacity !important; }
-/* the on/off switch in light mode: the pressed knob is white glass, with the orange showing through when on */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens > i{ background:rgba(255,255,255,.7) !important; }
-
-/* phone: the "By vendor / customer" table becomes cards — nothing cut off at the right edge */
-@media (max-width:599px){
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt{ overflow:hidden; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-th{ display:none !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th){ min-width:0 !important; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-areas:"nm nm amt" "wh wh wh" "c b u"; gap:4px 10px; padding:12px 16px !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::after{ box-shadow:none; border:0; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(1){ grid-area:nm; min-width:0; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(2){ grid-area:wh; font-size:12px; color:var(--k-ink3); white-space:normal; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(3){ grid-area:amt; align-self:start; font-weight:650; font-size:14px; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4){ grid-area:c; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5){ grid-area:b; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6){ grid-area:u; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4){ text-align:left !important; font-size:12.5px; display:flex; flex-direction:column; gap:1px; margin-top:4px; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4)::before{ font-size:10.5px; font-weight:500; color:var(--k-ink3); }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4)::before{ content:"Cash"; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5)::before{ content:"Cheque / bank"; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6)::before{ content:"Unpaid"; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-chips > .m16-pchip{ flex:1 1 140px; }
-}
-/* names in Home lists wrap onto a second line instead of being cut with "…" */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi) b{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.3; }
-/* chart labels under bars: two short lines instead of "Total…" */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-bc .bl{ height:auto !important; min-height:20px; line-height:1.15 !important; padding-top:4px; white-space:normal !important; overflow:hidden; text-overflow:clip !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
-/* small detail lines under names on Home: wrap, never "…" */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m5-dsub, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi, .m5-act, .m5-recent) small{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; }
-/* report tables: fit the screen on the Fold and PC (no sideways scrolling, nothing cut) */
-@media (min-width:600px){
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr{ min-width:0 !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table{ overflow-x:hidden !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ min-width:0; overflow-wrap:anywhere; }
-}
-/* phone: each row of a report table is a small card, every number labelled */
-@media (max-width:599px){
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt){ overflow:hidden !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-th{ display:none !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th){ min-width:0 !important; display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:8px 10px !important; padding:12px 16px !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; text-align:left !important; min-width:0; overflow-wrap:anywhere; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :first-child{ grid-column:1 / -1; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child){ display:block !important; font-size:12.5px; line-height:1.35; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child)[data-l]::before{ content:attr(data-l); display:block; margin-bottom:1px; font-size:10.5px; font-weight:500; color:var(--k-ink3); }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child):empty{ display:none !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) .m16-q :is(small, em){ display:block; text-align:left !important; }
-}
-/* no "…" inside report table cells anywhere — words wrap */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > * *{ white-space:normal !important; text-overflow:clip !important; overflow-wrap:anywhere; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ overflow:visible !important; }
-/* Items & lists tabs on the phone: wrap onto two rows, every tab whole */
-@media (max-width:599px){
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs{ flex-wrap:wrap !important; overflow:visible !important; margin:0 0 6px !important; padding:2px 0 8px !important; }
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs button{ flex:1 1 auto !important; justify-content:center; height:40px; padding:0 12px; }
-}
-/* sideways chip rows: the edge fades out softly, so it reads as "swipe for more", not as cut-off */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-r{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px); mask-image:linear-gradient(90deg, transparent, #000 44px); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l.m43-more-r{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
-/* phone / Fold: once you scroll, the menu button and the bell sit on a soft frosted strip instead of
-   floating over the cards' words */
-@media (max-width:899px){
-  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #topbar::before{ content:"" !important; display:block !important; position:absolute !important; inset:0 0 -14px 0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .22s ease !important;
-    background:rgba(239,239,239,.94);
-    -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent); }
-  html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) #topbar::before{ background:rgba(18,18,20,.94); }
-  html:not(#_#_#_#_#_) body.m10-scrolled:not(#_#_#_#_#_) #topbar::before{ opacity:1; }
-}
-</style>
-<script id="m43-js">
-/* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
-   as a small card ("Amount 22,006.77") instead of a table cut off at the right edge. */
-(function(){
-  'use strict';
-  function label(){
-    [].forEach.call(document.querySelectorAll('.m16-table'), function(t){
-      var th = t.querySelector(':scope > .m16-th'); if(!th) return;
-      var h = [].map.call(th.children, function(c){ return (c.textContent || '').trim(); });
-      [].forEach.call(t.querySelectorAll(':scope > .m16-tr:not(.m16-th)'), function(r){
-        if(r.__m43 === h.length) return; r.__m43 = h.length;
-        [].forEach.call(r.children, function(c, i){ if(h[i] && !c.hasAttribute('data-l')) c.setAttribute('data-l', h[i]); });
-      });
-    });
-  }
-  /* chip rows that scroll sideways get a soft fade on the side that has more */
-  function fades(){
-    [].forEach.call(document.querySelectorAll('.m5-chips, .m8-chips.scroll'), function(r){
-      var more = r.scrollWidth - r.clientWidth;
-      r.classList.toggle('m43-more-r', more > 2 && r.scrollLeft < more - 2);
-      r.classList.toggle('m43-more-l', more > 2 && r.scrollLeft > 2);
-      if(!r.__m43s){ r.__m43s = 1; r.addEventListener('scroll', function(){ fades(); }, { passive:true }); }
-    });
-  }
-  var t = 0;
-  new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ label(); fades(); }, 60); }).observe(document.body, { childList:true, subtree:true });
-  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fades, 120); });
-  label(); fades();
 })();
 </script>
 </body>
