@@ -27342,6 +27342,7 @@ AMCViewport.onSettle(function(){
   function canFull(){ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && coarse.matches && !isIOS; }
   function goFull(){
     if(!S.full || !canFull() || !standalone() || document.fullscreenElement) return;
+    if(window.matchMedia('(display-mode: fullscreen)').matches) return;   /* the app already runs full screen (no status bar) — nothing to do */
     try{ var r = document.documentElement.requestFullscreen({ navigationUI:'hide' }); if(r && r.catch) r.catch(function(){}); }catch(e){}
   }
   document.addEventListener('pointerup', goFull, true);
@@ -35087,7 +35088,6 @@ html:not(#_#_#_#_) body:not(#_#_#_#_).m41-on #toast-container{ opacity:0 !import
 html:not(#_#_#_#_) body:not(#_#_#_#_).m41-on #toast-container *{ pointer-events:none !important; }
 
 /* settings row + adjust screen */
-html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam #m10-hs .m10-row:has([data-sw="full"]){ display:none !important; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m10-hs .m41-srow .m41-adj{ flex:none; height:34px; padding:0 16px; border-radius:17px; border:1px solid var(--k-line, rgba(0,0,0,.12)); background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal{ position:fixed; inset:0; z-index:2147483001; background:rgba(0,0,0,.42); display:none; touch-action:none; font-family:inherit; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal.open{ display:block; }
@@ -35111,6 +35111,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal .ft .ok{ background:var(--k-acc, 
 @media print{ #m41, #m41-sb, #m41-cal, #m41-m{ display:none !important; } }
 @media (prefers-reduced-motion:reduce){ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 *{ animation:none !important; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .dr{ stroke-dashoffset:0; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-in{ filter:none; } }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bat{ display:flex; align-items:center; gap:5px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:center; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt svg{ height:11px; }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -35207,7 +35208,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bat{ display:flex; align-items:ce
   }
   function rest(){   /* the island at rest: the camera itself (or a small dot in the middle) */
     if(G.cam) return { x:G.hx - G.hd / 2, y:G.hy - G.hd / 2, w:G.hd, h:G.hd, r:G.hd / 2 };
-    return { x:G.hx - 20, y:G.top, w:40, h:34, r:17 };
+    return { x:G.hx - 14, y:G.top + 4, w:28, h:28, r:14 };   /* shrinks into a round dot, then fades */
   }
 
   /* ── springs ── */
@@ -35550,6 +35551,14 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bat{ display:flex; align-items:ce
       '<rect x="2.6" y="2.6" width="' + w.toFixed(1) + '" height="7.8" rx="1.8" fill="' + (low ? '#FF453A' : ch ? '#30D158' : 'currentColor') + '"/>' +
       (ch ? '<path d="M13 1.6 9.6 7h2.7l-.8 4.4 3.6-5.6h-2.8l.7-4.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>' : '') + '</svg>';
   }
+  /* Wi-Fi or mobile data, as the phone reports it (web apps can't read signal strength) */
+  function paintNet(){
+    var r = sb.querySelector('.nt'); if(!r) return;
+    var cn = navigator.connection, ty = cn && cn.type, h = '';
+    if(navigator.onLine && ty === 'wifi') h = '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M12 17.2 1.2 6.1a15.4 15.4 0 0 1 21.6 0z" fill="currentColor"/></svg>';
+    else if(navigator.onLine && ty === 'cellular') h = '<svg viewBox="0 0 22 16" aria-hidden="true"><rect x="0" y="11" width="4" height="5" rx="1" fill="currentColor"/><rect x="6" y="7.5" width="4" height="8.5" rx="1" fill="currentColor"/><rect x="12" y="4" width="4" height="12" rx="1" fill="currentColor"/><rect x="18" y="0" width="4" height="16" rx="1" fill="currentColor"/></svg>';
+    if(r.__h !== h){ r.__h = h; r.innerHTML = h; r.style.display = h ? '' : 'none'; }
+  }
   function paintBat(){
     var r = sb.querySelector('.bat'); if(!r) return;
     if(!bat){ r.style.display = 'none'; return; }
@@ -35557,8 +35566,10 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bat{ display:flex; align-items:ce
     r.innerHTML = '<span>' + Math.round(bat.level * 100) + '%</span>' + batSVG(bat.level, bat.charging);
   }
   function buildSB(){
-    sb.innerHTML = '<div class="l"><span class="tm"></span></div><div class="r"><svg class="off" viewBox="0 0 24 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.8 7.2a13 13 0 0 1 18.4 0" opacity=".45"/><path d="M6.2 10.6a8.2 8.2 0 0 1 11.6 0" opacity=".45"/><path d="M9.5 13.9a3.5 3.5 0 0 1 5 0" opacity=".45"/><path d="M4 1.5 20 18"/></g></svg><span class="bat"></span></div>';
-    clock(); paintBat();
+    sb.innerHTML = '<div class="l"><span class="tm"></span></div><div class="r"><svg class="off" viewBox="0 0 24 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.8 7.2a13 13 0 0 1 18.4 0" opacity=".45"/><path d="M6.2 10.6a8.2 8.2 0 0 1 11.6 0" opacity=".45"/><path d="M9.5 13.9a3.5 3.5 0 0 1 5 0" opacity=".45"/><path d="M4 1.5 20 18"/></g></svg><span class="nt"></span><span class="bat"></span></div>';
+    clock(); paintBat(); paintNet();
+    var cn = navigator.connection; if(cn && cn.addEventListener) cn.addEventListener('change', paintNet);
+    W.addEventListener('online', paintNet); W.addEventListener('offline', paintNet);
     var next = function(){ clock(); var n = new Date(); setTimeout(next, (60 - n.getSeconds()) * 1000 - n.getMilliseconds() + 30); };
     next();
     D.addEventListener('visibilitychange', function(){ if(D.visibilityState === 'visible'){ clock(); later(); } });
