@@ -29826,7 +29826,7 @@ AMCViewport.onSettle(function(){
       go:party ? null : function(k){ return ' data-go-g="' + k + '"'; } });
     var rows;
     if(!party){ var bp = {}; L.forEach(function(x){ var o = bp[x.rec.party] || (bp[x.rec.party] = { k:x.rec.party, name:x.rec.party, v:0, n:{} }); o.v += x.total; o.n[x.rec.id] = 1; });
-      rows = Object.keys(bp).map(function(k){ var o = bp[k]; o.c = o.name + ' · ' + Object.keys(o.n).length + ' ' + word; return o; }); }
+      rows = Object.keys(bp).map(function(k){ var o = bp[k]; o.c = o.name + ' · ' + Object.keys(o.n).length + ' ' + (Object.keys(o.n).length === 1 ? word.replace(/s$/, '') : word); return o; }); }
     else rows = byItem(L).map(function(o){ return { k:o.key, name:o.name, v:o.total, c:o.name + ' · ' + qtyF(o.qty) + ' ' + (o.unit || '') }; });
     rows = rows.filter(function(o){ return o.v > 0.005; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 6);
     var bars = barsCard({ title:party ? 'Top items' : (s ? 'Top customers' : 'Top vendors'), rows:rows, empty:'No ' + word + ' in this period',
@@ -29880,10 +29880,10 @@ AMCViewport.onSettle(function(){
       '<div class="m13-intro"><b>' + (s ? 'Sales summary' : 'Purchase summary') + ' · ' + esc(label()) + '</b><span>Everything ' + verb + ', size by size, and how it was paid. Tap any line to see its ' + word + '. Switch Purchase / Sales at the top.</span></div>' +
       periodBar() + chartsHtml(L) +
       '<div class="m16-hero">' +
-        '<div class="m16-total"><span>Total ' + verb + '</span><b>' + AED + ' ' + money(tot.total) + '</b><small>' + nb + ' ' + word + ' · ' + items.length + ' items</small></div>' +
-        '<div class="m16-kp cash"><span>Paid in cash</span><b>' + money(tot.cash) + '</b><small>' + cashBills + ' cash ' + word + '</small></div>' +
+        '<div class="m16-total"><span>Total ' + verb + '</span><b>' + AED + ' ' + money(tot.total) + '</b><small>' + nb + ' ' + (nb === 1 ? word.replace(/s$/, '') : word) + ' · ' + items.length + (items.length === 1 ? ' item' : ' items') + '</small></div>' +
+        '<div class="m16-kp cash"><span>Paid in cash</span><b>' + money(tot.cash) + '</b><small>' + cashBills + ' cash ' + (cashBills === 1 ? word.replace(/s$/, '') : word) + '</small></div>' +
         '<div class="m16-kp bank"><span>Paid by cheque / bank</span><b>' + money(tot.bank) + '</b><small>' + st.paid + ' fully paid · ' + st.partial + ' part paid</small></div>' +
-        '<div class="m16-kp unpaid"><span>Still unpaid (credit)</span><b>' + money(tot.unpaid) + '</b><small>' + (st.unpaid + st.partial) + ' ' + word + ' with money due</small></div>' +
+        '<div class="m16-kp unpaid"><span>Still unpaid (credit)</span><b>' + money(tot.unpaid) + '</b><small>' + (st.unpaid + st.partial) + ' ' + ((st.unpaid + st.partial) === 1 ? word.replace(/s$/, '') : word) + ' with money due</small></div>' +
       '</div>';
 
     if(!L.length){ h += '<div class="m13-empty">No ' + word + ' in ' + esc(label()) + '.</div>'; }
@@ -29897,7 +29897,7 @@ AMCViewport.onSettle(function(){
       h += '<section class="m16-group g-' + g.k + '">' +
         '<header class="m16-gh" data-s-drill="group" data-s-key="' + g.k + '" role="button" tabindex="0">' +
           '<span class="m16-gic">' + icon(g.ic) + '</span>' +
-          '<div class="m16-gt"><b>' + g.name + '</b><small>' + gi.length + ' item' + (gi.length === 1 ? '' : 's') + ' · ' + Object.keys(gb).length + ' ' + word + ' · ' + pct + '% of the total</small></div>' +
+          '<div class="m16-gt"><b>' + g.name + '</b><small>' + gi.length + ' item' + (gi.length === 1 ? '' : 's') + ' · ' + Object.keys(gb).length + ' ' + (Object.keys(gb).length === 1 ? word.replace(/s$/, '') : word) + ' · ' + pct + '% of the total</small></div>' +
           '<div class="m16-gq">' + ut.map(function(u){
               var prev = pq && pq.find(function(z){ return z.unit === u.unit; }), ch = prev && prev.qty ? Math.round((u.qty - prev.qty) / prev.qty * 100) : null;
               return '<span><b>' + qtyF(u.qty) + '</b> ' + esc(u.unit) + (ch != null ? '<em class="' + (ch >= 0 ? 'up' : 'down') + '">' + (ch >= 0 ? '▲' : '▼') + Math.abs(ch) + '%</em>' : '') + '</span>'; }).join('') +
@@ -29930,7 +29930,7 @@ AMCViewport.onSettle(function(){
         '<div class="m16-table m16-pt"><div class="m16-tr m16-th"><span>' + (s ? 'Customer' : 'Vendor') + '</span><span>What</span><span class="r">Amount</span><span class="r">Cash</span><span class="r">Cheque / bank</span><span class="r">Unpaid</span></div>' +
         bl.map(function(o){
           var what = Object.keys(o.g).map(function(k){ var p = k.split('|'), gn = (GROUPS.find(function(g){ return g.k === p[0]; }) || {}).name; return qtyF(o.g[k]) + ' ' + (p[1] || '') + ' ' + gn.toLowerCase(); }).join(' · ');
-          return '<div class="m16-tr" data-s-party="' + encodeURIComponent(o.p) + '" role="button" tabindex="0"><span class="m16-nm"><b>' + esc(o.p) + '</b><small>' + Object.keys(o.bills).length + ' ' + word + '</small></span><span class="m16-what">' + esc(what) + '</span>' +
+          return '<div class="m16-tr" data-s-party="' + encodeURIComponent(o.p) + '" role="button" tabindex="0"><span class="m16-nm"><b>' + esc(o.p) + '</b><small>' + Object.keys(o.bills).length + ' ' + (Object.keys(o.bills).length === 1 ? word.replace(/s$/, '') : word) + '</small></span><span class="m16-what">' + esc(what) + '</span>' +
             '<span class="r b">' + money(o.total) + '</span><span class="r c-cash">' + (o.cash > 0.005 ? money(o.cash) : '—') + '</span><span class="r c-bank">' + (o.bank > 0.005 ? money(o.bank) : '—') + '</span><span class="r c-unpaid">' + (o.unpaid > 0.005 ? money(o.unpaid) : '—') + '</span></div>';
         }).join('') + '</div></section>';
     }
@@ -30045,17 +30045,17 @@ AMCViewport.onSettle(function(){
     var bills = {}, st = { paid:0, partial:0, unpaid:0 }, cashBills = 0;
     L.forEach(function(x){ if(!bills[x.rec.id]){ bills[x.rec.id] = 1; st[x.status] = (st[x.status] || 0) + 1; if(x.cashBill) cashBills++; } });
     var nb = Object.keys(bills).length;
-    var h = '<div class="kp"><div><span>Total ' + verb + '</span><b>AED ' + money(tot.total) + '</b><small>' + nb + ' ' + word + ' · ' + items.length + ' items</small></div>' +
-      '<div><span>Paid in cash</span><b class="c-cash">' + money(tot.cash) + '</b><small>' + cashBills + ' cash ' + word + '</small></div>' +
+    var h = '<div class="kp"><div><span>Total ' + verb + '</span><b>AED ' + money(tot.total) + '</b><small>' + nb + ' ' + (nb === 1 ? word.replace(/s$/, '') : word) + ' · ' + items.length + (items.length === 1 ? ' item' : ' items') + '</small></div>' +
+      '<div><span>Paid in cash</span><b class="c-cash">' + money(tot.cash) + '</b><small>' + cashBills + ' cash ' + (cashBills === 1 ? word.replace(/s$/, '') : word) + '</small></div>' +
       '<div><span>Cheque / bank</span><b class="c-bank">' + money(tot.bank) + '</b><small>' + st.paid + ' fully paid · ' + st.partial + ' part paid</small></div>' +
-      '<div><span>Still unpaid</span><b class="c-unp">' + money(tot.unpaid) + '</b><small>' + (st.unpaid + st.partial) + ' ' + word + ' with money due</small></div></div>';
+      '<div><span>Still unpaid</span><b class="c-unp">' + money(tot.unpaid) + '</b><small>' + (st.unpaid + st.partial) + ' ' + ((st.unpaid + st.partial) === 1 ? word.replace(/s$/, '') : word) + ' with money due</small></div></div>';
     if(!L.length) h += '<div class="empty">No ' + word + ' in ' + esc(label()) + '.</div>';
     GROUPS.forEach(function(g){
       var gi = items.filter(function(o){ return o.group === g.k; }).sort(function(a, b){ return b.total - a.total; });
       if(!gi.length) return;
       var gb = {}; L.forEach(function(x){ if(x.group === g.k) gb[x.rec.id] = 1; });
       var ut = unitTotals(gi), gt = { total:sum(gi, 'total'), cash:sum(gi, 'cash'), bank:sum(gi, 'bank'), unpaid:sum(gi, 'unpaid') };
-      h += '<h2><span>' + g.name + '<small>' + gi.length + ' item' + (gi.length === 1 ? '' : 's') + ' · ' + Object.keys(gb).length + ' ' + word + ' · ' + (tot.total ? Math.round(gt.total / tot.total * 100) : 0) + '% of the total</small></span><em>AED ' + money(gt.total) + '</em></h2>' +
+      h += '<h2><span>' + g.name + '<small>' + gi.length + ' item' + (gi.length === 1 ? '' : 's') + ' · ' + Object.keys(gb).length + ' ' + (Object.keys(gb).length === 1 ? word.replace(/s$/, '') : word) + ' · ' + (tot.total ? Math.round(gt.total / tot.total * 100) : 0) + '% of the total</small></span><em>AED ' + money(gt.total) + '</em></h2>' +
         '<table><thead><tr><th>Item / size</th><th class="r">Quantity</th><th class="r">Avg rate</th><th class="r">Amount</th><th class="r">Cash</th><th class="r">Cheque / bank</th><th class="r">Unpaid</th><th class="r">' + (s ? 'Invoices' : 'Bills') + '</th></tr></thead><tbody>' +
         gi.map(function(o){ var avg = o.qty ? o.amount / o.qty : 0;
           return '<tr><td><b>' + esc(o.name) + '</b>' + (o.last ? '<small>last ' + money(o.last.price) + ' on ' + dShort(o.last.date) + (o.min < Infinity && o.max - o.min > 0.004 ? ' · rate ' + money(o.min) + '–' + money(o.max) : '') + '</small>' : '') + '</td>' +
@@ -30071,7 +30071,7 @@ AMCViewport.onSettle(function(){
         '<table><thead><tr><th>' + (s ? 'Customer' : 'Vendor') + '</th><th>What</th><th class="r">Amount</th><th class="r">Cash</th><th class="r">Cheque / bank</th><th class="r">Unpaid</th></tr></thead><tbody>' +
         bl.map(function(o){
           var what = Object.keys(o.g).map(function(k){ var p = k.split('|'), gn = (GROUPS.find(function(g){ return g.k === p[0]; }) || {}).name || ''; return qtyF(o.g[k]) + ' ' + (p[1] || '') + ' ' + gn.toLowerCase(); }).join(' · ');
-          return '<tr><td><b>' + esc(o.p) + '</b><small>' + Object.keys(o.bills).length + ' ' + word + '</small></td><td>' + esc(what) + '</td><td class="r n">' + money(o.total) + '</td><td class="r c-cash">' + dash(o.cash) + '</td><td class="r c-bank">' + dash(o.bank) + '</td><td class="r c-unp">' + dash(o.unpaid) + '</td></tr>'; }).join('') +
+          return '<tr><td><b>' + esc(o.p) + '</b><small>' + Object.keys(o.bills).length + ' ' + (Object.keys(o.bills).length === 1 ? word.replace(/s$/, '') : word) + '</small></td><td>' + esc(what) + '</td><td class="r n">' + money(o.total) + '</td><td class="r c-cash">' + dash(o.cash) + '</td><td class="r c-bank">' + dash(o.bank) + '</td><td class="r c-unp">' + dash(o.unpaid) + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">' + money(tot.total) + '</td><td class="r c-cash">' + money(tot.cash) + '</td><td class="r c-bank">' + money(tot.bank) + '</td><td class="r c-unp">' + money(tot.unpaid) + '</td></tr></tfoot></table>';
     }
     var pays = (AD().payments || []).filter(function(p){ return p.date >= r[0] && p.date <= r[1]; });
@@ -31824,7 +31824,7 @@ AMCViewport.onSettle(function(){
         k2.style.setProperty('transition', 'background-color .18s ease, box-shadow .18s ease', 'important');
         k2.style.setProperty('opacity', '1', 'important');
         k2.style.width = pw.toFixed(2) + 'px'; k2.style.height = ph.toFixed(2) + 'px';
-        k2.style.transform = 'translate3d(' + (gX.x - pw / 2).toFixed(2) + 'px,' + (GS.cy - ph / 2).toFixed(2) + 'px,0)';
+        k2.style.transform = 'translate3d(' + (gX.x - pw / 2 - (GS.kl || 0)).toFixed(2) + 'px,' + (GS.cy - ph / 2 - (GS.kt || 0)).toFixed(2) + 'px,0)';
         k2.classList.toggle('m43-drop', p > 0.3);
       }
       gsLens.style.visibility = 'hidden';
@@ -31853,10 +31853,16 @@ AMCViewport.onSettle(function(){
     if(GS.pm && GS.k){
       var k3 = GS.k, a3 = (GS.b || []).filter(gsOn)[0];
       k3.classList.remove('m43-drop');
-      if(a3 && k3.isConnected){ k3.style.width = a3.offsetWidth + 'px'; k3.style.height = a3.offsetHeight + 'px'; k3.style.transform = 'translate3d(' + a3.offsetLeft + 'px,' + a3.offsetTop + 'px,0)'; }
-      if(GS.tr != null){ if(GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition'); }
+      if(GS.thumb){
+        /* the top Purchase / Sales switch: hand the thumb back to its own CSS place (it glides there) */
+        if(GS.tr && GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition');
+        k3.style.removeProperty('width'); k3.style.removeProperty('height'); k3.style.removeProperty('transform');
+      } else {
+        if(a3 && k3.isConnected){ k3.style.width = a3.offsetWidth + 'px'; k3.style.height = a3.offsetHeight + 'px'; k3.style.transform = 'translate3d(' + a3.offsetLeft + 'px,' + a3.offsetTop + 'px,0)'; }
+        if(GS.tr != null){ if(GS.tr[0]) k3.style.setProperty('transition', GS.tr[0], GS.tr[1]); else k3.style.removeProperty('transition'); }
+      }
     }
-    GS.pm = false; GS.tr = null;
+    GS.pm = false; GS.tr = null; GS.thumb = false;
     gsLens.style.visibility = 'hidden';
     GS.c = null;
   }
@@ -31882,7 +31888,7 @@ AMCViewport.onSettle(function(){
     var cr = c.getBoundingClientRect(), s = cr.width / (c.offsetWidth || 1);
     var fx = (e.clientX - cr.left) / s - c.clientLeft;
     GS.b = b; GS.k = k;
-    if(!GS.pm || GS.c !== c){ GS.pm = k.classList.contains('m22-k'); GS.tr = GS.pm ? [k.style.getPropertyValue('transition'), k.style.getPropertyPriority('transition')] : null; }
+    if(!GS.pm || GS.c !== c){ GS.pm = true; GS.thumb = k.classList.contains('m8-switch-thumb'); GS.tr = [k.style.getPropertyValue('transition'), k.style.getPropertyPriority('transition')]; var kcs = getComputedStyle(k); GS.kl = GS.thumb ? (parseFloat(kcs.left) || 0) : 0; GS.kt = GS.thumb ? (parseFloat(kcs.top) || 0) : 0; }
     var t = gsNear(fx), a = b.filter(gsOn)[0] || t;
     GS.bh = t.offsetHeight; GS.cy = t.offsetTop + t.offsetHeight / 2;
     gsBuild(t.offsetWidth, t.offsetHeight);
@@ -31922,7 +31928,7 @@ AMCViewport.onSettle(function(){
     if(t){
       gX.to = gsMid(t); gW.to = t.offsetWidth; gE.to = 0;
       gsSwallow = performance.now() + 450; gsUpXY = e ? [e.clientX, e.clientY] : null;
-      if(GS.pm && M8.segMem) M8.segMem(GS.c, t);
+      if(GS.pm && !GS.thumb && M8.segMem) M8.segMem(GS.c, t);
       if(!gsOn(t)){ if(!GS.pm) gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
     }
     gsSink(0);
@@ -32008,6 +32014,12 @@ AMCViewport.onSettle(function(){
     if(!D || (e && e.pointerId !== D.id)) return;
     var d = D; D = null;
     if(!d.moved) return;
+    /* (Nov 30) a finger that wobbled a few pixels was a tap, not a drag: let the tap switch it */
+    if(d.kind === 'sw' && Math.abs((e ? e.clientX : d.x0) - d.x0) < 14){
+      d.g.classList.remove('m23-drag'); d.g.style.removeProperty('--m23-kx');
+      if(!e || e.type !== 'pointercancel'){ swallowTill = performance.now() + 450; var ti = d.g.classList.contains('ios-tgl-track') && d.g.parentNode.querySelector('input'); press(ti || d.g); }
+      return;
+    }
     swallowTill = performance.now() + 450;
     d.g.classList.remove('m23-drag');
     if(d.kind === 'seg'){
@@ -35887,20 +35899,120 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ anim
    Count badge: a true circle with the number in the middle. */
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transition:transform .34s cubic-bezier(.3,1.3,.5,1), width .22s cubic-bezier(.3,1.3,.5,1), height .22s cubic-bezier(.3,1.3,.5,1), margin .22s cubic-bezier(.3,1.3,.5,1), background-color .18s ease, box-shadow .18s ease !important; }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.m23-lens > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl-track.m23-lens:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ width:calc(100% - 14px) !important; max-width:45px; height:calc(100% + 2px) !important; margin:-3px 0 0 -4px !important; scale:1 !important; border-radius:999px !important;
-  background:rgba(255,255,255,.6) !important; -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06); backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06);
+  background:rgba(255,255,255,.88) !important; -webkit-backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06); backdrop-filter:blur(1.5px) saturate(1.8) brightness(1.06);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 4px 12px -3px rgba(0,0,0,.24), 0 1px 2px rgba(0,0,0,.08) !important; }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens:not(.m23-drag) > i, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .ios-tgl input:checked ~ .ios-tgl-track.m23-lens:not(.m23-drag):not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{ transform:translateX(18px) !important; }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-sw.m23-lens > i{ background:rgba(255,255,255,.42) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 4px 12px -3px rgba(0,0,0,.5) !important; }
 
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k.m43-drop{ background:rgba(255,255,255,.55) !important; background-image:none !important;
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k.m43-drop, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-switch > .m8-switch-thumb.m43-drop{ background:rgba(255,255,255,.55) !important; background-image:none !important;
   -webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.05); backdrop-filter:blur(2px) saturate(1.7) brightness(1.05);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), inset 0 1px 1px #fff, 0 8px 20px -8px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.08) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-glide > .m22-k.m43-drop{ background:rgba(255,255,255,.16) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 8px 20px -8px rgba(0,0,0,.6) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k ~ *{ position:relative; z-index:1; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m22-glide > .m22-k.m43-drop, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode .m8-switch > .m8-switch-thumb.m43-drop{ background:rgba(255,255,255,.16) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 8px 20px -8px rgba(0,0,0,.6) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-glide > .m22-k ~ *, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-switch > .m8-switch-thumb ~ *{ position:relative; z-index:1; }
 
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt{ display:inline-flex !important; align-items:center; justify-content:center; box-sizing:border-box; min-width:18px; height:18px; padding:0 4px !important; margin-left:4px;
   border-radius:9px; font:700 10.5px/1 var(--k-font) !important; font-variant-numeric:tabular-nums; letter-spacing:-.02em; vertical-align:1px; text-align:center; }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cnt[hidden]{ display:none !important; }
+/* labels in switches change colour at once — the fading colour showed washed-out or white words */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > button, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="tab"], html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m22-glide, .m8-switch) > [role="radio"]{ transition-property:transform, opacity !important; }
+/* the on/off switch in light mode: the pressed knob is white glass, with the orange showing through when on */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m22-sw.on.m23-lens > i{ background:rgba(255,255,255,.7) !important; }
+
+/* phone: the "By vendor / customer" table becomes cards — nothing cut off at the right edge */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt{ overflow:hidden; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-th{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th){ min-width:0 !important; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-areas:"nm nm amt" "wh wh wh" "c b u"; gap:4px 10px; padding:12px 16px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr:not(.m16-th) > *::after{ box-shadow:none; border:0; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(1){ grid-area:nm; min-width:0; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(2){ grid-area:wh; font-size:12px; color:var(--k-ink3); white-space:normal; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(3){ grid-area:amt; align-self:start; font-weight:650; font-size:14px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4){ grid-area:c; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5){ grid-area:b; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6){ grid-area:u; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4){ text-align:left !important; font-size:12.5px; display:flex; flex-direction:column; gap:1px; margin-top:4px; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(n+4)::before{ font-size:10.5px; font-weight:500; color:var(--k-ink3); }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(4)::before{ content:"Cash"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(5)::before{ content:"Cheque / bank"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table.m16-pt .m16-tr > :nth-child(6)::before{ content:"Unpaid"; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-chips > .m16-pchip{ flex:1 1 140px; }
+}
+/* names in Home lists wrap onto a second line instead of being cut with "…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi) b{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.3; }
+/* chart labels under bars: two short lines instead of "Total…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-bc .bl{ height:auto !important; min-height:20px; line-height:1.15 !important; padding-top:4px; white-space:normal !important; overflow:hidden; text-overflow:clip !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+/* small detail lines under names on Home: wrap, never "…" */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m5-dsub, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-ci-main, .m5-pi, .m5-fi, .m5-act, .m5-recent) small{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; }
+/* report tables: fit the screen on the Fold and PC (no sideways scrolling, nothing cut) */
+@media (min-width:600px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr{ min-width:0 !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table{ overflow-x:hidden !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ min-width:0; overflow-wrap:anywhere; }
+}
+/* phone: each row of a report table is a small card, every number labelled */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt){ overflow:hidden !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-th{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th){ min-width:0 !important; display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:8px 10px !important; padding:12px 16px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > *{ position:static !important; left:auto !important; box-shadow:none !important; background:none !important; border:0 !important; padding:0 !important; margin:0 !important; text-align:left !important; min-width:0; overflow-wrap:anywhere; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :first-child{ grid-column:1 / -1; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child){ display:block !important; font-size:12.5px; line-height:1.35; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child)[data-l]::before{ content:attr(data-l); display:block; margin-bottom:1px; font-size:10.5px; font-weight:500; color:var(--k-ink3); }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) > :not(:first-child):empty{ display:none !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table:not(.m16-pt) > .m16-tr:not(.m16-th) .m16-q :is(small, em){ display:block; text-align:left !important; }
+}
+/* no "…" inside report table cells anywhere — words wrap */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > * *{ white-space:normal !important; text-overflow:clip !important; overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m16-table .m16-tr > *{ overflow:visible !important; }
+/* Items & lists tabs on the phone: wrap onto two rows, every tab whole */
+@media (max-width:599px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs{ flex-wrap:wrap !important; overflow:visible !important; margin:0 0 6px !important; padding:2px 0 8px !important; }
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m9-tabs button{ flex:1 1 auto !important; justify-content:center; height:40px; padding:0 12px; }
+}
+/* sideways chip rows: the edge fades out softly, so it reads as "swipe for more", not as cut-off */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-r{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px); mask-image:linear-gradient(90deg, transparent, #000 44px); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m5-chips, .m8-chips.scroll).m43-more-l.m43-more-r{ -webkit-mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+/* phone / Fold: once you scroll, the menu button and the bell sit on a soft frosted strip instead of
+   floating over the cards' words */
+@media (max-width:899px){
+  html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #topbar::before{ content:"" !important; display:block !important; position:absolute !important; inset:0 0 -14px 0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .22s ease !important;
+    background:rgba(239,239,239,.94);
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), transparent); mask-image:linear-gradient(#000 calc(100% - 18px), transparent); }
+  html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) #topbar::before{ background:rgba(18,18,20,.94); }
+  html:not(#_#_#_#_#_) body.m10-scrolled:not(#_#_#_#_#_) #topbar::before{ opacity:1; }
+}
 </style>
+<script id="m43-js">
+/* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
+   as a small card ("Amount 22,006.77") instead of a table cut off at the right edge. */
+(function(){
+  'use strict';
+  function label(){
+    [].forEach.call(document.querySelectorAll('.m16-table'), function(t){
+      var th = t.querySelector(':scope > .m16-th'); if(!th) return;
+      var h = [].map.call(th.children, function(c){ return (c.textContent || '').trim(); });
+      [].forEach.call(t.querySelectorAll(':scope > .m16-tr:not(.m16-th)'), function(r){
+        if(r.__m43 === h.length) return; r.__m43 = h.length;
+        [].forEach.call(r.children, function(c, i){ if(h[i] && !c.hasAttribute('data-l')) c.setAttribute('data-l', h[i]); });
+      });
+    });
+  }
+  /* chip rows that scroll sideways get a soft fade on the side that has more */
+  function fades(){
+    [].forEach.call(document.querySelectorAll('.m5-chips, .m8-chips.scroll'), function(r){
+      var more = r.scrollWidth - r.clientWidth;
+      r.classList.toggle('m43-more-r', more > 2 && r.scrollLeft < more - 2);
+      r.classList.toggle('m43-more-l', more > 2 && r.scrollLeft > 2);
+      if(!r.__m43s){ r.__m43s = 1; r.addEventListener('scroll', function(){ fades(); }, { passive:true }); }
+    });
+  }
+  var t = 0;
+  new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ label(); fades(); }, 60); }).observe(document.body, { childList:true, subtree:true });
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fades, 120); });
+  label(); fades();
+})();
+</script>
 </body>
 </html>
