@@ -30619,54 +30619,62 @@ AMCViewport.onSettle(function(){
       (right != null ? right : '<span class="m22-chev">' + icon('right') + '</span>') + '</button>';
   }
   function card(title, rows){ return '<section class="m22-card"><h2>' + title + '</h2><div class="m22-rows">' + rows.join('') + '</div></section>'; }
+  /* Settings, laid out like a real app (Nov 29): who you are at the top, then the groups in the
+     order people need them — business set-up, backups and data, security and alerts, the app's
+     look, help — and Sign out on its own at the very bottom. One list per group, no boxes in boxes.
+     On a wide screen the groups flow into two columns; on a phone they stack in the same order. */
+  function grp(title, rows, cls){
+    rows = rows.filter(Boolean); if(!rows.length) return '';
+    return '<section class="m42-sec' + (cls ? ' ' + cls : '') + '">' + (title ? '<h2>' + title + '</h2>' : '') + '<div class="m42-list">' + rows.join('') + '</div></section>';
+  }
+  function val(t, cls){ return '<span class="m42-val' + (cls ? ' ' + cls : '') + '">' + t + '</span><span class="m22-chev">' + icon('right') + '</span>'; }
   function paintSettings(){
     var b = $('m22-set-b'); if(!b) return;
     var a = window.AMAuth, email = a && a.user ? String(a.user.email || '') : '';
     var canInstall = !!(window.AMInstall && AMInstall.can());
     var touch = matchMedia('(pointer:coarse)').matches;
-    var acct = email ? '<section class="m22-card m22-acct"><div class="m22-me"><span class="m22-av">' + esc(email.charAt(0).toUpperCase()) + '</span><span class="m22-tx"><b>' + esc(email) + '</b><small>Signed in with Google · data syncs on every device</small></span>' +
-      '<button type="button" class="m22-btn" data-act="signout">Sign out</button></div></section>' : '';
-    var co = window.AMCo;
-    var vatTxt = co ? (co.vatOn() ? 'On · 5% on sales and purchases' : 'Off') : '';
-    b.innerHTML = acct +
-      '<div class="m22-cols"><div class="m22-col">' +
-      (co ? card('Business', [
-        row('building', 'Company profile', esc(co.name()) + (co.trn() ? ' · TRN ' + esc(co.trn()) : ''), 'company'),
-        row('palette', 'Theme colour', 'Buttons, pages, invoices and print-outs', 'themecol', '<span class="am-dot" style="background:var(--am-acc)"></span><span class="m22-chev">' + icon('right') + '</span>'),
-        row('percent', 'VAT', vatTxt, 'vat'),
+    var co = window.AMCo, name = co ? co.name() : 'am. nexus';
+    var logo = ''; try{ logo = co && co.logoSrc ? co.logoSrc() : ''; }catch(e){}
+    var ini = String(name).replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('') || 'A';
+    var online = navigator.onLine !== false;
+    var hero = '<div class="m42-hero">' +
+      '<span class="m42-av' + (logo ? ' img' : '') + '">' + (logo ? '<img alt="" src="' + esc(logo) + '">' : esc(ini)) + '</span>' +
+      '<span class="m42-who"><b>' + esc(name) + '</b>' + (email ? '<small>' + esc(email) + '</small>' : '') +
+      '<em class="' + (online ? 'on' : 'off') + '"><i></i>' + (online ? (email ? 'Signed in with Google · synced on every device' : 'Synced') : 'Offline · changes are kept on this device') + '</em></span></div>';
+    var vatOn = co ? co.vatOn() : false;
+    b.innerHTML = '<div class="m42">' + hero +
+      '<div class="m42-cols">' +
+      (co ? grp('Business', [
+        row('building', 'Company profile', 'Name, logo, TRN, address, phones', 'company'),
         row('invoice', 'Invoice settings', 'Number code, bank details, terms, footer', 'invset'),
+        row('percent', 'VAT', vatOn ? '5% on sales and purchases' : 'Not added to bills', 'vat', val(vatOn ? 'On' : 'Off', vatOn ? 'on' : '')),
         row('report', 'VAT report', 'Output and input VAT for any period', 'vatreport')
       ]) : '') +
-      card('Appearance', [
-        row('moon', 'Dark mode', 'Easier on the eyes at night', 'theme', sw(isDark(), 'theme')),
-        touch ? row('phone', 'Haptics &amp; screen', 'Vibration strength, full screen', 'haptics') : ''
-      ]) +
-      card('Security', [
-        row('lock', 'App lock &amp; biometrics', 'PIN, fingerprint or face to open the app', 'lockset'),
-        row('lock', 'Lock now', 'Ctrl + L on a computer', 'locknow')
-      ]) +
-      card('Notifications', [
-        row('bell', 'Cheque reminders', 'Get told before a cheque is due', 'reminders')
-      ]) +
-      card('Help', [
-        row('keyboard', 'Shortcuts &amp; gestures', 'Every keyboard key and swipe in one list', 'keys'),
-        canInstall ? row('download', 'Install app', 'Open am. nexus like any other app on this computer', 'install') : ''
-      ]) +
-      '</div><div class="m22-col">' +
-      card('Backup &amp; restore', [
-        row('backup', 'Daily copies on this device', 'The last 7 days, saved by themselves', 'backups'),
-        row('backup', 'Download full backup', 'One file with everything (JSON)', 'backup'),
-        row('restore', 'Import / restore backup', 'Put a backup file back into the app', 'restore'),
-        row('trash', 'Trash', 'Bring back anything that was deleted', 'trash')
-      ]) +
-      card('Export', [
-        row('excel', 'Full Excel workbook', 'Bills, payments and cheques in one file', 'xlsx')
-      ]) +
-      card('Data', [
+      grp('Backup &amp; data', [
+        row('download', 'Download full backup', 'One file with everything', 'backup'),
+        row('backup', 'Daily copies', 'Last 7 days, kept on this device', 'backups'),
+        row('restore', 'Restore a backup', 'Put a backup file back into the app', 'restore'),
+        row('excel', 'Export to Excel', 'Bills, payments and cheques in one workbook', 'xlsx'),
+        row('trash', 'Trash', 'Bring back anything you deleted', 'trash'),
         row('zap', 'Data health check', 'Find duplicates and mistakes', 'health')
       ]) +
-      '</div></div>' +
-      '<p class="m22-ver">am. nexus · ' + esc(window.AMCo ? AMCo.name() : 'Al Madhi Carpentry') + '</p>';
+      grp('Security &amp; alerts', [
+        row('lock', 'App lock &amp; fingerprint', 'PIN and fingerprint to open the app', 'lockset'),
+        row('bell', 'Cheque reminders', 'Get told before a cheque is due', 'reminders'),
+        row('lock', 'Lock now', touch ? 'Locks the app straight away' : 'Ctrl + L', 'locknow')
+      ]) +
+      grp('Appearance', [
+        row('moon', 'Dark mode', '', 'theme', sw(isDark(), 'theme')),
+        row('palette', 'Theme colour', 'Buttons, pages, invoices and print-outs', 'themecol', '<span class="am-dot" style="background:var(--am-acc)"></span><span class="m22-chev">' + icon('right') + '</span>'),
+        touch ? row('phone', 'Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
+      ]) +
+      grp('Help', [
+        row('keyboard', 'Shortcuts &amp; gestures', 'Every key and swipe in one list', 'keys'),
+        canInstall ? row('download', 'Install app', 'Open am. nexus like any other app', 'install') : ''
+      ]) +
+      '</div>' +
+      (email ? grp('', ['<button type="button" class="m22-row m42-out" data-act="signout">Sign out</button>'], 'm42-end') : '') +
+      '<p class="m22-ver">am. nexus · ' + esc(name) + '</p></div>';
   }
   var ACT = {
     theme:function(){ if(typeof toggleThemeQuick === 'function') toggleThemeQuick(); setTimeout(paintSettings, 60); },
@@ -30695,7 +30703,7 @@ AMCViewport.onSettle(function(){
     if($('page-settings')) return;
     var ref = $('page-reports') || $('page-cheques'); if(!ref) return;
     var pg = document.createElement('div'); pg.className = 'page'; pg.id = 'page-settings';
-    pg.innerHTML = '<div class="page-header m22-head"><div><h1>Settings</h1><p>Appearance, security, reminders, backups and exports</p></div></div><div id="m22-set-b" class="m22-set"></div>';
+    pg.innerHTML = '<div class="page-header m22-head"><div><h1>Settings</h1><p>Your business, backups, security and how the app looks</p></div></div><div id="m22-set-b" class="m22-set"></div>';
     ref.parentNode.insertBefore(pg, ref.nextSibling);
     pg.addEventListener('click', function(e){
       var b = e.target.closest('[data-act]'); if(!b || !pg.contains(b)) return;
@@ -35718,5 +35726,45 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
   };
 })();
 </script>
+<style id="m42-css">
+/* M42 · Settings page, laid out like a real app (Nov 29) */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ display:flex; flex-direction:column; gap:22px; max-width:1080px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ display:flex; align-items:center; gap:16px; padding:18px 18px; border-radius:26px; background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 13%, var(--k-card)) 0%, var(--k-card) 62%); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k-acc) 10%, transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(150deg, color-mix(in srgb, var(--k-acc) 82%, #fff), var(--k-acc)); color:#fff; font:650 21px/1 var(--k-font); letter-spacing:.02em; box-shadow:0 8px 20px -10px color-mix(in srgb, var(--k-acc) 80%, transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av.img{ background:#fff; box-shadow:0 0 0 1px var(--k-line), 0 8px 20px -12px rgba(0,0,0,.25); overflow:hidden; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av img{ width:78%; height:78%; object-fit:contain; display:block; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font:650 18px/1.25 var(--k-font); color:var(--k-ink); letter-spacing:-.01em; overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who small{ font:500 13px/1.35 var(--k-font); color:var(--k-ink2); overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em{ display:flex; align-items:center; gap:6px; margin-top:4px; font:500 12px/1.3 var(--k-font); font-style:normal; color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em i{ flex:none; width:7px; height:7px; border-radius:50%; background:#34c759; box-shadow:0 0 0 3px rgba(52,199,89,.16); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em.off i{ background:#a1a1a6; box-shadow:0 0 0 3px rgba(161,161,166,.18); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:2; column-gap:18px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ break-inside:avoid; display:inline-block; width:100%; margin:0 0 22px; vertical-align:top; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec h2{ margin:0 6px 8px; font:600 13px/1.2 var(--k-font); letter-spacing:.01em; color:var(--k-ink3); text-transform:none; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ background:var(--k-card); border-radius:22px; overflow:hidden; padding:4px 0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:58px; margin:0; padding:9px 16px !important; border:0; border-radius:0 !important; background:transparent; box-shadow:none !important; position:relative; text-align:left; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ content:""; position:absolute; top:0; left:64px; right:16px; height:1px; background:var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover{ background:color-mix(in srgb, var(--k-ink) 4%, transparent) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover + .m22-row::before{ opacity:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic{ flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--k-acc) 13%, var(--k-tile)) !important; color:var(--k-acc) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic svg{ width:17px; height:17px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx b{ font:600 15px/1.3 var(--k-font); color:var(--k-ink); letter-spacing:-.005em; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx small{ font:500 12.5px/1.35 var(--k-font); color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev{ flex:none; color:var(--k-ink3); opacity:.7; display:grid; place-items:center; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev svg{ width:16px; height:16px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val{ flex:none; font:600 13px/1 var(--k-font); color:var(--k-ink3); margin-right:2px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val.on{ color:#1f9d4c; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end{ margin:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end .m42-list{ padding:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m42-out{ justify-content:center; min-height:54px; font:600 15px/1 var(--k-font); color:#e5483d; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m22-ver{ margin:-4px 0 6px; text-align:center; font:500 12px/1.4 var(--k-font); color:var(--k-ink3); }
+@media (max-width:759px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:1; } }
+@media (max-width:599px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ gap:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ padding:16px; border-radius:24px; gap:14px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ width:52px; height:52px; font-size:19px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font-size:17px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ margin-bottom:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ border-radius:20px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ padding:9px 14px !important; gap:12px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ left:60px; right:14px; } }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-hero{ background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 18%, var(--k-card)) 0%, var(--k-card) 62%); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-list .m22-ic{ background:color-mix(in srgb, var(--k-acc) 20%, var(--k-card)) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-val.on{ color:#4cd964; }
+</style>
 </body>
 </html>
