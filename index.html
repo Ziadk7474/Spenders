@@ -35017,8 +35017,48 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m8-age-b, .m8-top-b, .m5-prog){ d
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 60); }); else setTimeout(boot, 60);
 })();
 </script>
+<style id="m42-css">
+/* M42 · Settings page, laid out like a real app (Nov 29) */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ display:flex; flex-direction:column; gap:22px; max-width:1080px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ display:flex; align-items:center; gap:16px; padding:18px 18px; border-radius:26px; background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 13%, var(--k-card)) 0%, var(--k-card) 62%); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k-acc) 10%, transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(150deg, color-mix(in srgb, var(--k-acc) 82%, #fff), var(--k-acc)); color:#fff; font:650 21px/1 var(--k-font); letter-spacing:.02em; box-shadow:0 8px 20px -10px color-mix(in srgb, var(--k-acc) 80%, transparent); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av.img{ background:#fff; box-shadow:0 0 0 1px var(--k-line), 0 8px 20px -12px rgba(0,0,0,.25); overflow:hidden; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av img{ width:78%; height:78%; object-fit:contain; display:block; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font:650 18px/1.25 var(--k-font); color:var(--k-ink); letter-spacing:-.01em; overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who small{ font:500 13px/1.35 var(--k-font); color:var(--k-ink2); overflow-wrap:anywhere; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em{ display:flex; align-items:center; gap:6px; margin-top:4px; font:500 12px/1.3 var(--k-font); font-style:normal; color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em i{ flex:none; width:7px; height:7px; border-radius:50%; background:#34c759; box-shadow:0 0 0 3px rgba(52,199,89,.16); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em.off i{ background:#a1a1a6; box-shadow:0 0 0 3px rgba(161,161,166,.18); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:2; column-gap:18px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ break-inside:avoid; display:inline-block; width:100%; margin:0 0 22px; vertical-align:top; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec h2{ margin:0 6px 8px; font:600 13px/1.2 var(--k-font); letter-spacing:.01em; color:var(--k-ink3); text-transform:none; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ background:var(--k-card); border-radius:22px; overflow:hidden; padding:4px 0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:58px; margin:0; padding:9px 16px !important; border:0; border-radius:0 !important; background:transparent; box-shadow:none !important; position:relative; text-align:left; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ content:""; position:absolute; top:0; left:64px; right:16px; height:1px; background:var(--k-line); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover{ background:color-mix(in srgb, var(--k-ink) 4%, transparent) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover + .m22-row::before{ opacity:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic{ flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--k-acc) 13%, var(--k-tile)) !important; color:var(--k-acc) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic svg{ width:17px; height:17px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx b{ font:600 15px/1.3 var(--k-font); color:var(--k-ink); letter-spacing:-.005em; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx small{ font:500 12.5px/1.35 var(--k-font); color:var(--k-ink3); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev{ flex:none; color:var(--k-ink3); opacity:.7; display:grid; place-items:center; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev svg{ width:16px; height:16px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val{ flex:none; font:600 13px/1 var(--k-font); color:var(--k-ink3); margin-right:2px; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val.on{ color:#1f9d4c; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end{ margin:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end .m42-list{ padding:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m42-out{ justify-content:center; min-height:54px; font:600 15px/1 var(--k-font); color:#e5483d; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m22-ver{ margin:-4px 0 6px; text-align:center; font:500 12px/1.4 var(--k-font); color:var(--k-ink3); }
+@media (max-width:759px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:1; } }
+@media (max-width:599px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ gap:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ padding:16px; border-radius:24px; gap:14px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ width:52px; height:52px; font-size:19px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font-size:17px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ margin-bottom:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ border-radius:20px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ padding:9px 14px !important; gap:12px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ left:60px; right:14px; } }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-hero{ background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 18%, var(--k-card)) 0%, var(--k-card) 62%); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-list .m22-ic{ background:color-mix(in srgb, var(--k-acc) 20%, var(--k-card)) !important; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-val.on{ color:#4cd964; }
+</style>
 <style id="m41-css">
-/* ═══ M41 · Camera island (Dynamic Island style notices) + the app's own status bar ═══ */
+/* ═══ M41 · Camera island (Dynamic Island style notices) ═══ */
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41{ position:fixed; left:0; top:0; width:0; height:0; z-index:2147483000; opacity:0; pointer-events:none;
   border-radius:999px; overflow:hidden; isolation:isolate; color:#fff; font-family:inherit;
   background:#000;
@@ -35031,18 +35071,20 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41.idle{ pointer-events:none; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-in{ position:absolute; left:0; top:0; z-index:3; opacity:0; filter:blur(3px); transition:opacity .2s ease, filter .22s ease !important; will-change:transform,opacity; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-in.v{ opacity:1; filter:none; transition-delay:.07s !important; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-in.gone{ opacity:0; filter:blur(2px); transition:opacity .12s ease, filter .12s ease !important; transition-delay:0s !important; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-card, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-card{ position:absolute; left:0; top:0; box-sizing:border-box; width:max-content; display:flex; flex-direction:column; align-items:center; gap:7px; padding:0 18px 13px; text-align:center; font-family:inherit; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-card.one, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-card.one{ padding-bottom:9px; padding-left:15px; padding-right:15px; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-row, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-row{ display:flex; align-items:center; justify-content:center; gap:8px; max-width:100%; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-ic{ position:relative; flex:none; width:22px; height:22px; display:block; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-row2, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-row2{ position:absolute; left:0; right:0; top:0; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-side{ position:absolute; top:0; bottom:0; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-side.m{ left:0; right:0; justify-content:center; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-ic{ position:relative; flex:none; width:20px; height:20px; display:block; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-ic svg{ width:100%; height:100%; display:block; overflow:visible; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-t, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-t{ display:block; min-width:0; font-size:14px; font-weight:650; line-height:20px; letter-spacing:-.01em; color:#fff; overflow-wrap:anywhere; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-card.one .m41-t, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-card.one .m41-t{ white-space:nowrap; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-d, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-d{ display:block; max-width:100%; font-size:13px; line-height:1.38; color:rgba(255,255,255,.72); overflow-wrap:anywhere; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-acts{ display:flex; gap:8px; width:100%; margin-top:5px; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-acts button{ flex:1; height:38px; border:0; border-radius:19px; font:inherit; font-size:14px; font-weight:650; background:rgba(255,255,255,.16); color:#fff; cursor:pointer; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-tx, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-tx{ font-size:14px; font-weight:600; line-height:20px; letter-spacing:-.01em; color:#fff; white-space:nowrap; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-bw, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-bw{ font-size:12.5px; font-weight:700; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-cb{ flex:none; height:24px; margin-left:1px; padding:0 11px; border:0; border-radius:12px; background:#fff; color:#111; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-body, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-body{ box-sizing:border-box; display:flex; flex-direction:column; gap:10px; text-align:center; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-p, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-p{ font-size:13.5px; font-weight:500; line-height:1.4; color:rgba(255,255,255,.9); overflow-wrap:anywhere; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-p.dim, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-p.dim{ font-size:13px; color:rgba(255,255,255,.66); }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-acts{ display:flex; gap:8px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-acts button{ flex:1; height:36px; border:0; border-radius:18px; font:inherit; font-size:14px; font-weight:650; background:rgba(255,255,255,.16); color:#fff; cursor:pointer; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.p, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-acts button.p{ background:#fff; color:#111; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-cb{ flex:none; height:26px; margin-left:4px; padding:0 12px; border:0; border-radius:13px; background:#fff; color:#111; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .aed-sym, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .aed-sym{ fill:currentColor !important; color:inherit !important; height:.82em; width:auto; vertical-align:-.06em; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 button:active{ transform:scale(.96); }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .aed-sym, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .aed-sym{ fill:currentColor !important; color:inherit !important; height:.82em; width:auto; vertical-align:-.06em; }
@@ -35079,18 +35121,6 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .bfill{ transform-box:fill-box; trans
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .bolt{ animation:m41bolt 1.4s .4s ease-in-out infinite !important; }
 @keyframes m41bolt{ 0%,100%{ opacity:1; } 50%{ opacity:.45; } }
 
-/* ── the app's own status bar (only when Android's is hidden) ── */
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb{ position:fixed; left:0; right:0; top:0; height:var(--m41-t, 0px); z-index:2147482990; pointer-events:none; display:none;
-  align-items:center; justify-content:space-between; padding:0 20px 0 22px; box-sizing:border-box;
-  font-family:inherit; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--m41-sbc, #fff); font-variant-numeric:tabular-nums;
-  transition:color .25s ease !important; }
-html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam #m41-sb{ display:flex; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb > *{ display:flex; align-items:center; gap:6px; transition:opacity .18s ease !important; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .x{ opacity:0; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb svg{ display:block; height:12px; width:auto; overflow:visible; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bt{ height:11px; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .off{ display:none; }
-html:not(#_#_#_#_) body:not(#_#_#_#_).m41-offline #m41-sb .off{ display:block; }
 
 /* old toasts stay in the page for the code that uses them, but the island shows them */
 html:not(#_#_#_#_) body:not(#_#_#_#_).m41-on #toast-container{ opacity:0 !important; pointer-events:none !important; }
@@ -35117,10 +35147,8 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal .ft{ display:flex; gap:8px; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal .ft button{ flex:1; height:42px; border-radius:21px; border:1px solid var(--k-line, rgba(0,0,0,.12)); background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-cal .ft .ok{ background:var(--k-acc, #f26b3a); border-color:transparent; color:#fff; }
 
-@media print{ #m41, #m41-sb, #m41-cal, #m41-m{ display:none !important; } }
+@media print{ #m41, #m41-cal, #m41-m{ display:none !important; } }
 @media (prefers-reduced-motion:reduce){ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 *{ animation:none !important; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .dr{ stroke-dashoffset:0; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-in{ filter:none; } }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .bat{ display:flex; align-items:center; gap:5px; }
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:center; } html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt svg{ height:11px; }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -35156,8 +35184,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
   var el = D.createElement('div'); el.id = 'm41'; el.className = 'idle'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
   
   var meas = D.createElement('div'); meas.id = 'm41-m'; meas.setAttribute('aria-hidden', 'true');
-  var sb = D.createElement('div'); sb.id = 'm41-sb'; sb.setAttribute('aria-hidden', 'true');
-  D.body.appendChild(probe); D.body.appendChild(meas); D.body.appendChild(sb); D.body.appendChild(el);
+  D.body.appendChild(probe); D.body.appendChild(meas); D.body.appendChild(el);
   D.body.classList.add('m41-on');
 
   /* ── icons ── */
@@ -35207,12 +35234,12 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
       g.hd = Math.max(8, Math.min(40, 18 + (adj.dd || 0)));
       g.hx = (vw < 600 ? vw / 2 : vw * 0.75) + (adj.dx || 0);
       g.hy = t / 2 + (adj.dy || 0);
-      g.top = Math.max(2, g.hy - g.hd / 2 - 7);
+      g.H = Math.max(32, g.hd + 12);                 /* a slim pill, about the camera's height */
+      g.top = Math.max(0, g.hy - g.H / 2);
     } else {
-      g.hd = 0; g.hx = vw / 2; g.top = t + (coarse.matches ? 8 : 12); g.hy = g.top;
+      g.hd = 0; g.hx = vw / 2; g.H = 36; g.top = t + (coarse.matches ? 6 : 12); g.hy = g.top + g.H / 2;
     }
     D.body.classList.toggle('m41-cam', cam);
-    D.documentElement.style.setProperty('--m41-t', (cam ? t : 0) + 'px');
     G = g; return g;
   }
   function rest(){   /* the island at rest: the camera itself (or a small dot in the middle) */
@@ -35280,58 +35307,124 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
     if(it.nodes) return it.nodes.map(function(n){ return n.cloneNode(true); });
     return [D.createTextNode(it.text || '')];
   }
-  /* Every notice is one centred block hanging from the camera: the camera sits in the empty
-     strip at the top, the content is centred below it, so nothing is ever under the camera.
-     Text wraps instead of being cut; long notices just grow taller. */
+  /* Island layout (Nov 29, redesign)
+     One slim pill, centred on the camera. The words are shared out evenly on both sides of the
+     camera (icon + first words on the left, the rest on the right), so the camera just looks like
+     the space between two words: centred, nothing under the camera and no empty strip.
+     Too long for one line? The pill opens downward into a card: the first line still wraps the
+     camera, the rest sits centred underneath, with any button below that.
+     With no camera (PC, or Android's own status bar is showing) it is the same pill without the gap. */
+  var ICW = 20, ICG = 7, PAD = 13, GAP = 7;
+  function toks(nodes){
+    var t = [];
+    nodes.forEach(function(n){
+      if(n.nodeType === 3) n.textContent.split(/\s+/).forEach(function(w){ if(w) t.push({ t:w }); });
+      else t.push({ el:n });
+    });
+    var box = D.createElement('span'); box.className = 'm41-tx';
+    t.forEach(function(k){ var s2 = D.createElement('span'); s2.style.display = 'inline-block'; if(k.t) s2.textContent = k.t; else s2.appendChild(k.el.cloneNode(true)); k.s = s2; box.appendChild(s2); });
+    var sp = D.createElement('span'); sp.style.display = 'inline-block'; sp.innerHTML = '&nbsp;'; box.appendChild(sp);
+    meas.appendChild(box);
+    t.forEach(function(k){ k.w = k.s.getBoundingClientRect().width; });
+    t.sp = sp.getBoundingClientRect().width;
+    meas.removeChild(box);
+    return t;
+  }
+  function runW(t, a, b){ var w = 0; for(var i = a; i < b; i++) w += t[i].w + (i > a ? t.sp : 0); return Math.ceil(w); }
+  function runNode(t, a, b){
+    var s2 = D.createElement('span'); s2.className = 'm41-tx';
+    for(var i = a; i < b; i++){ if(i > a) s2.appendChild(D.createTextNode(' ')); s2.appendChild(t[i].t ? D.createTextNode(t[i].t) : t[i].el.cloneNode(true)); }
+    return s2;
+  }
+  function btnW(label){
+    var b = D.createElement('span'); b.className = 'm41-tx m41-bw'; b.textContent = label;
+    meas.appendChild(b); var w = b.getBoundingClientRect().width; meas.removeChild(b); return Math.ceil(w) + 22;
+  }
+  /* best place to share the first n words around the camera */
+  function share(t, n, bw){
+    var best = null, last = n > 0 ? n - 1 : 0;
+    for(var i = 0; i <= last; i++){
+      if(i > 0 && t[i] && t[i].t && /^[—–·\-:|]+$/.test(t[i].t)) continue;   /* never start the right side with a dash */
+      var L = ICW + (i > 0 ? ICG + runW(t, 0, i) : 0);
+      var R = (n > 0 ? runW(t, i, n) : 0) + (bw ? (n > 0 ? 8 : 0) + bw : 0);
+      var m = Math.max(L, R);
+      if(!best || m < best.m - .5) best = { i:i, L:L, R:R, m:m };
+    }
+    return best;
+  }
+  function rowW(t, n, bw){
+    if(G.cam){ var b = share(t, n, bw); return { w:2 * (b.m + PAD) + G.hd + 2 * GAP, sp:b }; }
+    return { w:PAD * 2 + ICW + (n ? ICG + runW(t, 0, n) : 0) + (bw ? 8 + bw : 0), sp:null };
+  }
   function maxW(){
-    var g = G, side = g.cam ? Math.min(g.hx - 8, g.vw - g.hx - 8) : (g.vw - 24) / 2;
-    return Math.max(160, Math.min(2 * side, g.cam ? 392 : 440));
+    var g = G;
+    if(g.cam) return Math.max(120, Math.min(2 * Math.min(g.hx - 6, g.vw - g.hx - 6), 400));
+    return Math.min(g.vw - 24, 480);
   }
-  function strip(){ return G.cam ? Math.round(G.hy + G.hd / 2 + 7 - G.top) : 0; }
-  function block(it, w, oneLine){
-    var c = D.createElement('div'); c.className = 'm41-card' + (oneLine ? ' one' : '');
-    if(w) c.style.width = w + 'px'; else if(!oneLine) c.style.maxWidth = maxW() + 'px';
-    var st = strip(); c.style.paddingTop = (st ? st : 9) + 'px';
-    var row = D.createElement('div'); row.className = 'm41-row';
-    var ic = D.createElement('span'); ic.className = 'm41-ic'; ic.innerHTML = iconHTML(it); row.appendChild(ic);
-    var b = D.createElement('b'); b.className = 'm41-t'; row.appendChild(b);
-    var sp = null, parts = null, acts = it.actions || [];
-    if(it.title){ b.textContent = it.title; if(it.text){ sp = D.createElement('span'); sp.className = 'm41-d'; sp.textContent = it.text; } }
-    else if(!oneLine && (parts = split(nodesOf(it)))){ parts.head.forEach(function(n){ b.appendChild(n); }); sp = D.createElement('span'); sp.className = 'm41-d'; parts.tail.forEach(function(n){ sp.appendChild(n); }); }
-    else nodesOf(it).forEach(function(n){ b.appendChild(n); });
-    if(oneLine && acts.length === 1){
-      var ib = D.createElement('button'); ib.type = 'button'; ib.className = 'm41-cb'; ib.textContent = acts[0].label; ib.dataset.a = 0; row.appendChild(ib);
-    }
-    c.appendChild(row);
-    if(sp) c.appendChild(sp);
-    if(acts.length && !(oneLine && acts.length === 1)){
-      var a = D.createElement('div'); a.className = 'm41-acts';
-      acts.forEach(function(x, i){ var bt = D.createElement('button'); bt.type = 'button'; bt.className = i === 0 ? 'p' : ''; bt.textContent = x.label; bt.dataset.a = i; a.appendChild(bt); });
-      c.appendChild(a);
-    }
-    return c;
-  }
-  function size(n){ meas.appendChild(n); var r = n.getBoundingClientRect(); meas.removeChild(n); return { w:Math.ceil(r.width), h:Math.ceil(r.height) }; }
   function layout(it){
-    var g = G, mw = maxW(), one = !it.title || !it.text;
-    var s1 = null;
-    if(one && (it.actions || []).length <= 1){
-      s1 = size(block(it, 0, true));
-      if(s1.w > mw) s1 = null;                            /* too long for one line: use the roomy layout */
+    var g = G, mw = maxW(), acts = it.actions || [];
+    var head, tail = null;
+    if(it.title){ head = toks([D.createTextNode(it.title)]); if(it.text) tail = [D.createTextNode(it.text)]; }
+    else head = toks(nodesOf(it));
+    var n = head.length;
+    /* one line, with a single short button on it if there is one */
+    var bw = acts.length === 1 ? btnW(acts[0].label) : 0;
+    if(!tail && acts.length <= 1){
+      var r1 = rowW(head, n, bw);
+      if(r1.w <= mw) return { kind:'pill', x:g.hx - r1.w / 2, y:g.top, w:r1.w, h:g.H, r:g.H / 2, t:head, n:n, sp:r1.sp, bw:bw, acts:bw ? acts : [] };
     }
-    var oneLine = !!s1, sz = s1 || size(block(it, 0, false));
-    var w = Math.max(sz.w, g.cam ? g.hd + 64 : 96, oneLine ? 0 : Math.min(mw, 240));
-    w = Math.min(w, mw);
-    var hgt = size(block(it, w, oneLine)).h;
-    var x = g.hx - w / 2;
-    if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - w, x));
-    return { x:x, y:g.top, w:w, h:hgt, r:Math.min(oneLine ? hgt / 2 : 30, hgt / 2, w / 2), one:oneLine };
+    /* card: as many words as fit on the first line, the rest underneath */
+    if(!it.title){
+      var parts = split(nodesOf(it));
+      if(parts){ var ht = toks(parts.head); if(rowW(ht, ht.length, 0).w <= mw){ head = ht; n = ht.length; tail = parts.tail; } }
+    }
+    var k = n;
+    while(k > 1 && rowW(head, k, 0).w > mw) k--;
+    var rest2 = [];
+    if(k < n){ rest2.push(runNode(head, k, n)); if(tail){ rest2.push(D.createTextNode(' — ')); } }
+    if(tail) tail.forEach(function(x){ rest2.push(x.cloneNode(true)); });
+    var r = rowW(head, k, 0);
+    var body = null, bh = 0, cw = r.w;
+    if(rest2.length || acts.length){
+      body = D.createElement('div'); body.className = 'm41-body';
+      if(rest2.length){ var p2 = D.createElement('div'); p2.className = 'm41-p' + (tail && k === n ? ' dim' : ''); rest2.forEach(function(x){ p2.appendChild(x); }); body.appendChild(p2); }
+      if(acts.length){
+        var a2 = D.createElement('div'); a2.className = 'm41-acts';
+        acts.forEach(function(x, i){ var bt = D.createElement('button'); bt.type = 'button'; bt.className = i === 0 ? 'p' : ''; bt.textContent = x.label; bt.dataset.a = i; a2.appendChild(bt); });
+        body.appendChild(a2);
+      }
+      /* natural width of the text underneath, then fix the card width */
+      body.style.width = 'max-content'; body.style.maxWidth = (mw - 2 * PAD - 4) + 'px';
+      meas.appendChild(body); var nat = body.getBoundingClientRect().width; meas.removeChild(body);
+      cw = Math.min(mw, Math.max(r.w, nat + 2 * PAD + 4, acts.length ? 220 : 0));
+      body.style.width = (cw - 2 * PAD) + 'px'; body.style.maxWidth = '';
+      meas.appendChild(body); bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body);
+    }
+    var h = g.H + (body ? bh + 12 : 0);
+    var x = g.hx - cw / 2; if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - cw, x));
+    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(24, h / 2), t:head, n:k, sp:r.sp, bw:0, acts:[], body:body };
   }
   function contentNode(it, lo){
-    var c = D.createElement('div'); c.className = 'm41-in';
+    var g = G, c = D.createElement('div'); c.className = 'm41-in';
     c.style.width = lo.w + 'px'; c.style.height = lo.h + 'px';
-    var n = block(it, lo.w, lo.one);
-    c.appendChild(n);
+    var row = D.createElement('div'); row.className = 'm41-row2'; row.style.height = g.H + 'px';
+    var ic = D.createElement('span'); ic.className = 'm41-ic'; ic.innerHTML = iconHTML(it);
+    var btn = null;
+    if(lo.bw){ btn = D.createElement('button'); btn.type = 'button'; btn.className = 'm41-cb'; btn.textContent = lo.acts[0].label; btn.dataset.a = 0; }
+    if(g.cam){
+      var cx = g.hx - lo.x, i = lo.sp.i;
+      var L = D.createElement('div'); L.className = 'm41-side l'; L.style.right = (lo.w - (cx - g.hd / 2 - GAP)) + 'px';
+      L.appendChild(ic); if(i > 0) L.appendChild(runNode(lo.t, 0, i));
+      var R = D.createElement('div'); R.className = 'm41-side r'; R.style.left = (cx + g.hd / 2 + GAP) + 'px';
+      if(lo.n > i) R.appendChild(runNode(lo.t, i, lo.n)); if(btn) R.appendChild(btn);
+      row.appendChild(L); row.appendChild(R);
+    } else {
+      var M = D.createElement('div'); M.className = 'm41-side m';
+      M.appendChild(ic); if(lo.n) M.appendChild(runNode(lo.t, 0, lo.n)); if(btn) M.appendChild(btn);
+      row.appendChild(M);
+    }
+    c.appendChild(row);
+    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = PAD + 'px'; bd.style.top = (g.H + 2) + 'px'; c.appendChild(bd); }
     return c;
   }
 
@@ -35354,20 +35447,19 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
     clearTimeout(tm);
     var was = open;
     cur = it; it.shown = Date.now();
+    el.setAttribute('aria-label', ((it.title ? it.title + ' ' : '') + (it.text || '')).trim());
     var l = layout(it); lo = l;
     if(!was){ if(!el.classList.contains('on')) jump(rest()); el.classList.remove('idle'); el.classList.add('on'); }
     el.style.transform = '';
     swap(it, l);
     open = true;
     aim(l, was ? .8 : .7, was ? 470 : 400);
-    statusAvoid(l);
     plan();
   }
   function hide(fast){
     clearTimeout(tm); if(!open) return;
     open = false; cur = null; held = false;
     [].forEach.call(el.querySelectorAll('.m41-in'), function(o){ o.__bx = box; o.classList.remove('v'); o.classList.add('gone'); });
-    statusAvoid(null);
     var go = function(){
       if(open) return;
       aim(rest(), .96, 520, function(){
@@ -35392,7 +35484,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
   }
   function relayout(){
     if(!open || !cur) return;
-    geo(); var l = layout(cur); lo = l; swap(cur, l); aim(l, .85, 480); statusAvoid(l);
+    geo(); var l = layout(cur); lo = l; swap(cur, l); aim(l, .85, 480);
   }
 
   /* ── the old toasts → the island ── */
@@ -35476,7 +35568,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
       el.style.setProperty('transition', 'transform .24s cubic-bezier(.4,0,.6,1), opacity .2s linear', 'important');
       el.style.transform = 'translateY(' + (-(P.y.p + P.h.p + 24)).toFixed(0) + 'px)';
       el.style.opacity = '0';
-      var it = cur; held = false; open = false; cur = null; statusAvoid(null);
+      var it = cur; held = false; open = false; cur = null;
       setTimeout(function(){ if(open) return; el.style.removeProperty('transition'); el.style.opacity = ''; el.style.transform = ''; el.classList.remove('on'); el.classList.add('idle'); [].forEach.call(el.querySelectorAll('.m41-in'), function(o){ o.remove(); }); jump(rest()); }, 260);
       return;
     }
@@ -35546,93 +35638,12 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
     w.__m41 = 1; W.hideLockScreen = w;
   }
 
-  /* ── own status bar: time, offline, battery ── */
-  var bat = null;
-  function clock(){
-    var d = new Date(), s;
-    try{ s = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); }catch(e){ s = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
-    s = s.replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '').trim();
-    var t = sb.querySelector('.tm'); if(t && t.textContent !== s) t.textContent = s;
-  }
-  function batSVG(lv, ch){
-    var w = Math.max(1.4, 17.4 * lv), low = lv <= .15 && !ch;
-    return '<svg class="bt" viewBox="0 0 27 13" aria-hidden="true"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="24.4" y="4.2" width="1.8" height="4.6" rx=".9" fill="currentColor" fill-opacity=".5"/>' +
-      '<rect x="2.6" y="2.6" width="' + w.toFixed(1) + '" height="7.8" rx="1.8" fill="' + (low ? '#FF453A' : ch ? '#30D158' : 'currentColor') + '"/>' +
-      (ch ? '<path d="M13 1.6 9.6 7h2.7l-.8 4.4 3.6-5.6h-2.8l.7-4.2z" fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>' : '') + '</svg>';
-  }
-  /* Wi-Fi or mobile data, as the phone reports it (web apps can't read signal strength) */
-  function paintNet(){
-    var r = sb.querySelector('.nt'); if(!r) return;
-    var cn = navigator.connection, ty = cn && cn.type, h = '';
-    if(navigator.onLine && ty === 'wifi') h = '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M12 17.2 1.2 6.1a15.4 15.4 0 0 1 21.6 0z" fill="currentColor"/></svg>';
-    else if(navigator.onLine && ty === 'cellular') h = '<svg viewBox="0 0 22 16" aria-hidden="true"><rect x="0" y="11" width="4" height="5" rx="1" fill="currentColor"/><rect x="6" y="7.5" width="4" height="8.5" rx="1" fill="currentColor"/><rect x="12" y="4" width="4" height="12" rx="1" fill="currentColor"/><rect x="18" y="0" width="4" height="16" rx="1" fill="currentColor"/></svg>';
-    if(r.__h !== h){ r.__h = h; r.innerHTML = h; r.style.display = h ? '' : 'none'; }
-  }
-  function paintBat(){
-    var r = sb.querySelector('.bat'); if(!r) return;
-    if(!bat){ r.style.display = 'none'; return; }
-    r.style.display = '';
-    r.innerHTML = '<span>' + Math.round(bat.level * 100) + '%</span>' + batSVG(bat.level, bat.charging);
-  }
-  function buildSB(){
-    sb.innerHTML = '<div class="l"><span class="tm"></span></div><div class="r"><svg class="off" viewBox="0 0 24 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.8 7.2a13 13 0 0 1 18.4 0" opacity=".45"/><path d="M6.2 10.6a8.2 8.2 0 0 1 11.6 0" opacity=".45"/><path d="M9.5 13.9a3.5 3.5 0 0 1 5 0" opacity=".45"/><path d="M4 1.5 20 18"/></g></svg><span class="nt"></span><span class="bat"></span></div>';
-    clock(); paintBat(); paintNet();
-    var cn = navigator.connection; if(cn && cn.addEventListener) cn.addEventListener('change', paintNet);
-    W.addEventListener('online', paintNet); W.addEventListener('offline', paintNet);
-    var next = function(){ clock(); var n = new Date(); setTimeout(next, (60 - n.getSeconds()) * 1000 - n.getMilliseconds() + 30); };
-    next();
-    D.addEventListener('visibilitychange', function(){ if(D.visibilityState === 'visible'){ clock(); later(); } });
-    if(navigator.getBattery) navigator.getBattery().then(function(b){
-      bat = b; paintBat();
-      b.addEventListener('levelchange', paintBat);
-      b.addEventListener('chargingchange', function(){
-        paintBat();
-        if(b.charging && G.cam) show({ type:'ok', icon:'bat', level:b.level, title:'Charging', text:Math.round(b.level * 100) + '%', dur:2400 });
-      });
-    }).catch(function(){});
-  }
-  /* time / battery step aside while the island covers them */
-  function statusAvoid(l){
-    if(!G.cam) return;
-    [].forEach.call(sb.children, function(c){
-      var hide2 = false;
-      if(l){ var r = c.getBoundingClientRect(); hide2 = r.width > 0 && r.right > l.x - 8 && r.left < l.x + l.w + 8; }
-      c.classList.toggle('x', hide2);
+  /* plugging in the charger: a short "Charging" island (only when the app is full screen) */
+  if(navigator.getBattery) navigator.getBattery().then(function(b){
+    b.addEventListener('chargingchange', function(){
+      if(b.charging && G.cam) show({ type:'ok', icon:'bat', level:b.level, title:'Charging', text:Math.round(b.level * 100) + '%', dur:2400 });
     });
-  }
-  /* status text colour: light on the app's coloured top, dark on a light popup or screen */
-  function lum(c){
-    var m = /rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(c || ''); if(!m) return null;
-    if(m[4] !== undefined && +m[4] < .5) return null;
-    return (.2126 * m[1] + .7152 * m[2] + .0722 * m[3]) / 255;
-  }
-  function sample(){
-    if(!G.cam) return;
-    var y = Math.max(2, G.inset / 2), xs = [24, G.vw - 24], light = 0, dark = 0;
-    xs.forEach(function(x){
-      var n = D.elementFromPoint(x, y), v = null;
-      while(n && n !== D.documentElement){
-        if(n === D.body || n.id === 'app-scroll' || n.id === 'topbar' || n.id === 'm24-screen'){ v = .3; break; }
-        var cs = getComputedStyle(n);
-        v = lum(cs.backgroundColor);
-        if(v === null && cs.backgroundImage && cs.backgroundImage !== 'none'){ var mm = /rgba?\([^)]*\)/.exec(cs.backgroundImage); if(mm) v = lum(mm[0]); }
-        if(v !== null) break;
-        n = n.parentElement;
-      }
-      if(v === null) v = .3;
-      if(v > .62) light++; else dark++;
-    });
-    var col = light > dark ? '#111' : '#fff';
-    if(sb.__c !== col){ sb.__c = col; sb.style.setProperty('--m41-sbc', col); }
-  }
-  var lt = 0;
-  function later(){
-    if(!G.cam) return;
-    clearTimeout(lt);
-    lt = setTimeout(function(){ (W.requestIdleCallback || function(f){ return setTimeout(f, 0); })(sample, { timeout:600 }); }, 380);
-  }
-  ['click', 'touchend', 'keyup'].forEach(function(ev){ D.addEventListener(ev, later, { passive:true, capture:true }); });
-  setInterval(function(){ if(G.cam && D.visibilityState === 'visible') later(); }, 2500);
+  }).catch(function(){});
 
   /* ── Settings → Haptics & screen: "Camera island" row ── */
   function addRow(){
@@ -35710,10 +35721,10 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
 
   /* ── keep the geometry right when the phone folds, unfolds or turns ── */
   var rz = 0;
-  W.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ geo(); if(open) relayout(); else jump(rest()); if(calOpen) ringPos(); later(); }, 120); });
+  W.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ geo(); if(open) relayout(); else jump(rest()); if(calOpen) ringPos(); }, 120); });
 
   /* ── start ── */
-  geo(); jump(rest()); buildSB(); watch(); later();
+  geo(); jump(rest()); watch();
   setTimeout(watch, 1200);
   if(D.readyState === 'complete') setTimeout(hookUnlock, 400); else W.addEventListener('load', function(){ setTimeout(hookUnlock, 400); });
 
@@ -35727,45 +35738,5 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-sb .nt{ display:flex; align-items:cen
   };
 })();
 </script>
-<style id="m42-css">
-/* M42 · Settings page, laid out like a real app (Nov 29) */
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ display:flex; flex-direction:column; gap:22px; max-width:1080px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ display:flex; align-items:center; gap:16px; padding:18px 18px; border-radius:26px; background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 13%, var(--k-card)) 0%, var(--k-card) 62%); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--k-acc) 10%, transparent); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(150deg, color-mix(in srgb, var(--k-acc) 82%, #fff), var(--k-acc)); color:#fff; font:650 21px/1 var(--k-font); letter-spacing:.02em; box-shadow:0 8px 20px -10px color-mix(in srgb, var(--k-acc) 80%, transparent); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av.img{ background:#fff; box-shadow:0 0 0 1px var(--k-line), 0 8px 20px -12px rgba(0,0,0,.25); overflow:hidden; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av img{ width:78%; height:78%; object-fit:contain; display:block; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font:650 18px/1.25 var(--k-font); color:var(--k-ink); letter-spacing:-.01em; overflow-wrap:anywhere; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who small{ font:500 13px/1.35 var(--k-font); color:var(--k-ink2); overflow-wrap:anywhere; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em{ display:flex; align-items:center; gap:6px; margin-top:4px; font:500 12px/1.3 var(--k-font); font-style:normal; color:var(--k-ink3); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em i{ flex:none; width:7px; height:7px; border-radius:50%; background:#34c759; box-shadow:0 0 0 3px rgba(52,199,89,.16); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who em.off i{ background:#a1a1a6; box-shadow:0 0 0 3px rgba(161,161,166,.18); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:2; column-gap:18px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ break-inside:avoid; display:inline-block; width:100%; margin:0 0 22px; vertical-align:top; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec h2{ margin:0 6px 8px; font:600 13px/1.2 var(--k-font); letter-spacing:.01em; color:var(--k-ink3); text-transform:none; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ background:var(--k-card); border-radius:22px; overflow:hidden; padding:4px 0; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:58px; margin:0; padding:9px 16px !important; border:0; border-radius:0 !important; background:transparent; box-shadow:none !important; position:relative; text-align:left; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ content:""; position:absolute; top:0; left:64px; right:16px; height:1px; background:var(--k-line); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover{ background:color-mix(in srgb, var(--k-ink) 4%, transparent) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover::before, html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row:hover + .m22-row::before{ opacity:0; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic{ flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb, var(--k-acc) 13%, var(--k-tile)) !important; color:var(--k-acc) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-ic svg{ width:17px; height:17px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx b{ font:600 15px/1.3 var(--k-font); color:var(--k-ink); letter-spacing:-.005em; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-tx small{ font:500 12.5px/1.35 var(--k-font); color:var(--k-ink3); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev{ flex:none; color:var(--k-ink3); opacity:.7; display:grid; place-items:center; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-chev svg{ width:16px; height:16px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val{ flex:none; font:600 13px/1 var(--k-font); color:var(--k-ink3); margin-right:2px; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-val.on{ color:#1f9d4c; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end{ margin:0; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-end .m42-list{ padding:0; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m42-out{ justify-content:center; min-height:54px; font:600 15px/1 var(--k-font); color:#e5483d; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m22-ver{ margin:-4px 0 6px; text-align:center; font:500 12px/1.4 var(--k-font); color:var(--k-ink3); }
-@media (max-width:759px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-cols{ columns:1; } }
-@media (max-width:599px){ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42{ gap:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-hero{ padding:16px; border-radius:24px; gap:14px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-av{ width:52px; height:52px; font-size:19px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-who b{ font-size:17px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-sec{ margin-bottom:18px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list{ border-radius:20px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row{ padding:9px 14px !important; gap:12px; } html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) #page-settings .m42-list .m22-row + .m22-row::before{ left:60px; right:14px; } }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-hero{ background:linear-gradient(135deg, color-mix(in srgb, var(--k-acc) 18%, var(--k-card)) 0%, var(--k-card) 62%); }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-list .m22-ic{ background:color-mix(in srgb, var(--k-acc) 20%, var(--k-card)) !important; }
-html:not(#_#_#_#_#_) body:not(#_#_#_#_#_).dark-mode #page-settings .m42-val.on{ color:#4cd964; }
-</style>
 </body>
 </html>
