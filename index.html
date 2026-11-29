@@ -10429,54 +10429,61 @@ async function lockBioAuth() {
   { const i = document.getElementById('lock-input-field'); if(i && document.activeElement === i) i.blur(); }
   if(window.lockPad) lockPad.close();
   const btn = document.getElementById('lock-bio-btn');
-  /* (Nov 26) a request the phone never showed used to keep the button dead for up to 60 s: a new tap
-     now cancels it and asks again, and the button is never switched off */
-  if(_bioCtl){ try{ _bioCtl.abort(); }catch(e){} _bioCtl = null; await new Promise(r => setTimeout(r, 120)); }
-  const ctl = (typeof AbortController === 'function') ? new AbortController() : null; _bioCtl = ctl;
-  btn.disabled = false;
-  const startedAt = Date.now();
+  const err = document.getElementById('lock-error');
+  /* (Nov 29) Taps that did nothing after coming back from Recents: the phone was still settling (full
+     screen coming back, the window not focused yet), so the request was refused at once, the one quick
+     retry was spent, and "Biometric failed" showed although no fingerprint sheet ever appeared.
+     Now: a tap while a request is just starting is ignored (no more cancelling our own request), we wait
+     until the page really has focus, quick refusals are retried quietly (up to 3 times per tap), and the
+     error only shows when the fingerprint sheet actually came up and did not succeed. */
+  if(_bioCtl && Date.now() - (_bioCtl.__t || 0) < 1500) return;
+  if(_bioCtl){ try{ _bioCtl.abort(); }catch(e){} _bioCtl = null; await new Promise(r => setTimeout(r, 300)); }
+  const ctl = (typeof AbortController === 'function') ? new AbortController() : { signal:null, abort(){} };
+  ctl.__t = Date.now(); _bioCtl = ctl;
+  btn.disabled = false; btn.classList.add('bio-wait');
+  if(err && /Biometric|Fingerprint/i.test(err.textContent)) err.textContent = '';
+  const ready = async () => {
+    for(let i = 0; i < 25; i++){
+      if(document.visibilityState === 'visible' && document.hasFocus()) return;
+      await new Promise(r => setTimeout(r, 80));
+    }
+  };
   try {
-    // Use a simple platform authenticator assertion
-    // We register a credential the first time bio is enabled, then verify it
     const credIdRaw = localStorage.getItem('almadhi_bio_cred');
     if(!credIdRaw) {
-      // Registration flow — first time biometric use after enabling
+      await ready();
       await lockBioRegister();
       hideLockScreen();
       return;
     }
     const credId = Uint8Array.from(atob(credIdRaw), c => c.charCodeAt(0));
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const opts = {
-      publicKey: {
-        challenge,
-        allowCredentials: [{ id: credId, type: 'public-key' }],
-        userVerification: 'required',
-        timeout: 60000,
+    for(let attempt = 0; ; attempt++){
+      await ready();
+      if(_bioCtl !== ctl) return;
+      const startedAt = Date.now();
+      try{
+        const opts = { publicKey: { challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{ id:credId, type:'public-key' }], userVerification:'required', timeout:60000 } };
+        if(ctl.signal) opts.signal = ctl.signal;
+        const assertion = await navigator.credentials.get(opts);
+        if(_bioCtl === ctl) _bioCtl = null;
+        if(assertion) hideLockScreen();
+        return;
+      }catch(e){
+        if(ctl.signal && ctl.signal.aborted) return;          /* replaced by a newer tap */
+        const quick = Date.now() - startedAt < 900;            /* refused before any sheet could show */
+        if(quick && attempt < 3){ await new Promise(r => setTimeout(r, 450)); continue; }
+        if(_bioCtl === ctl) _bioCtl = null;
+        if(err) err.textContent = quick ? 'Fingerprint is not ready. Tap again or use PIN.' : 'Fingerprint not recognised. Tap again or use PIN.';
+        return;
       }
-    };
-    if(ctl) opts.signal = ctl.signal;
-    const assertion = await navigator.credentials.get(opts);
-    if(_bioCtl === ctl) _bioCtl = null;
-    if(assertion) hideLockScreen();
+    }
   } catch(e) {
     if(_bioCtl === ctl) _bioCtl = null;
-    if(ctl && ctl.signal.aborted) return;   /* replaced by a newer tap: that one carries on */
-    // A rejection within ~400ms is too fast for the OS fingerprint sheet to
-    // have even been shown to the user — that's not a failed fingerprint,
-    // it's the Android WebView/Credential-Manager bridge not being ready yet
-    // on a cold app start (a known quirk). Retry once, silently, before
-    // bothering the user with an error message.
-    const tooFast = (Date.now() - startedAt) < 400;
-    if(tooFast && !_bioFastFailRetried) {
-      _bioFastFailRetried = true;
-      btn.disabled = false;
-      setTimeout(lockBioAuth, 400);
-      return;
-    }
-    document.getElementById('lock-error').textContent = 'Biometric failed. Use PIN.';
+    if(!(ctl.signal && ctl.signal.aborted) && err) err.textContent = 'Fingerprint not recognised. Tap again or use PIN.';
+  } finally {
+    if(_bioCtl === null || _bioCtl === ctl){ btn.classList.remove('bio-wait'); }
+    btn.disabled = false;
   }
-  btn.disabled = false;
 }
 
 async function lockBioRegister() {
@@ -35165,6 +35172,9 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-top{ position:fixed; left:0; right:0;
 html:not(#_#_#_#_) body:not(#_#_#_#_).dark-mode #m41-top{ background:linear-gradient(180deg, #151517 0, #151517 var(--m41-ti, 0px), rgba(21,21,23,0) 100%); }
 html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; }
 @media print{ #m41-top{ display:none !important; } }
+/* fingerprint button: gently pulses while the phone gets the fingerprint sheet ready */
+html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ animation:m41bio 1.1s ease-in-out infinite !important; }
+@keyframes m41bio{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.6; transform:scale(.94); } }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -35690,7 +35700,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; 
       var lo2 = D.getElementById('lock-overlay');
       var was = !!lo2 && lo2.style.display === 'flex' && !lo2.classList.contains('hiding');
       var r = h.apply(this, arguments);
-      if(was) setTimeout(function(){ show({ type:'ok', icon:'lock', text:'Unlocked', dur:1300 }); }, 120);
+      if(was) setTimeout(function(){ geo(); if(!G.cam && W.matchMedia('(display-mode: fullscreen)').matches) return; show({ type:'ok', icon:'lock', text:'Unlocked', dur:1300 }); }, 120);
       return r;
     };
     for(var k in h) if(Object.prototype.hasOwnProperty.call(h, k)) w[k] = h[k];
@@ -35800,6 +35810,28 @@ html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; 
         the page colour sits in the camera strip so content fades out under it instead ── */
   var topB = D.createElement('div'); topB.id = 'm41-top'; topB.setAttribute('aria-hidden', 'true'); D.body.appendChild(topB);
   function topBand(){ topB.style.height = (G.cam ? G.inset + 8 : 0) + 'px'; topB.style.setProperty('--m41-ti', (G.cam ? G.inset : 0) + 'px'); }
+
+  /* ── the white strip: after coming back from Recents, Chrome sometimes forgets that the app may use
+        the camera area, and leaves a strip above it. Once things are quiet (Android's own bar gone for
+        3.5 s) and the camera area is still missing, ask Chrome once to use it again. Never while
+        Android's bar is showing, never more than once per return to the app. ── */
+  var vpm = D.querySelector('meta[name="viewport"]'), lastRz = Date.now(), backAt = Date.now(), fixed = false;
+  W.addEventListener('resize', function(){ lastRz = Date.now(); });
+  D.addEventListener('visibilitychange', function(){ if(D.visibilityState === 'visible'){ backAt = Date.now(); fixed = false; } });
+  function stripCheck(){
+    if(fixed || !vpm || !isAndroid || D.visibilityState !== 'visible') return;
+    if(!W.matchMedia('(display-mode: fullscreen)').matches) return;
+    if(Date.now() - backAt > 20000) return;
+    if(Date.now() - lastRz < 3500) return;
+    if(innerHeight < innerWidth) return;                         /* turned sideways: the camera is at the side */
+    var c = getComputedStyle(probe);
+    if((parseFloat(c.paddingTop) || 0) + (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0) > 0) return;
+    var v = vpm.getAttribute('content') || ''; if(!/viewport-fit=cover/.test(v)) return;
+    fixed = true;
+    vpm.setAttribute('content', v.replace('viewport-fit=cover', 'viewport-fit=auto'));
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ vpm.setAttribute('content', v); setTimeout(function(){ geo(); if(!open) jump(rest()); }, 300); }); });
+  }
+  setInterval(stripCheck, 1200);
 
   /* ── start ── */
   geo(); topBand(); jump(rest()); watch(); tint();
