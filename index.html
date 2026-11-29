@@ -27341,6 +27341,7 @@ AMCViewport.onSettle(function(){
      very top (camera area) gets the same plain colour as the app's top edge. */
   function canFull(){ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && coarse.matches && !isIOS; }
   function goFull(){
+    return;   /* Nov 29: switched off — the tap-to-full-screen trick left a black camera strip and Back brought the status bar back. The phone app is full screen by itself now (manifest). */
     if(!S.full || !canFull() || !standalone() || document.fullscreenElement) return;
     if(window.matchMedia('(display-mode: fullscreen)').matches) return;   /* the app already runs full screen (no status bar) — nothing to do */
     try{ var r = document.documentElement.requestFullscreen({ navigationUI:'hide' }); if(r && r.catch) r.catch(function(){}); }catch(e){}
@@ -27519,7 +27520,7 @@ AMCViewport.onSettle(function(){
       '<div class="m10-row' + (S.hap ? '' : ' off') + '" style="display:block"><b>Strength</b><small>Tap one to feel it.</small>' +
         '<div class="m10-seg m10-lv" role="radiogroup" aria-label="Haptic strength">' + LEVELS.map(function(l){
           return '<button type="button" role="radio" data-lv="' + l[0] + '" aria-checked="' + (S.level === l[0]) + '" class="' + (S.level === l[0] ? 'on' : '') + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
-      (canFull() ? '<div class="m10-row"><div><b>Full screen</b><small>Hide the bottom system bar and the status bar so the app fills the whole screen.</small></div>' + sw('full', S.full) + '</div>' : '') +
+      (false ? '<div class="m10-row"><div><b>Full screen</b><small>Hide the bottom system bar and the status bar so the app fills the whole screen.</small></div>' + sw('full', S.full) + '</div>' : '') +
       '<p class="m10-note">' + (isIOS ? 'Haptics on iPhone need iOS 18 or newer; the strength is set by the iPhone.' : 'Feather and Soft feel closest to the Samsung keyboard. A web app can only set how long each buzz lasts (the phone decides how hard the motor hits), so shorter feels softer.') + '</p>';
   }
   function buildSettings(){
