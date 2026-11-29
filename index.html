@@ -35790,6 +35790,29 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html
   [].forEach.call(D.querySelectorAll('meta[name="theme-color"]'), function(m){ new MutationObserver(tint).observe(m, { attributes:true, attributeFilter:['content'] }); });
   W.addEventListener('resize', function(){ setTimeout(tint, 150); });
 
+  /* ── coming back from Recents: sometimes Android hides the status bar but leaves the app below an
+        empty strip (Chrome forgets the camera area). Switching the camera setting off and on again
+        makes Chrome lay the app out under the camera again. Only runs in full screen, and only when
+        the strip is really missing. ── */
+  var vpm = D.querySelector('meta[name="viewport"]'), nudging = false, healT = 0, healN = 0;
+  function insetsAll(){ var c = getComputedStyle(probe); return (parseFloat(c.paddingTop) || 0) + (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0); }
+  function heal(){
+    if(nudging || !vpm || !isAndroid || !W.matchMedia('(display-mode: fullscreen)').matches) return;
+    if(D.visibilityState !== 'visible' || insetsAll() > 0) return;
+    var now = Date.now(); if(now - healT > 4000){ healT = now; healN = 0; } if(++healN > 3) return;
+    var v = vpm.getAttribute('content') || ''; if(!/viewport-fit=cover/.test(v)) return;
+    nudging = true;
+    vpm.setAttribute('content', v.replace('viewport-fit=cover', 'viewport-fit=auto'));
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      vpm.setAttribute('content', v); nudging = false;
+      setTimeout(function(){ geo(); if(!open) jump(rest()); }, 250);
+    }); });
+  }
+  function healSoon(){ [350, 1200, 2600].forEach(function(t){ setTimeout(heal, t); }); }
+  D.addEventListener('visibilitychange', function(){ if(D.visibilityState === 'visible') healSoon(); });
+  W.addEventListener('pageshow', healSoon); W.addEventListener('focus', healSoon);
+  healSoon();
+
   /* ── start ── */
   geo(); jump(rest()); watch(); tint();
   setTimeout(watch, 1200);
