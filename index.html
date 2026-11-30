@@ -10295,18 +10295,27 @@ function lockInit() {
     if(window._isPrinting) return;
     if(LOCK.hasPin() && !LOCK.isUnlocked()) showLockScreen();
   };
+  /* choosing a photo or file (logo, stamp, backup) opens the phone's picker over the app: not leaving it */
+  document.addEventListener('click', e => {
+    const f = e.target && e.target.closest && e.target.closest('input[type="file"], label');
+    if(f && (f.matches('input[type="file"]') || f.querySelector('input[type="file"]'))) window._amPicking = Date.now();
+  }, true);
+  document.addEventListener('change', e => { if(e.target && e.target.type === 'file') window._amPicking = 0; }, true);
+  const _picking = () => window._amPicking && Date.now() - window._amPicking < 120000;
   document.addEventListener('visibilitychange', () => {
     if(window._isPrinting) return;
+    if(document.hidden && _picking()) return;
+    if(!document.hidden && window._amPicking){ window._amPicking = 0; return; }
     if(document.hidden) { if(LOCK.hasPin()) LOCK.clearSession(); }
     else { _lockIfDue(); }
   });
-  window.addEventListener('blur', () => {
-    if(window._isPrinting) return;
-    if(LOCK.hasPin()) LOCK.clearSession();
-  });
+  /* (Nov 30) No lock on 'blur' any more. Blur only means another window has the focus — on the Fold's
+     split screen or pop-up view, tapping the other app (WhatsApp, the camera, a photo) blurred the app
+     while it was still on screen, so it locked every time you came back to it. It still locks the
+     moment it really goes to the background (hidden / page hide). */
   window.addEventListener('focus', _lockIfDue);
   window.addEventListener('pagehide', () => {
-    if(window._isPrinting) return;
+    if(window._isPrinting || _picking()) return;
     if(LOCK.hasPin()) LOCK.clearSession();
   });
   window.addEventListener('pageshow', _lockIfDue);
