@@ -35388,6 +35388,16 @@ html.am-black:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_){
   --am-m4:#6c6c74 !important; --am-m5:#62626a !important; --am-m6:#8e8e96 !important; --am-m-on:#76767e !important; --am-hover:#6c6c74 !important; --am-hover2:#70707a !important; --am-acc-dk2:#6c6c74 !important;
   --am-glow-rgb:130,130,138 !important; --am-plus-rgb:130,130,138 !important;
 }
+/* Black theme: once you scroll, the strip behind the logo and bell is black like the header, not grey */
+@media (max-width:899px){
+  html.am-black:not(#_#_#_#_#_#_) body:not(.dark-mode):not(#_#_#_#_#_#_) #topbar::before{ background:rgba(17,17,17,.97); }
+}
+/* (Nov 30) the bar above the statement (Include invoices switch, Stamp, Print) never goes on paper */
+@media print{
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#print-stmt-btn, #ur-print-stmt-btn, .stmt-actions, .m40-ptools, label.ios-tgl){ display:none !important; }
+}
+/* (Nov 30) the bill's save bar is solid: it was see-through with no blur, so the boxes behind showed through its buttons */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m8-savebar{ background:var(--k-tile) !important; }
 </style>
 <script id="m43-js">
 /* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
@@ -35669,7 +35679,9 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:active, html:not(#_#
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.p:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button.p.hit, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb:active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-cb.hit{ background:#d9d9de; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p).hit{ background:rgba(255,255,255,.26); }
 /* the camera strip when the page is scrolled (full screen only) */
-html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-top{ position:fixed; left:0; right:0; top:0; height:0; z-index:2147482980; pointer-events:none; opacity:0; transition:opacity .2s ease !important; background:linear-gradient(180deg, #fff 0, #fff var(--m41-ti, 0px), rgba(255,255,255,0) 100%); }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-top{ position:fixed; left:0; right:0; top:0; height:0; z-index:2147482980; pointer-events:none; opacity:0; transition:opacity .2s ease !important; background:linear-gradient(180deg, #efefef 0, #efefef var(--m41-ti, 0px), rgba(239,239,239,0) 100%); }
+/* (Nov 30) same grey as the strip under it (it was white over a grey strip: a white bar on top of a grey shade) */
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_):not(.dark-mode) #m41-top{ background:linear-gradient(180deg, #111 0, #111 var(--m41-ti, 0px), rgba(17,17,17,0) 100%); }
 html:not(#_#_#_#_) body:not(#_#_#_#_).dark-mode #m41-top{ background:linear-gradient(180deg, #151517 0, #151517 var(--m41-ti, 0px), rgba(21,21,23,0) 100%); }
 html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; }
 @media print{ #m41-top{ display:none !important; } }
