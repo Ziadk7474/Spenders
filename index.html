@@ -10342,7 +10342,22 @@ function showLockScreen() {
   clearTimeout(_lockIdleTimer);
 }
 
+/* (Nov 30) The number pad unlocks the moment the last key is pressed. The finger then lifts over the
+   bottom bar (the "0" key sits right over "Paid"), and that lift / tap went to the bar, so unlocking
+   opened the Paid page. For a short moment after unlocking, that lift is swallowed. */
+(function(){
+  /* a new press after unlocking is a real tap: from then on everything works as normal */
+  window.addEventListener('pointerdown', function(){ if(window.__amUnlockAt && Date.now() - window.__amUnlockAt > 60) window.__amUnlockAt = 0; }, true);
+  ['pointerup', 'touchend', 'mouseup', 'click'].forEach(function(n){
+    window.addEventListener(n, function(e){
+      if(!window.__amUnlockAt || Date.now() - window.__amUnlockAt > 2500) return;
+      var t = e.target; if(t && t.closest && t.closest('#lock-overlay')) return;
+      if(e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+    }, { capture:true, passive:false });
+  });
+})();
 function hideLockScreen() {
+  window.__amUnlockAt = Date.now();
   const lo = document.getElementById('lock-overlay');
   if(window.lockPad) lockPad.close();
   lo.classList.add('hiding');
