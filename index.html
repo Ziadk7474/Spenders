@@ -31655,7 +31655,9 @@ AMCViewport.onSettle(function(){
   function paint(){
     if(!bar || !lens) return;
     if(!GM) measure();
-    var tw = Wd.x, p = Math.max(0, P.x), bh = GM.bh, inner = bh - 6, vx = X.v;
+    var vx = X.v;
+    if(drag && drag.moved){ if(performance.now() - (drag.lt || 0) > 40) drag.vx = (drag.vx || 0) * 0.82; vx = drag.vx || 0; }
+    var tw = Wd.x, p = Math.max(0, P.x), bh = GM.bh, inner = bh - 6;
     /* speed shapes the drop — while sliding AND while it glides after a tap */
     if(drag || p > 0.1) E.to = Math.min(1, Math.abs(vx) / 750);
     var e = E.x, sp = Math.min(1, Math.abs(vx) / 900);
@@ -31695,7 +31697,7 @@ AMCViewport.onSettle(function(){
       var eo = ss(0.15, 0.7, sp); if(ledge.__o !== eo){ ledge.__o = eo; ledge.style.opacity = eo.toFixed(2); }
       if(lrow2 && eo > 0) lrow2.style.transform = tf(mg * 1.18);
       /* colours split a little at speed (red one way, blue the other), like light through water */
-      var d = 1.8 * sp * (vx < 0 ? -1 : 1);
+      var d = Math.round(1.8 * sp * 4) / 4 * (vx < 0 ? -1 : 1);
       var f = Math.abs(d) < 0.15 ? '' : 'drop-shadow(' + d.toFixed(2) + 'px 0 0 rgba(255,45,120,.55)) drop-shadow(' + (-d).toFixed(2) + 'px 0 0 rgba(0,165,255,.55))';
       if(lrow.__f !== f){ lrow.__f = f; lrow.style.filter = f; }
     }
@@ -31760,13 +31762,22 @@ AMCViewport.onSettle(function(){
       if(!drag || e.pointerId !== drag.id) return;
       if(!drag.moved && Math.abs(e.clientX - drag.x0) < 5) return;
       drag.moved = true; dragged = true;
-      drag.fx = fingerX(e); X.to = clampX(drag.fx);
+      drag.fx = fingerX(e);
+      /* (Nov 30) the drop sits right under the finger (it used to trail ~70px behind on a fast slide, because a
+         soft spring was chasing the finger). The speed is measured from the finger itself, for the stretch and light. */
+      var nx = clampX(drag.fx), nt = e.timeStamp || performance.now();
+      if(drag.lt){ var dt = Math.max(6, nt - drag.lt); drag.vx = (drag.vx || 0) * 0.55 + ((nx - X.x) / dt * 1000) * 0.45; }
+      drag.lt = nt;
+      /* until the drop has caught up with the finger (just after touching down) it glides there; then it sticks */
+      if(!drag.stuck && Math.abs(nx - X.x) > 14){ X.to = nx; }
+      else { drag.stuck = true; X.x = nx; X.to = nx; X.v = 0; }
       var t = nearest(drag.fx); if(t && t !== drag.tab){ drag.tab = t; Wd.to = t.offsetWidth; }
       sys.kick();
     });
     function end(e){
       if(!drag) return;
       var was = drag; drag = null; sys.hold = false;
+      if(was.moved && was.vx) X.v = Math.max(-2500, Math.min(2500, was.vx));
       var t = was.moved ? nearest(was.fx) : was.tab;   /* the tab under the finger */
       goTab(t, false); E.to = 0;
       /* tapping the open tab again (scroll to top) needs no wait; a new tab opens once the glass has settled */
@@ -36477,6 +36488,17 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m10-dock .m10-bar{
 html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m10-dock .m10-bar{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.05), inset 0 0 0 .5px rgba(255,255,255,.08), 0 0 0 .5px rgba(0,0,0,.5), 0 14px 32px -12px rgba(0,0,0,.7) !important;
 }
+
+/* ── The bottom bar's drop (Nov 30): clear glass, also in dark mode ──
+   No backdrop filter any more (it re-drew the page under the drop on every frame on Android = lag);
+   the drop's look comes from the magnified copy of the tabs (refraction), the rim and the sliding glint. */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(255,255,255,.06) !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ background:rgba(255,255,255,.09) !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-gl{ opacity:.85 !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ring{ opacity:1 !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-rim{ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 12px -10px rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 24px -8px rgba(0,0,0,.65) !important; }
+/* Black theme in dark mode: the tab under the drop shows white (graphite on a dark bar was hard to see) */
+html.am-black:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ct{ color:#fff !important; }
 </style>
 <script id="m51-js">
 /* M51 · the glint follows your finger while you press a glass button, then slides off when you let go */
