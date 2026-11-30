@@ -9847,9 +9847,13 @@ function target(){
 function guardUp(){return !!(window.AMGuard&&!AMGuard.isOpen())}
 function ready(){return !!(document.getElementById('am-signin')||target()||(window.AMGuard?AMGuard.isOpen():window._firebaseReady))}
 const E='cubic-bezier(.65,0,.2,1)';
-function glide(el,w,h,r,T){                                 /* move a piece from where it is to a box on the page */
+function glide(el,w,h,r,T,e){                               /* move a piece from where it is to a box on the page */
   const cur=new DOMMatrix(getComputedStyle(el).transform);  /* (the stage may sit lower or higher by dy: see "lock" below) */
-  an(el,[{transform:cur.toString()},{transform:at(r.left+r.width/2,r.top+r.height/2-dy,w,h,r.width/w)}],{duration:T,easing:E,fill:'forwards'})}
+  an(el,[{transform:cur.toString()},{transform:at(r.left+r.width/2,r.top+r.height/2-dy,w,h,r.width/w)}],{duration:T,easing:e||E,fill:'forwards'})}
+/* (Nov 30) into the top bar the logo now leaves at once and lands softly. The old curve (.65,0,.2,1) barely
+   moved for the first third while the app was already fading in — the logo looked stuck — then shot to the
+   top in two or three frames (the "glitch" at the end of the opening). */
+const EH='cubic-bezier(.3,.72,.12,1)';
 /* while the opening's own logo and name glide into place, the page's copies wait hidden,
    so the two are never seen at once (that showed as a second, faint "am. nexus") */
 const hid=[];function hideReal(els){els.forEach(e=>{if(e&&e.style.visibility!=='hidden'){e.style.visibility='hidden';hid.push(e)}})}
@@ -9872,12 +9876,13 @@ function toLock(t,fast){                                    /* one design: the l
 function toLoad(t,fast){handing=true;dropPre();root.classList.add('amx-hand');const T=fast?300:520;
   glide(logo,LS,LS,t.logo,T);fade(word,T*.4);fade(tag,T*.3);fade(shade,T*.4);fade(glow,T*.4);fade(bg,T,T*.4);finish(T)}
 function toApp(fast){                                       /* the logo and the name glide into the top bar */
-  handing=true;dropPre();root.classList.add('amx-hand');const T=fast?340:680;
+  handing=true;dropPre();root.classList.add('amx-hand');const T=fast?320:600;
   const hl=document.querySelector('#m5-logo svg'),hw=document.querySelector('#m5-hdr .amx-hdr svg');
   const lr=hl&&shown(hl)?hl.getBoundingClientRect():null,wr=hw&&shown(hw)?hw.getBoundingClientRect():null;
-  if(lr&&lr.top<H*.4){glide(logo,LS,LS,lr,T);hideReal([hl])}else fade(logo,T*.6);
-  if(wr&&wr.top<H*.4){glide(word,WW,WH,fitW(wr),T);hideReal([hw])}else fade(word,T*.6);
-  fade(tag,T*.3);fade(shade,T*.4);fade(glow,T*.5);fade(bg,T*.7,T*.15);
+  if(lr&&lr.top<H*.4){glide(logo,LS,LS,lr,T,EH);hideReal([hl])}else fade(logo,T*.6);
+  if(wr&&wr.top<H*.4){glide(word,WW,WH,fitW(wr),T,EH);hideReal([hw])}else fade(word,T*.6);
+  /* the background clears together with the move (it used to wait, leaving a grey veil over the app) */
+  fade(tag,T*.25);fade(shade,T*.35);fade(glow,T*.4);fade(bg,T*.55);
   finish(T)}
 function decide(fast){
   if(done||handing)return;
@@ -32793,6 +32798,14 @@ AMCViewport.onSettle(function(){
      Now the card's move runs on the graphics chip; only the corners use the main thread. */
   function scrT(from, to){ return [{ transform:tf(from) }, { transform:tf(to) }]; }
   function scrR(from, to){ return scrKF(from, to).map(function(k){ return { offset:k.offset, borderRadius:k.borderRadius }; }); }
+  /* (Nov 30, Ziad: "blinking border lines" while the menu moves) The corners no longer animate at all. Any
+     change to them makes the browser re-draw the whole card on that frame, at whatever size the card has
+     just then, so its thin lines (row dividers, the card's edge) jumped by a pixel from frame to frame and
+     flickered. Now the card is simply round from the first frame of a move until it is fully closed again.
+     Right at the start and end the menu behind is not shown yet (it fades in over the first 15%) and the page
+     behind the card is the card's own colour, so nobody sees the corners turn round or square. */
+  function roundOn(){ if(SCREEN && !SCREEN.__rd){ SCREEN.__rd = 1; SCREEN.style.borderRadius = '34px'; } }
+  function roundOff(){ if(SCREEN && SCREEN.__rd){ SCREEN.__rd = 0; SCREEN.style.borderRadius = ''; } }
   /* the orange menu fades in over the first 15% of the slide (and out over the last 15%): the card's
      corners are round only while it moves, and at the very start / end the menu is not yet / no longer
      behind them, so the corners turn round / square where nothing can see it (the page behind the card
@@ -32823,7 +32836,8 @@ AMCViewport.onSettle(function(){
       stopRun();
       try{
         var o = { duration:1000, fill:'both' };
-        HOLD = [ SCREEN.animate(scrT(0, 1), o), SCREEN.animate(scrR(0, 1), o),
+        roundOn();
+        HOLD = [ SCREEN.animate(scrT(0, 1), o),
                  SB.animate([{ opacity:1 }, { opacity:1 }], o),
                  SHADE.animate([{ transform:tf(0), opacity:0 }, { offset:1 / 3, opacity:1 }, { transform:tf(1), opacity:1 }], o) ];
         HOLD.forEach(function(a){ a.pause(); });
@@ -32867,7 +32881,8 @@ AMCViewport.onSettle(function(){
     var id = ++RUNID, o = { duration:T, easing:cv.e, fill:'forwards' };
     var next = [];
     try{
-      next = [ SCREEN.animate(scrT(from, to), o), SCREEN.animate(scrR(from, to), o),
+      roundOn();
+      next = [ SCREEN.animate(scrT(from, to), o),
                SB.animate(sbKF(from, to), o),
                SHADE.animate([{ transform:tf(from), opacity:so(from) }, { transform:tf(to), opacity:so(to) }], o) ];
     }catch(e){ next = []; }
@@ -32875,7 +32890,7 @@ AMCViewport.onSettle(function(){
        position twice, which read as a short stop) */
     next.forEach(function(a){ try{ a.currentTime = Math.min(8, T - 1); }catch(e){} });
     unhold(); stopRun(); RUN = next;
-    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to) peek(false); };
+    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to){ peek(false); roundOff(); } };
     if(next[0]) next[0].finished.then(fin, function(){}); else fin();
   }
   function buildScreen(){
