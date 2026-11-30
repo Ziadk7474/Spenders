@@ -50,8 +50,21 @@
   /* a colour readable under white text: lightness kept between 24% and 56% */
   function usable(h){ var x = toHsl(rgb(h)); return hex(fromHsl(x[0], x[1], Math.max(.24, Math.min(.56, x[2])))); }
   function cur(){ return st && st.hex ? st.hex : DEF; }
+  /* (Nov 30) Black: a very dark grey with no colour in it. Everything orange turns black, and anything
+     that sat in black on that colour turns white (see .am-black in the M50 styles). In dark mode the
+     "black" is a soft graphite so buttons still show on the dark screen. */
+  var BLACK = '#111111';
+  function isBlack(h){ if(!h) return false; var x = toHsl(rgb(h)); return x[2] <= .14 && (x[1] <= .25 || x[2] <= .06); }
   function vars(h){
     if(!h || h === DEF) return null;
+    if(isBlack(h)){
+      var b = BLACK, g = '#82828a';
+      return { 'acc':b, 'acc-rgb':'17,17,17', 'brand':b, 'brand-rgb':'17,17,17', 'acc-dk':g, 'acc-dk-rgb':rgb(g).join(','),
+        'acc-deep':'#000000', 'acc-deep2':'#0a0a0a', 'acc-2':'#2a2a2c', 'acc-3':'#333336', 'acc-lt':'#8e8e93', 'acc-lt2':'#a1a1a6', 'acc-soft':'#ececee',
+        'glow-rgb':'60,60,64', 'glow2-rgb':'120,120,126', 'shade-rgb':'0,0,0', 'shade2-rgb':'0,0,0', 'disc-hi':'#2a2a2c', 'disc-lo':'#000000',
+        'm1':'#2a2a2c', 'm2':'#0a0a0a', 'm3':'#1c1c1e', 'm4':'#000000', 'm5':'#000000', 'm-on':'#0a0a0a', 'hover':'#000000', 'hover2':'#050505', 'acc-dk2':'#000000', 'm6':'#262628',
+        'plus-rgb':'17,17,17', 'sh-rgb':'0,0,0' };
+    }
     var a = usable(h), dk = shift(a, .05);
     return { 'acc':a, 'acc-rgb':rgb(a).join(','), 'brand':a, 'brand-rgb':rgb(a).join(','), 'acc-dk':dk, 'acc-dk-rgb':rgb(dk).join(','),
       'acc-deep':shift(a, -.1), 'acc-deep2':shift(a, -.03), 'acc-2':shift(a, .07), 'acc-3':shift(a, .1), 'acc-lt':mix(a, .45), 'acc-lt2':mix(a, .55), 'acc-soft':mix(a, .86),
@@ -63,6 +76,7 @@
   function paint(){
     var el = document.getElementById('am-theme-vars'), c = css(cur());
     if(el && el.textContent !== c) el.textContent = c;
+    document.documentElement.classList.toggle('am-black', isBlack(cur()));
     window.__amBrand = API.brand();
     try{ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ var v = m.getAttribute('content') || ''; if(/^#(ED532D|e8613a)$/i.test(v) || m.dataset.amAcc){ m.dataset.amAcc = '1'; m.setAttribute('content', API.brand()); } }); }catch(e){}
   }
@@ -73,7 +87,8 @@
     picked:function(){ return cur(); },
     rgb:function(){ return rgb(API.hex()); },
     css:function(){ return css(cur()); },
-    preview:function(h){ h = norm(h); if(!h) return; var el = document.getElementById('am-theme-vars'); if(el) el.textContent = css(h); },
+    preview:function(h){ h = norm(h); if(!h) return; var el = document.getElementById('am-theme-vars'); if(el) el.textContent = css(h); document.documentElement.classList.toggle('am-black', isBlack(h)); },
+    black:BLACK, isBlack:function(h){ return isBlack(norm(h) || cur()); },
     revert:function(){ paint(); },
     set:function(h){
       h = norm(h); if(!h) return false;
@@ -30653,7 +30668,7 @@ AMCViewport.onSettle(function(){
   }
   function v2(t, cls){ return '<span class="m46-val' + (cls ? ' ' + cls : '') + '">' + t + '</span>'; }
   function themeName(){
-    try{ var h = AMTheme.picked(); var p = AMTheme.presets.filter(function(x){ return x[1] === h; })[0]; return p ? p[0] : String(h).toUpperCase(); }catch(e){ return ''; }
+    try{ var h = AMTheme.picked(); if(AMTheme.isBlack && AMTheme.isBlack(h)) return 'Black'; var p = AMTheme.presets.filter(function(x){ return x[1] === h; })[0]; return p ? p[0] : String(h).toUpperCase(); }catch(e){ return ''; }
   }
   function paintSettings(){
     var b = $('m22-set-b'); if(!b) return;
@@ -31143,6 +31158,8 @@ AMCViewport.onSettle(function(){
     var c = hexRgb(picked);
     var body = '<div class="m46-s">' +
       '<div class="m46-blk"><h3>Colours</h3><div class="m46-box"><div class="m46-sws w">' + sw + '</div></div></div>' +
+      /* (Nov 30) Black: the whole app in black and white; the island turns white with black words */
+      '<div class="m46-blk"><h3>Black</h3><div class="m46-box"><button type="button" class="am-swatch m50-bw w' + (AMTheme.isBlack(picked) ? ' on' : '') + '" data-hex="' + AMTheme.black + '" aria-label="Black" aria-pressed="' + AMTheme.isBlack(picked) + '"><i></i><span><b>Black</b><small>Black and white everywhere. Notices turn white with black words.</small></span></button></div></div>' +
       '<div class="m46-blk"><h3>Your own colour</h3><div class="m46-box">' +
         '<div class="m46-own w"><label class="m46-well am-cpick" style="background:' + picked + '"><input type="color" id="amt-color" value="' + picked + '" aria-label="Pick a colour"><span hidden></span></label>' +
           '<div class="m46-f"><label for="amt-hex">Hex code</label><input type="text" id="amt-hex" value="' + picked + '" maxlength="7" spellcheck="false" autocomplete="off"></div></div>' +
@@ -31155,7 +31172,7 @@ AMCViewport.onSettle(function(){
     var chosen = picked, raf = 0;
     function show(h, fromInput){
       h = AMTheme.norm(h); if(!h) return; chosen = h;
-      document.querySelectorAll('.am-swatch').forEach(function(b){ var on = b.dataset.hex === h; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('.am-swatch').forEach(function(b){ var on = b.dataset.hex === h || (b.classList.contains('m50-bw') && AMTheme.isBlack(h)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       var rgb = hexRgb(h);
       if(fromInput !== 'rgb') ['R', 'G', 'B'].forEach(function(L, i){ var el = $('amt-' + L); if(el && document.activeElement !== el) el.value = rgb[i]; });
       if(fromInput !== 'hex'){ var hx = $('amt-hex'); if(hx && document.activeElement !== hx) hx.value = h; }
@@ -35359,6 +35376,18 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m48-kb > :is(.m8-sheet, .modal, d
 @media (max-width:1023px), (hover:none){
   html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#sidebar, #drawer) .zsb-plus{ display:none !important; }
 }
+
+/* ══ M50 · Black theme (Nov 30) ════════════════════════════════════════════════════════
+   Everything orange is black. Things that used to show orange on a black pill turn white.
+   Dark mode: black can't show on a black screen, so the colour there is a soft graphite. */
+html.am-black:not(#_#_#_#_#_#_) body:not(.dark-mode):not(#_#_#_#_#_#_) :is(.m9-tabs button.on, .m9q-stampbtn) svg{ color:#fff !important; }
+html.am-black:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_){
+  --am-acc:#82828a !important; --am-acc-rgb:130,130,138 !important; --am-acc-dk:#82828a !important; --am-acc-dk-rgb:130,130,138 !important;
+  --am-acc-2:#8e8e96 !important; --am-acc-3:#9a9aa2 !important; --am-acc-deep:#6c6c74 !important; --am-acc-deep2:#76767e !important;
+  --am-disc-hi:#9a9aa2 !important; --am-disc-lo:#6c6c74 !important; --am-m1:#8e8e96 !important; --am-m2:#76767e !important; --am-m3:#82828a !important;
+  --am-m4:#6c6c74 !important; --am-m5:#62626a !important; --am-m6:#8e8e96 !important; --am-m-on:#76767e !important; --am-hover:#6c6c74 !important; --am-hover2:#70707a !important; --am-acc-dk2:#6c6c74 !important;
+  --am-glow-rgb:130,130,138 !important; --am-plus-rgb:130,130,138 !important;
+}
 </style>
 <script id="m43-js">
 /* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
@@ -35528,6 +35557,13 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .m46-prev .bt{ height:44
   html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch i{ width:40px; height:40px; }
 }
 html:not(#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_) .am-set-sheet .m46-pv.st{ background:#fff; }
+/* Black option (Nov 30) */
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw{ flex-direction:row; align-items:center; gap:14px; width:100%; text-align:left; color:var(--k-ink); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw i{ --sw:#111; width:44px; height:44px; flex:none; background:#111; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw.on i{ box-shadow:0 0 0 3px var(--k-tile), 0 0 0 5px var(--k-ink); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw span{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw b{ font:600 15px/1.25 var(--k-font); color:var(--k-ink); }
+html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw small{ font:400 13px/1.35 var(--k-font); color:var(--k-ink3); white-space:normal; }
 </style>
 <style id="m41-css">
 /* ═══ M41 · Camera island (Dynamic Island style notices) ═══ */
@@ -35640,6 +35676,23 @@ html:not(#_#_#_#_) body:not(#_#_#_#_).m41-cam.m10-scrolled #m41-top{ opacity:1; 
 /* fingerprint button: gently pulses while the phone gets the fingerprint sheet ready */
 html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ animation:m41bio 1.1s ease-in-out infinite !important; }
 @keyframes m41bio{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.6; transform:scale(.94); } }
+/* ═══ Black theme (Nov 30): white island, black words ═══ */
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41{ background:#fff; color:#111; box-shadow:0 0 0 1px rgba(0,0,0,.07), 0 10px 28px -14px rgba(0,0,0,.4); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-tx{ color:#111; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-p{ color:rgba(0,0,0,.82); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-p.dim{ color:rgba(0,0,0,.55); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-cb{ background:#111; color:#fff; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-acts button{ background:rgba(0,0,0,.07); color:#111; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-acts button.p{ background:#111; color:#fff; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p):active, html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-acts button:not(.p).hit{ background:rgba(0,0,0,.16); }
+/* white parts of the icons turn black (the white tick inside a coloured circle stays white) */
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg:not(:has(> .pop)) [stroke="#fff"]{ stroke:#111; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg:not(:has(> .pop)) [fill="#fff"]{ fill:#111; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg [fill="#1c1c1e"]{ fill:#fff; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg [stroke="rgba(255,255,255,.18)"]{ stroke:rgba(0,0,0,.12); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg :is([stroke="rgba(255,255,255,.55)"], [stroke="rgba(255,255,255,.7)"], [stroke="rgba(255,255,255,.75)"]){ stroke:rgba(0,0,0,.55); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg :is([fill="rgba(255,255,255,.55)"], [fill="rgba(255,255,255,.75)"]){ fill:rgba(0,0,0,.55); }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#fff; }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
