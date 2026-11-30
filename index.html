@@ -24162,7 +24162,10 @@ AMCViewport.onSettle(function(){
   M8.openKeys = openKeys;
 
   /* shared sheet open/close (with Esc + Android back handled by the app's layer manager) */
-  M8.openSheet = function(ov){ ov.classList.add('open'); ov.style.display = 'flex'; document.documentElement.classList.add('m8-lock'); var f = ov.querySelector('[autofocus]'); if(f) setTimeout(function(){ f.focus(); }, 60); };
+  M8.openSheet = function(ov){ ov.classList.add('open'); ov.style.display = 'flex'; document.documentElement.classList.add('m8-lock'); var f = ov.querySelector('[autofocus]'); if(f) setTimeout(function(){ f.focus(); }, M8.kbWait(60)); };
+  /* (Nov 30) on a phone the keyboard waits until the window has finished sliding up: opening it mid-slide made
+     the page jump and left the window's buttons behind the keyboard */
+  M8.kbWait = function(ms){ return (M8.isPhone ? M8.isPhone() : matchMedia('(max-width:599px)').matches) ? Math.max(ms, 420) : ms; };
   M8.closeSheet = function(ov){ if(!ov) return; ov.classList.remove('open'); document.documentElement.classList.remove('m8-lock'); setTimeout(function(){ if(!ov.classList.contains('open')) ov.style.display = 'none'; }, 240); };
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
@@ -27504,7 +27507,8 @@ AMCViewport.onSettle(function(){
 
   /* ── 7 · MENU: Items & lists lights up its own row; Haptics & screen entry ── */
   function syncMenu(id){
-    document.querySelectorAll('.zm-item[data-nav="manage:items"]').forEach(function(it){ it.classList.toggle('m10-on', id === 'manage'); });
+    document.querySelectorAll('.zm-item[data-nav="manage:items"]').forEach(function(it){ it.classList.toggle('m10-on', id === 'manage'); it.classList.toggle('active', id === 'manage'); });
+    /* (Nov 30) 'active' too, so the phone side menu shows the same white pill on Items as on every other page */
   }
   function addMenuEntry(){
     document.querySelectorAll('.zmenu .zm-sub').forEach(function(sub){
@@ -28957,7 +28961,7 @@ AMCViewport.onSettle(function(){
       _allocState.pm.manual = {}; _allocState.pm.manual[r.id] = out;
       allocSetMode('pm', 'manual');
       var n = $('pm-notes'); if(n && !n.value) n.value = 'For ' + (sales ? 'invoice ' : 'bill ') + label;
-      if(!(M8.isDock && M8.isDock())) setTimeout(function(){ var a2 = $('pm-amount'); if(a2){ a2.focus(); a2.select(); } }, 120);
+      if(!(M8.isDock && M8.isDock())) setTimeout(function(){ var a2 = $('pm-amount'); if(a2){ a2.focus(); a2.select(); } }, M8.kbWait(120));
     }catch(e){ console.error('[m12 pay]', e); }
   }
   window.M12APP = { back:back, closeTop:closeTop, payInvoice:payInvoice, _dbg:function(){ return { stack:stack.slice(), last:last, depth:depth() }; } };
@@ -30490,7 +30494,7 @@ AMCViewport.onSettle(function(){
     if(window.M27) M27.fill('m19', null);
     if(prefill) $('m19-name').dispatchEvent(new Event('input'));
     M8.openSheet(sheet);
-    setTimeout(function(){ var n = $('m19-name'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){} }, 120);
+    setTimeout(function(){ var n = $('m19-name'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){} }, M8.kbWait(120));
   }
   function close(){ if(sheet) M8.closeSheet(sheet); }
   var saving = false;
@@ -30879,7 +30883,7 @@ AMCViewport.onSettle(function(){
     $('m22-np-t').textContent = 'New ' + w; $('m22-np-l').textContent = (sales() ? 'Customer' : 'Vendor') + ' name';
     var i = $('m22-np-in'); i.value = '';
     ov.classList.add('open'); document.body.classList.add('m8-lock');
-    setTimeout(function(){ i.focus(); }, 120);
+    setTimeout(function(){ i.focus(); }, M8.kbWait(120));
   }
   function closeNewParty(){ var o = $('m22-np'); if(o) o.classList.remove('open'); document.body.classList.remove('m8-lock'); }
   async function addParty(){
@@ -32728,6 +32732,12 @@ AMCViewport.onSettle(function(){
     if((from - CUTR) * (to - CUTR) < 0) k.push({ offset:Math.abs((CUTR - from) / (to - from)), transform:tf(CUTR), borderRadius:rad(CUTR) });
     k.push({ offset:1, transform:tf(to), borderRadius:rad(to) }); return k;
   }
+  /* (Nov 30) the slide and the corners are two separate animations. Together in one, the browser could not
+     hand the slide to the graphics chip (corners can't run there), so the whole card moved on the main thread
+     and stuttered whenever a big page (Cheque register, Statement) was busy painting — the lag when closing.
+     Now the card's move runs on the graphics chip; only the corners use the main thread. */
+  function scrT(from, to){ return [{ transform:tf(from) }, { transform:tf(to) }]; }
+  function scrR(from, to){ return scrKF(from, to).map(function(k){ return { offset:k.offset, borderRadius:k.borderRadius }; }); }
   /* the orange menu fades in over the first 15% of the slide (and out over the last 15%): the card's
      corners are round only while it moves, and at the very start / end the menu is not yet / no longer
      behind them, so the corners turn round / square where nothing can see it (the page behind the card
@@ -32758,7 +32768,7 @@ AMCViewport.onSettle(function(){
       stopRun();
       try{
         var o = { duration:1000, fill:'both' };
-        HOLD = [ SCREEN.animate(scrKF(0, 1), o),
+        HOLD = [ SCREEN.animate(scrT(0, 1), o), SCREEN.animate(scrR(0, 1), o),
                  SB.animate([{ opacity:1 }, { opacity:1 }], o),
                  SHADE.animate([{ transform:tf(0), opacity:0 }, { offset:1 / 3, opacity:1 }, { transform:tf(1), opacity:1 }], o) ];
         HOLD.forEach(function(a){ a.pause(); });
@@ -32802,7 +32812,7 @@ AMCViewport.onSettle(function(){
     var id = ++RUNID, o = { duration:T, easing:cv.e, fill:'forwards' };
     var next = [];
     try{
-      next = [ SCREEN.animate(from === to ? [{ transform:tf(from), borderRadius:rad(from) }, { transform:tf(to), borderRadius:rad(to) }] : scrKF(from, to), o),
+      next = [ SCREEN.animate(scrT(from, to), o), SCREEN.animate(scrR(from, to), o),
                SB.animate(sbKF(from, to), o),
                SHADE.animate([{ transform:tf(from), opacity:so(from) }, { transform:tf(to), opacity:so(to) }], o) ];
     }catch(e){ next = []; }
@@ -33425,7 +33435,7 @@ AMCViewport.onSettle(function(){
     paintUnits();
     markUsed = keepFocus(sh);
     M8.openSheet(sh);
-    setTimeout(function(){ var n = $('m29-name'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){} }, 120);
+    setTimeout(function(){ var n = $('m29-name'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){} }, M8.kbWait(120));
   }
   function closeItem(used){ if(!sh) return; if(used && markUsed) markUsed(); M8.closeSheet(sh); }
   async function saveItem(){
@@ -35330,6 +35340,25 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m16-dn-l button > i{ border-radiu
 html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body{ display:flex !important; flex-direction:column !important; gap:14px !important; }
 html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body > div{ margin:0 !important; }
 html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body > div[style*="surface2"]{ padding:16px !important; }
+
+/* ══ M48 · popups open solid (Nov 30) ══════════════════════════════════════════════════
+   The window used to fade from see-through while it slid up, so the page behind showed through it.
+   Now only the dark backdrop fades; the window itself is solid the whole way. */
+@keyframes m48-dim{ from{ background-color:transparent; } }
+@keyframes m48-undim{ to{ background-color:transparent; } }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov.open:has(> .m8-sheet), .modal-overlay[style*="flex"]:has(> .modal)){ animation-name:m48-dim !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov.m23-closing:has(> .m8-sheet), .modal-overlay.m23-closing:has(> .modal)){ animation-name:m48-undim !important; }
+/* the window sits above the keyboard (see M48 in the script) */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m48-kb{ inset:auto 0 auto 0 !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m48-kb > :is(.m8-sheet, .modal, div){ max-height:calc(var(--m48-vh) - 10px) !important; }
+
+/* ══ M49 · side menu on phone / tablet (Nov 30) ══════════════════════════════════════════
+   No quick "+ new" circles in the side menu on touch screens: a finger "hovers" the row it touched,
+   so a blank white dot stayed stuck next to it (Items, Cheque Register…). New things are added from
+   each page's own button. */
+@media (max-width:1023px), (hover:none){
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#sidebar, #drawer) .zsb-plus{ display:none !important; }
+}
 </style>
 <script id="m43-js">
 /* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
@@ -35359,6 +35388,44 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #party-edit-modal .modal-body > di
   new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ label(); fades(); }, 60); }).observe(document.body, { childList:true, subtree:true });
   window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(fades, 120); });
   label(); fades();
+})();
+
+/* ══ M48 · windows and the phone keyboard (Nov 30) ═════════════════════════════════════
+   The keyboard covers the bottom of the screen but the page keeps its full height, so an open
+   window stayed sitting behind it: Cancel / Save were hidden and the page jumped while Chrome
+   panned to show the box. Now the open window is fitted to the part of the screen above the
+   keyboard, and the box being typed in is kept in view inside it. */
+(function(){
+  var vv = window.visualViewport; if(!vv) return;
+  var SEL = '.m8-ov.open, .modal-overlay[style*="flex"], #party-edit-modal[style*="flex"]';
+  var on = null, raf = 0;
+  function box(){ return window.__m48vv || { h:vv.height, top:vv.offsetTop, full:window.innerHeight }; }
+  function openOv(){
+    var all = document.querySelectorAll(SEL), top = null;
+    for(var i = 0; i < all.length; i++){ var o = all[i]; if(!o.classList.contains('m23-closing') && getComputedStyle(o).display !== 'none') top = o; }
+    return top;
+  }
+  function clear(){ if(!on) return; on.classList.remove('m48-kb'); on.style.removeProperty('top'); on.style.removeProperty('height'); on.style.removeProperty('bottom'); on.style.removeProperty('--m48-vh'); on = null; }
+  function fit(){
+    raf = 0;
+    var b = box(), kb = b.full - b.h > 120 && window.matchMedia('(max-width:599px)').matches;
+    var ov = kb ? openOv() : null;
+    if(on && on !== ov) clear();
+    if(!ov) return;
+    on = ov; ov.classList.add('m48-kb');
+    ov.style.setProperty('top', Math.round(b.top) + 'px', 'important');
+    ov.style.setProperty('height', Math.round(b.h) + 'px', 'important');
+    ov.style.setProperty('bottom', 'auto', 'important');
+    ov.style.setProperty('--m48-vh', Math.round(b.h) + 'px');
+    var f = document.activeElement;
+    if(f && ov.contains(f) && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) setTimeout(function(){ try{ f.scrollIntoView({ block:'nearest' }); }catch(e){} }, 30);
+  }
+  function q(){ if(!raf) raf = requestAnimationFrame(fit); }
+  vv.addEventListener('resize', q); vv.addEventListener('scroll', q);
+  document.addEventListener('focusin', function(){ setTimeout(q, 60); }, true);
+  document.addEventListener('focusout', function(){ setTimeout(q, 120); }, true);
+  new MutationObserver(function(){ if(on) q(); }).observe(document.body, { attributes:true, attributeFilter:['class','style'], subtree:false });
+  window.M48 = { fit:fit };
 })();
 </script>
 <style id="m46-css">
