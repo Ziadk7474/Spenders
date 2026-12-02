@@ -74,7 +74,7 @@
   }
   /* (Nov 30) Black: the dot of the "am." logo is black like the circle, so it turns white — here so it also
      reaches print-outs and previews, which get this same style block */
-  var DOT = 'svg circle[cx="1010.7"][cy="712.2"]{fill:#fff !important}#amx-intro .a8-dot{background:#fff !important}#amx-intro .a8-start circle{fill:#fff !important}';
+  var DOT = 'svg circle[cx="1010.7"][cy="712.2"]{fill:#fff !important}#amx-intro .a8-dot{background:#fff !important}#amx-intro .a8-start circle{fill:#fff !important}.amx svg circle[cx="798.3"]{fill:currentColor !important}#amx-intro .a8-d svg{fill:currentColor !important}';
   function css(h){ var v = vars(h); if(!v) return DEFAULT_CSS; return ':root{' + Object.keys(v).map(function(k){ return '--am-' + k + ':' + v[k]; }).join(';') + ';}' + (isBlack(h) ? DOT : ''); }
   function paint(){
     var el = document.getElementById('am-theme-vars'), c = css(cur());
@@ -10872,7 +10872,7 @@ document.addEventListener('DOMContentLoaded', () => lockInit());
       </div>
       <div class="zm-subitem" data-nav="sales:payments" onclick="navMain('sales','payments')">
         <span class="zm-lbl">Payments Received</span>
-        <button type="button" class="zsb-plus" title="Record Receipt" onclick="event.stopPropagation();zsbNewPayment('sales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button type="button" class="zsb-plus" title="Record receipt" onclick="event.stopPropagation();zsbNewPayment('sales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       </div>
       <div class="zm-subitem" data-nav="sales:search" onclick="navMain('sales','search')">
         <span class="zm-lbl">Sales Statement</span>
@@ -10901,7 +10901,7 @@ document.addEventListener('DOMContentLoaded', () => lockInit());
       </div>
       <div class="zm-subitem" data-nav="purchase:payments" onclick="navMain('purchase','payments')">
         <span class="zm-lbl">Payments Made</span>
-        <button type="button" class="zsb-plus" title="Record Payment" onclick="event.stopPropagation();zsbNewPayment('purchase')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button type="button" class="zsb-plus" title="Record payment" onclick="event.stopPropagation();zsbNewPayment('purchase')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       </div>
       <div class="zm-subitem" data-nav="purchase:search" onclick="navMain('purchase','search')">
         <span class="zm-lbl">Purchase Statement</span>
@@ -10924,7 +10924,7 @@ document.addEventListener('DOMContentLoaded', () => lockInit());
     <span class="zm-sp"></span>
     <svg class="zm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19"/><path d="M6 14.5h5"/><path d="M15 14.5h3"/></svg>
     <span class="zm-lbl">Cheque Register</span>
-    <button type="button" class="zsb-plus" title="New Cheque" onclick="event.stopPropagation();zsbNewCheque()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button type="button" class="zsb-plus" title="New cheque" onclick="event.stopPropagation();zsbNewCheque()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
   </div>
 
   <div class="zm-divider"></div>
@@ -12545,7 +12545,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
     <div><h1 id="payments-h1">Payments Ledger</h1><p id="payments-subtitle">All payment records made to vendors</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-ghost" onclick="openDupeScan()" title="Check the data: duplicates, unlinked cash payments, orphan payments">Data Health</button>
-      <button class="btn btn-success" onclick="openPaymentModal()"> Record Payment</button>
+      <button class="btn btn-success" onclick="openPaymentModal()"> Record payment</button>
     </div>
   </div>
   <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px" id="pay-kpis"></div>
@@ -15630,6 +15630,13 @@ async function saveEntry() {
 
   toast(`Saved: ${poNo || invno} — ${TOAST_AED} ${fmt(totalAmount)}`, 'success');
   clearEntry();
+  // Saved: take the form back to the top so the next bill starts from field one.
+  try {
+    let sc = document.getElementById('page-entry');
+    while(sc && sc !== document.body){ const o = getComputedStyle(sc).overflowY; if((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+    if(sc && sc !== document.body) sc.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch(e) {}
   } finally {
     _entrySaveBusy = false;
     _saveBtns.forEach(b => { b.disabled = false; b.style.opacity = ''; });
@@ -29421,8 +29428,8 @@ AMCViewport.onSettle(function(){
     var t = today(), m = window._heroView || DB.mode, d = book(m);
     var recs = (d.records || []).filter(function(r){ return r.date === t; }), pays = (d.payments || []).filter(function(p){ return p.date === t; });
     var ra = recs.reduce(function(a, r){ return a + (+r.amount || 0); }, 0), pa = pays.reduce(function(a, p){ return a + (+p.amount || 0); }, 0), s = m === 'sales';
-    b.dataset.act = 'm13-today'; b.classList.add('m13-today'); b.setAttribute('aria-label', 'Today');
-    b.innerHTML = '<small>Today</small><b>' + recs.length + '</b><span>' + (s ? (recs.length === 1 ? 'invoice' : 'invoices') : (recs.length === 1 ? 'bill' : 'bills')) + ' · ' + short(ra) + '</span><em>' + (s ? 'received ' : 'paid ') + short(pa) + '</em>';
+    b.dataset.act = 'm13-today'; b.classList.add('m13-today'); b.setAttribute('aria-label', 'Today: ' + recs.length + (s ? ' invoices, received ' : ' bills, paid ') + short(pa));
+    b.innerHTML = '<small>Today</small><b>' + recs.length + '</b><span>' + (s ? (recs.length === 1 ? 'invoice' : 'invoices') : (recs.length === 1 ? 'bill' : 'bills')) + (recs.length ? ' · ' + short(ra) : ' yet') + '</span><em>' + (s ? 'received ' : 'paid ') + short(pa) + '</em>';
   }
 
   /* New Entry: credit limit check while you type */
@@ -29623,7 +29630,7 @@ AMCViewport.onSettle(function(){
     var ttl = hdr.querySelector('.m5-ttl'), right = $('m8-hdr-r');
     var c = document.createElement('div'); c.id = 'm14-crumb'; c.className = 'm14-crumb';
     c.innerHTML = '<span class="m14-c1"></span><i class="m14-sep" aria-hidden="true">/</i><b class="m14-c2"></b>';
-    var s = document.createElement('button'); s.type = 'button'; s.id = 'm14-search'; s.className = 'm14-search';
+    var s = document.createElement('button'); s.type = 'button'; s.id = 'm14-search'; s.className = 'm14-search'; s.setAttribute('aria-label', 'Search');
     s.innerHTML = icon('search') + '<span>Search parties, bills, cheques…</span><kbd>Ctrl K</kbd>';
     s.addEventListener('click', function(){ if(typeof openGlobalSearch === 'function') openGlobalSearch(); });
     if(ttl && ttl.nextSibling) hdr.insertBefore(c, ttl.nextSibling); else hdr.appendChild(c);
@@ -30696,7 +30703,7 @@ AMCViewport.onSettle(function(){
       (right != null ? right : '') + '<span class="m46-chev">' + icon('right') + '</span></button>';
   }
   function swr(title, sub, key, on){
-    return '<div class="m22-row m46-row" data-act="' + key + '" role="button" tabindex="0"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + sw(on, key) + '</div>';
+    return '<div class="m22-row m46-row" data-act="' + key + '" role="button" tabindex="0"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + sw(on, key).replace('role="switch"', 'role="switch" aria-label="' + title + '"') + '</div>';
   }
   function v2(t, cls){ return '<span class="m46-val' + (cls ? ' ' + cls : '') + '">' + t + '</span>'; }
   function themeName(){
@@ -30742,7 +30749,7 @@ AMCViewport.onSettle(function(){
       ]) +
       grp('Appearance', [
         swr('Dark mode', '', 'theme', isDark()),
-        r2('Theme colour', 'Buttons, pages and print-outs', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
+        r2('Theme colour', 'Buttons, pages and prints', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
         touch ? r2('Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
       ]) +
       grp('Help', [
@@ -35444,6 +35451,20 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m8-savebar{ background:var(--k-ti
 /* (Nov 30) Ziad: when you scroll, the header clears and goes see-through — only the logo and the bell
    float over the page, with no strip or band behind them, in every colour. */
 html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41-top{ display:none !important; }
+
+/* (Dec 2) Phone tester fixes.
+   1. Narrow date boxes (Record payment on a folded phone's cover screen, ~115px): the full date
+      "02/12/2026" was cut to "02/12/202". A tighter step for the smallest boxes keeps every digit. */
+@container (max-width:132px){
+  html:not(#_#_) body:not(#_#_) .m8-dw > input.m8-date:not(#_#_){ padding-left:10px !important; padding-right:27px !important; font-size:13px !important; letter-spacing:-.02em; }
+  html:not(#_#_) body:not(#_#_) .m8-dw > .m8-dbtn{ right:1px !important; width:26px !important; height:26px !important; }
+  html:not(#_#_) body:not(#_#_) .m8-dw > .m8-dbtn svg{ width:15px !important; height:15px !important; }
+}
+/* 2. Small links get a bigger invisible tap area (same look, easier to hit with a thumb). */
+html:not(#_#_) body:not(#_#_) #m20-acct button, html:not(#_#_) body:not(#_#_) .m5-link{ position:relative; }
+html:not(#_#_) body:not(#_#_) #m20-acct button::after, html:not(#_#_) body:not(#_#_) .m5-link::after{ content:""; position:absolute; inset:-12px -8px; }
+/* 3. The whole "Bill includes VAT 5%" line is the tap target, at least 44px tall. */
+html:not(#_#_) body:not(#_#_) #e-vat-block{ min-height:44px; }
 </style>
 <script id="m43-js">
 /* M43 · report tables: every cell knows its column name, so a narrow screen can show each row
@@ -35511,6 +35532,48 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41-top{ display:none !important;
   document.addEventListener('focusout', function(){ setTimeout(q, 120); }, true);
   new MutationObserver(function(){ if(on) q(); }).observe(document.body, { attributes:true, attributeFilter:['class','style'], subtree:false });
   window.M48 = { fit:fit };
+})();
+
+/* (Dec 2) M52 · names for screen readers. The phone testers found buttons, drop-downs and search
+   boxes that a screen reader reads as just "button" or "pop-up". Each one gets the name a person
+   sees next to it: its label, its column, its row title, or its hint text. Nothing on screen changes.
+   Runs when the page is quiet, only on controls that have no name yet. */
+(function(){
+  'use strict';
+  var KNOWN = { 'm14-search':'Search', 'gsearch-btn':'Search' };
+  function txt(el){ return el ? String(el.textContent || '').replace(/[*\s]+/g, ' ').trim() : ''; }
+  function named(el){
+    if(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title')) return true;
+    if(el.id && document.querySelector('label[for="' + el.id + '"]')) return true;
+    var lb = el.closest('label'); if(lb && txt(lb)) return true;
+    if(el.tagName === 'BUTTON' && txt(el)) return true;
+    return false;
+  }
+  function nameFor(el){
+    if(KNOWN[el.id]) return KNOWN[el.id];
+    if(el.tagName === 'BUTTON' && el.getAttribute('role') !== 'switch') return '';
+    var td = el.closest('td[data-label]'); if(td) return td.getAttribute('data-label');
+    var g = el.closest('.form-group, .m12-f, .fg, .field');
+    if(g){ var l = g.querySelector('label, .lbl'); if(l && txt(l)) return txt(l); }
+    if(el.getAttribute('role') === 'switch'){
+      var row = el.closest('[class*="row"], li'); if(row){ var b = row.querySelector('b, strong, .tt, .ttl'); if(b && txt(b)) return txt(b); }
+    }
+    if(el.placeholder) return el.placeholder;
+    if(el.tagName === 'SELECT' && el.options.length){ var o = txt(el.options[0]).replace(/^[—–\-\s]+|[—–\-\s]+$/g, ''); if(o) return o; }
+    return '';
+  }
+  function run(){
+    var list = document.querySelectorAll('select:not([data-m52]), input:not([type=hidden]):not([data-m52]), textarea:not([data-m52]), button:not([data-m52]), [role=switch]:not([data-m52])');
+    for(var i = 0; i < list.length; i++){
+      var el = list[i]; el.setAttribute('data-m52', '');
+      if(named(el)) continue;
+      var n = nameFor(el); if(n) el.setAttribute('aria-label', n.slice(0, 80));
+    }
+  }
+  var t = 0;
+  function later(){ if(t) return; t = setTimeout(function(){ t = 0; (window.requestIdleCallback || setTimeout)(run, { timeout:1500 }); }, 400); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
+  new MutationObserver(later).observe(document.body, { childList:true, subtree:true });
 })();
 </script>
 <style id="m46-css">
