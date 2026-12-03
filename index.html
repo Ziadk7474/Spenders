@@ -17667,7 +17667,7 @@ async function saveCheque() {
   if(isNaN(amount) || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
   const finalId = id || chqNewId();
   // Strict duplicate prevention — block, never overwrite/replace/delete the existing entry
-  if(chqFindDuplicate(chequeNo, date, id || null)) { alert('Cheque already exists'); return; }
+  if(chqFindDuplicate(chequeNo, date, id || null)) { toast('Cheque already exists', 'error'); return; }
   const existing = CHQ().find(x=>x.id===finalId);
   const obj = {
     id: finalId, party, chequeNo, amount, date,
@@ -24511,9 +24511,54 @@ AMCViewport.onSettle(function(){
         .catch(function(){ try{ var n = new Notification(title, opts); n.onclick = function(){ window.focus(); openCheques(); n.close(); }; }catch(e){} });
     }
     if(!document.hidden){ ring(); buzz(); }
-    /* the in-app popup is only a fallback for phones where notifications are not allowed */
-    if(perm() !== 'granted' || !secure()) banner(title, body, q);
+    /* (Dec 3) In the app every reminder comes out of the island. The phone notification is for when
+       the app is closed or in the background. Not allowed and in the background → the island shows it
+       the moment you come back. */
+    if(!document.hidden) isle(title, body, q);
+    else if(perm() !== 'granted' || !secure()) laterIsle = [title, body, q];
   }
+  var laterIsle = null;
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && laterIsle){ var a = laterIsle; laterIsle = null; setTimeout(function(){ isle(a[0], a[1], a[2]); }, 700); } });
+  /* #27 — the summary shows once a day and only on Home (the bell keeps the full list) */
+  function sumOK(){
+    var pgA = document.querySelector('.page.active');
+    if(pgA && pgA.id !== 'page-dashboard') return false;
+    var dayK = 'm40.rbDay', dayV = M8.ymd(new Date());
+    if(M8.store.get(dayK, '') === dayV) return false;
+    M8.store.set(dayK, dayV); return true;
+  }
+  function snooze(id){ var c = cfg(); var t = new Date(Date.now()+3600e3); (c.custom[id] = c.custom[id]||[]).push(M8.ymd(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')); save(c); toastMsg('I will remind you again in 1 hour'); }
+  function isle(title, body, q){
+    if(!window.AMIsland){ banner(title, body, q); return; }
+    if(!q && !sumOK()) return;
+    var acts = [{ label:'Open', onClick:function(){ openCheques(); } }];
+    if(q && !window.M8_VIEWER){
+      acts.push({ label:'1 h later', onClick:function(){ snooze(q.id); } });
+      if(M8.toggleChequeClear) acts.push({ label:'Cleared', onClick:function(){ M8.toggleChequeClear(q.id); } });
+    }
+    AMIsland.show({ type:'info', icon:'bell', title:title, text:body, duration:15000, tag:q ? 'chq-' + q.id : 'chq-sum', actions:acts });
+  }
+  M8.chqIsle = isle;
+  /* Phone alerts switched off (or reset by the phone) → reminders only work while the app is open.
+     Once a day the island says so, with one tap to turn them back on. */
+  function permNudge(){
+    try{
+      if(window.M8_VIEWER || !window.AMIsland || document.hidden || !pushSupported()) return;
+      if(perm() === 'granted' || M8.store.get('m8.pushWant', null) === false) return;
+      var c = cfg(); if(!c.rules.length && !c.overdue) return;
+      var k = 'm52.permDay', d = M8.ymd(new Date()); if(M8.store.get(k, '') === d) return;
+      if(AMIsland.showing()){ setTimeout(permNudge, 20000); return; }
+      M8.store.set(k, d);
+      var blocked = perm() === 'denied';
+      AMIsland.show({ type:'warn', title:'Phone alerts are off',
+        text: blocked ? 'Cheque reminders only show while the app is open. Allow notifications for am. nexus in the phone settings.'
+                      : 'Cheque reminders only show while the app is open. Turn alerts on to get them when it is closed.',
+        duration:14000, tag:'perm',
+        actions:[ blocked ? { label:'How', onClick:function(){ if(M8.openReminders) M8.openReminders(true); } } : { label:'Turn on', onClick:function(){ enablePush(); } } ] });
+    }catch(e){}
+  }
+  setTimeout(permNudge, 6000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(permNudge, 2500); });
   /* "Mark as cleared" from a reminder: the app asks first, then saves with your signed-in account
      (the reminder itself no longer writes to the database). The read-only viewer never marks. */
   function askClear(id){
@@ -24528,13 +24573,7 @@ AMCViewport.onSettle(function(){
   function banner(title, body, q){
     /* #27 — the "cheques need attention" summary shows once a day and only on Home
        (the bell keeps the full list); a reminder for one cheque still shows anywhere */
-    if(!q){
-      var pgA = document.querySelector('.page.active');
-      if(pgA && pgA.id !== 'page-dashboard') return;
-      var dayK = 'm40.rbDay', dayV = M8.ymd(new Date());
-      if(M8.store.get(dayK, '') === dayV) return;
-      M8.store.set(dayK, dayV);
-    }
+    if(!q && !sumOK()) return;
     var b = $('m8-rb');
     if(!b){ b = document.createElement('div'); b.id = 'm8-rb'; b.setAttribute('role','alert'); document.body.appendChild(b);
       b.addEventListener('click', function(e){
@@ -24542,7 +24581,7 @@ AMCViewport.onSettle(function(){
         var id = b.dataset.q, k = a.dataset.rb;
         if(k === 'open'){ hideBanner(); openCheques(); }
         else if(k === 'clear'){ hideBanner(); if(M8.toggleChequeClear) M8.toggleChequeClear(id); }
-        else if(k === 'snooze'){ var c = cfg(); var t = new Date(Date.now()+3600e3); (c.custom[id] = c.custom[id]||[]).push(M8.ymd(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')); save(c); hideBanner(); toastMsg('I will remind you again in 1 hour'); }
+        else if(k === 'snooze'){ hideBanner(); snooze(id); }
         else hideBanner();
       });
     }
@@ -26342,6 +26381,7 @@ AMCViewport.onSettle(function(){
   }
   var hintT = 0;
   function hint(t){
+    if(window.AMIsland){ AMIsland.show({ type:'ok', text:t, duration:1200 }); return; }
     var h = $('m9-undo-hint');
     if(!h){ h = document.createElement('div'); h.id = 'm9-undo-hint'; h.setAttribute('role', 'status'); document.body.appendChild(h); }
     h.textContent = t; h.classList.add('show');
@@ -35224,6 +35264,7 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) :is(.m8-age-b, .m8-top-b, .m5-prog){ d
       if(id === 'dashboard') return;
       var b = document.getElementById('m8-rb');
       if(b && !b.dataset.q) b.classList.remove('on');
+      if(window.AMIsland && AMIsland.hide) AMIsland.hide('chq-sum');
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 60); }); else setTimeout(boot, 60);
@@ -35684,6 +35725,20 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw span{ 
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw b{ font:600 15px/1.25 var(--k-font); color:var(--k-ink); }
 html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .am-set-sheet .am-swatch.m50-bw small{ font:400 13px/1.35 var(--k-font); color:var(--k-ink3); white-space:normal; }
 </style>
+<style id="m51-css">
+/* ══ M51 · (Dec 1) the glass on buttons and switches was taken back off at Ziad's request: every button,
+   chip and switch is the plain look it had before. Only the bottom bar's drop keeps its glass fixes. ══ */
+/* ── The bottom bar's drop (Nov 30): clear glass, also in dark mode ──
+   No backdrop filter any more (it re-drew the page under the drop on every frame on Android = lag);
+   the drop's look comes from the magnified copy of the tabs (refraction), the rim and the sliding glint. */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(255,255,255,.06) !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ background:rgba(255,255,255,.09) !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-gl{ opacity:.85 !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ring{ opacity:1 !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-rim{ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 12px -10px rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 24px -8px rgba(0,0,0,.65) !important; }
+/* Black theme in dark mode: the tab under the drop shows white (graphite on a dark bar was hard to see) */
+html.am-black:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ct{ color:#fff !important; }
+</style>
 <style id="m41-css">
 /* ═══ M41 · Camera island (Dynamic Island style notices) ═══ */
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41{ position:fixed; left:0; top:0; width:0; height:0; z-index:2147483000; opacity:0; pointer-events:none;
@@ -35725,6 +35780,8 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .pop{ transform-box:fill-box; transfo
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .spin{ transform-origin:12px 12px; animation:m41spin .8s linear infinite !important; }
 @keyframes m41spin{ to{ transform:rotate(360deg); } }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .lid{ transform-box:view-box; transform-origin:4px 6.5px; animation:m41lid .9s .15s ease-in-out both !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .bring{ transform-box:view-box; transform-origin:12px 8px; animation:m41bell 1s .2s ease-in-out both !important; }
+@keyframes m41bell{ 0%,100%{ transform:none; } 15%{ transform:rotate(16deg); } 30%{ transform:rotate(-14deg); } 45%{ transform:rotate(10deg); } 60%{ transform:rotate(-6deg); } 75%{ transform:rotate(3deg); } }
 @keyframes m41lid{ 0%,100%{ transform:none; } 35%,60%{ transform:rotate(-24deg) translateY(-1px); } }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .shk{ transform-box:view-box; transform-origin:16px 10px; animation:m41shk .7s .18s cubic-bezier(.3,1.4,.5,1) both !important; }
 @keyframes m41shk{ from{ transform:none; } to{ transform:translateY(-2.5px) rotate(28deg); } }
@@ -35867,6 +35924,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     lock: SV + '<path class="shk" d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><rect class="lkb" x="5" y="10.5" width="14" height="10" rx="2.6" fill="#fff"/><circle cx="12" cy="15.5" r="1.5" fill="#1c1c1e"/></svg>',
     wifi: SV + '<g fill="none" stroke="#30D158" stroke-width="2.2" stroke-linecap="round"><path class="wa a3" d="M2.8 9.2a13 13 0 0 1 18.4 0"/><path class="wa a2" d="M6.2 12.6a8.2 8.2 0 0 1 11.6 0"/><path class="wa" d="M9.5 15.9a3.5 3.5 0 0 1 5 0"/></g><circle cx="12" cy="19" r="1.5" fill="#30D158"/></svg>',
     wifioff: SV + '<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"><path d="M2.8 9.2a13 13 0 0 1 18.4 0"/><path d="M6.2 12.6a8.2 8.2 0 0 1 11.6 0"/><path d="M9.5 15.9a3.5 3.5 0 0 1 5 0"/></g><circle cx="12" cy="19" r="1.5" fill="rgba(255,255,255,.55)"/><path class="dr" d="M4 3.5 20 20"' + LN + ' stroke="#FF453A" stroke-width="2.2"/></svg>',
+    bell: SV + '<circle class="pop" cx="12" cy="12" r="11" fill="var(--k-acc,#f26b3a)"/><g class="bring" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15.6h8l-1-1.5v-3.2a3 3 0 0 0-6 0v3.2z"/><path d="M11 17.4a1.1 1.1 0 0 0 2 0"/></g></svg>',
     load: SV + '<circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.6"/><path class="spin" d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
     bat:  function(lv){ var w = Math.max(1.5, 15 * lv); return SV + '<rect x="1.5" y="6.5" width="19" height="11" rx="3" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/><rect x="21.3" y="10" width="1.6" height="4" rx=".8" fill="rgba(255,255,255,.75)"/><rect class="bfill" x="3.5" y="8.5" width="' + w.toFixed(1) + '" height="7" rx="1.6" fill="#30D158"/><path class="bolt" d="M12.6 7.6 9 12.6h3l-.9 3.9 3.8-5.3h-3.1l.8-3.6z" fill="#fff" stroke="#1c1c1e" stroke-width=".6"/></svg>'; }
   };
@@ -36470,26 +36528,15 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
   /* for other parts of the app (and testing) */
   W.AMIsland = {
     show:function(o){ o = o || {}; var type = o.type || 'ok'; show({ type:type, icon:o.icon || iconFor(type, o.text || o.title), title:o.title, text:o.text || '', dur:o.duration || 2600,
+      sticky:!!o.sticky, tag:o.tag || '',
       actions:(o.actions || []).map(function(a){ return { label:a.label, fn:a.onClick }; }) }); },
-    hide:function(){ hide(); },
+    /* hide(tag): only puts the island away when it is showing that notice */
+    hide:function(tag){ if(tag && (!cur || cur.tag !== tag)) return; hide(); },
+    showing:function(){ return cur ? (cur.tag || cur.type || 'on') : ''; },
     adjust:openCal,
     geo:function(){ return geo(); }
   };
 })();
 </script>
-<style id="m51-css">
-/* ══ M51 · (Dec 1) the glass on buttons and switches was taken back off at Ziad's request: every button,
-   chip and switch is the plain look it had before. Only the bottom bar's drop keeps its glass fixes. ══ */
-/* ── The bottom bar's drop (Nov 30): clear glass, also in dark mode ──
-   No backdrop filter any more (it re-drew the page under the drop on every frame on Android = lag);
-   the drop's look comes from the magnified copy of the tabs (refraction), the rim and the sliding glint. */
-html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(255,255,255,.06) !important; }
-html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-clip{ background:rgba(255,255,255,.09) !important; }
-html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-gl{ opacity:.85 !important; }
-html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ring{ opacity:1 !important; }
-html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-rim{ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 12px -10px rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 24px -8px rgba(0,0,0,.65) !important; }
-/* Black theme in dark mode: the tab under the drop shows white (graphite on a dark bar was hard to see) */
-html.am-black:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #m35-lens .m35-ct{ color:#fff !important; }
-</style>
 </body>
 </html>
