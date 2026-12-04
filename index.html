@@ -9875,15 +9875,51 @@ function toLock(t,fast){                                    /* one design: the l
   finish(T)}
 function toLoad(t,fast){handing=true;dropPre();root.classList.add('amx-hand');const T=fast?300:520;
   glide(logo,LS,LS,t.logo,T);fade(word,T*.4);fade(tag,T*.3);fade(shade,T*.4);fade(glow,T*.4);fade(bg,T,T*.4);finish(T)}
+/* (Dec 4) The landing in the top bar, rebuilt after Ziad's video:
+   · the name used to land dark and then, a quarter of a second later, flip to the bar's white, and the
+     menu badge and the ring popped in at the same moment (the "glitch"). Now the name turns to the bar's
+     colour while it flies, and in the last third of the move the flown logo and name melt into the real
+     ones (ring and badge included), which are already in place. The moment the move ends the opening is
+     simply gone: nothing changes on screen in that frame, so there is no jump and no hold.
+   · the app's own opening (m24) blurs the bar, the side menu and the dock in at the same time. A moving
+     blur on the glass dock is heavy work for the phone's graphics chip and made the flight stutter
+     half-way. Under the opening that entrance keeps its fade and rise, without the blur. */
+function lighten(){try{document.getAnimations().forEach(a=>{
+  if(!a.effect||!a.effect.getKeyframes||a.animationName!==undefined||a.transitionProperty!==undefined)return;
+  const t=a.effect.target;if(!t||root.contains(t))return;
+  const k=a.effect.getKeyframes();if(!k.some(f=>f.filter!==undefined))return;
+  /* the top bar is where the logo lands: it must not move, or the two would not line up */
+  const still=!!(t.contains&&t.contains(document.getElementById('m5-logo')));
+  a.effect.setKeyframes(k.map(f=>{const o=Object.assign({},f);delete o.filter;delete o.computedOffset;if(still)delete o.translate;return o}))})}catch(e){}}
 function toApp(fast){                                       /* the logo and the name glide into the top bar */
   handing=true;dropPre();root.classList.add('amx-hand');const T=fast?320:600;
+  setTimeout(lighten,0);
   const hl=document.querySelector('#m5-logo svg'),hw=document.querySelector('#m5-hdr .amx-hdr svg');
   const lr=hl&&shown(hl)?hl.getBoundingClientRect():null,wr=hw&&shown(hw)?hw.getBoundingClientRect():null;
-  if(lr&&lr.top<H*.4){glide(logo,LS,LS,lr,T,EH);hideReal([hl])}else fade(logo,T*.6);
-  if(wr&&wr.top<H*.4){glide(word,WW,WH,fitW(wr),T,EH);hideReal([hw])}else fade(word,T*.6);
+  const X=Math.round(T*.8),XD=T-X,real=[];                /* the last fifth (under 3 px from the spot): flown pieces melt into the real ones */
+  const inReal=el=>{if(!el)return;try{real.push(el.animate([{opacity:0},{opacity:1}],{duration:XD,delay:X,easing:'linear',fill:'both'}))}catch(e){}};
+  if(lr&&lr.top<H*.4){glide(logo,LS,LS,lr,T,EH);inReal(document.getElementById('m5-logo')||hl);fade(logo,XD,X)}else fade(logo,T*.6);
+  if(wr&&wr.top<H*.4){
+    const to=fitW(wr),from=getComputedStyle(word).transform;let recol=false;
+    glide(word,WW,WH,to,T,EH);
+    /* the name takes the bar's colour on the way: a copy in that colour flies along and fades in */
+    try{const col=getComputedStyle(hw).color;
+      if(col&&col!==getComputedStyle(word).color){
+        const w2=word.cloneNode(true);w2.style.color=col;w2.querySelectorAll('.a8-m > b').forEach(b=>{b.style.transform='none'});
+        const dc=hw.querySelector('circle');if(dc){const f=getComputedStyle(dc).fill;w2.querySelectorAll('.a8-d svg').forEach(s=>{s.style.fill=f})}
+        word.after(w2);w2.style.transform=from;
+        an(w2,[{transform:from},{transform:at(to.left+to.width/2,to.top+to.height/2-dy,WW,WH,to.width/WW)}],{duration:T,easing:EH,fill:'forwards'});
+        an(w2,[{opacity:0},{opacity:1}],{duration:Math.round(T*.42),delay:Math.round(T*.18),easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+        an(w2,[{opacity:1},{opacity:0}],{duration:XD,delay:X,easing:'linear',fill:'forwards',composite:'replace'});
+        recol=true;
+      }}catch(e){}
+    /* the dark name is gone by the time the coloured copy is full, so only one colour melts into the bar */
+    inReal(hw.closest('.amx-hdr')||hw);if(recol)fade(word,Math.round(T*.42),Math.round(T*.18));else fade(word,XD,X);
+  }else fade(word,T*.6);
   /* the background clears together with the move (it used to wait, leaving a grey veil over the app) */
   fade(tag,T*.25);fade(shade,T*.35);fade(glow,T*.4);fade(bg,T*.55);
-  finish(T)}
+  timers.push(setTimeout(()=>{if(done)return;done=true;restoreTheme();dropPre();showReal();
+    real.forEach(a=>{try{a.cancel()}catch(e){}});A.forEach(a=>{try{a.cancel()}catch(e){}});root.remove()},T+30))}
 function decide(fast){
   if(done||handing)return;
   if(fast)settle();
@@ -23827,6 +23863,8 @@ AMCViewport.onSettle(function(){
 
   var hudT = 0;
   function hud(text){
+    /* (Dec 4) the Purchase / Sales switch shows in the island like every other notice */
+    if(window.AMIsland){ AMIsland.show({ type:'info', icon:'swap', title:text, text:mode() === 'sales' ? 'Invoices, customers and money in' : 'Bills, suppliers and payments', duration:1600, tag:'mode' }); return; }
     var h = $('m8-hud');
     if(!h){ h = document.createElement('div'); h.id = 'm8-hud'; h.setAttribute('role','status'); h.setAttribute('aria-live','polite'); document.body.appendChild(h); }
     h.innerHTML = '<span class="m8-hud-dot '+(mode()==='sales'?'s':'p')+'"></span>'+esc(text);
@@ -24568,6 +24606,18 @@ AMCViewport.onSettle(function(){
     if(confirm('Mark cheque ' + (c.chequeNo ? '#' + c.chequeNo + ' ' : '') + 'from ' + (c.party || '') + ' as cleared?')) toggleChequeCleared(c.id);
   }
   if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.m8 === 'open-cheques'){ openCheques(); if(e.data.clear) setTimeout(function(){ askClear(e.data.chq); }, 600); } });
+  /* (Dec 4) a reminder from the server while the app is open on screen comes out of the island
+     (sw-push.js sends it here instead of showing a phone notification on top of the app) */
+  if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e){
+    var d = e.data; if(!d || d.m8 !== 'push') return;
+    var q = null; try{ if(d.chq) q = all().filter(function(x){ return String(x.id) === String(d.chq); })[0] || null; }catch(err){}
+    ring(); buzz();
+    if(window.AMIsland){
+      var acts = [{ label:'Open', onClick:function(){ openCheques(); } }];
+      if(q && !window.M8_VIEWER && M8.toggleChequeClear) acts.push({ label:'Cleared', onClick:function(){ M8.toggleChequeClear(q.id); } });
+      AMIsland.show({ type:'info', icon:'bell', title:d.title || 'Cheque reminder', text:d.body || '', duration:15000, tag:'push', actions:acts });
+    }
+  });
   try{ var qc = new URLSearchParams(location.search).get('clearchq'); if(qc){ history.replaceState(null, '', location.pathname + location.hash); var tries = 0, t = setInterval(function(){ if((typeof CHQ === 'function' && CHQ().length) || ++tries > 40){ clearInterval(t); askClear(qc); } }, 500); } }catch(e){}
   /* in-app banner — always shown, also when phone notifications are off */
   function banner(title, body, q){
@@ -30334,9 +30384,27 @@ AMCViewport.onSettle(function(){
     finally{ obSet(o); replaying = false; paintPending(); }
     if(sent && typeof toast === 'function') toast(sent + ' saved change' + (sent > 1 ? 's' : '') + ' from before sent to the server', 'success');
   }
+  function pendNudge(){
+    var n = pendingCount(); if(!n || !window.AMIsland || document.hidden) return;
+    pendNudge.shown = true;
+        AMIsland.show({ type:'warn', icon:'sync', title:n + (n === 1 ? ' change' : ' changes') + ' not sent yet',
+          text: navigator.onLine ? 'They are on this phone and will be sent shortly' : 'No internet. They stay on this phone and go out when it is back',
+          duration:4200, tag:'pending', actions:[{ label:'Send now', onClick:function(){ replay(); toast(navigator.onLine ? 'Sending…' : 'No internet — they will be sent when it is back', 'warn'); } }] });
+  }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && pendingCount() && window.AMIsland){ clearTimeout(pendNudge.t); pendNudge.t = setTimeout(pendNudge, 2500); } });
   /* a small "not on the server yet" note, so nobody wonders */
   function paintPending(){
     var n = pendingCount(), el = $('m17-pending');
+    /* (Dec 4) changes waiting to be sent show in the island, not as a pill at the bottom:
+       when the number goes up, again when you come back to the app, and "All sent" at the end */
+    if(window.AMIsland){
+      if(el) el.remove();
+      var was = +(window.__m17n || 0); window.__m17n = n;
+      if(!n){ clearTimeout(pendNudge.t); if(pendNudge.shown){ pendNudge.shown = false; AMIsland.show({ type:'ok', text:'All changes sent', duration:1800 }); } return; }
+      /* a normal save is on the server in a moment: only say something when changes are still waiting after a few seconds */
+      if(n > was || pendNudge.force){ pendNudge.force = false; clearTimeout(pendNudge.t); pendNudge.t = setTimeout(pendNudge, 4000); }
+      return;
+    }
     if(!n){ if(el) el.remove(); return; }
     if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'm17-pending'; el.addEventListener('click', function(){ replay(); toast(navigator.onLine ? 'Sending…' : 'No internet — they will be sent when it is back', 'warn'); }); document.body.appendChild(el); }
     el.innerHTML = icon('sync') + '<span>' + n + ' not sent yet</span>';
@@ -35779,6 +35847,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .pop{ transform-box:fill-box; transfo
 @keyframes m41pop{ from{ transform:scale(.4); opacity:0; } to{ transform:none; opacity:1; } }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .spin{ transform-origin:12px 12px; animation:m41spin .8s linear infinite !important; }
 @keyframes m41spin{ to{ transform:rotate(360deg); } }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .spin1{ transform-box:view-box; transform-origin:12px 12px; animation:m41spin .9s .12s cubic-bezier(.4,0,.2,1) 1 both !important; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .lid{ transform-box:view-box; transform-origin:4px 6.5px; animation:m41lid .9s .15s ease-in-out both !important; }
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .bring{ transform-box:view-box; transform-origin:12px 8px; animation:m41bell 1s .2s ease-in-out both !important; }
 @keyframes m41bell{ 0%,100%{ transform:none; } 15%{ transform:rotate(16deg); } 30%{ transform:rotate(-14deg); } 45%{ transform:rotate(10deg); } 60%{ transform:rotate(-6deg); } 75%{ transform:rotate(3deg); } }
@@ -35924,6 +35993,8 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     lock: SV + '<path class="shk" d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><rect class="lkb" x="5" y="10.5" width="14" height="10" rx="2.6" fill="#fff"/><circle cx="12" cy="15.5" r="1.5" fill="#1c1c1e"/></svg>',
     wifi: SV + '<g fill="none" stroke="#30D158" stroke-width="2.2" stroke-linecap="round"><path class="wa a3" d="M2.8 9.2a13 13 0 0 1 18.4 0"/><path class="wa a2" d="M6.2 12.6a8.2 8.2 0 0 1 11.6 0"/><path class="wa" d="M9.5 15.9a3.5 3.5 0 0 1 5 0"/></g><circle cx="12" cy="19" r="1.5" fill="#30D158"/></svg>',
     wifioff: SV + '<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"><path d="M2.8 9.2a13 13 0 0 1 18.4 0"/><path d="M6.2 12.6a8.2 8.2 0 0 1 11.6 0"/><path d="M9.5 15.9a3.5 3.5 0 0 1 5 0"/></g><circle cx="12" cy="19" r="1.5" fill="rgba(255,255,255,.55)"/><path class="dr" d="M4 3.5 20 20"' + LN + ' stroke="#FF453A" stroke-width="2.2"/></svg>',
+    swap: SV + '<circle class="pop" cx="12" cy="12" r="11" fill="var(--k-acc,#f26b3a)"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dr" d="M7 9.5h10l-2.6-2.6"/><path class="dr" d="M17 14.5H7l2.6 2.6"/></g></svg>',
+    sync: SV + '<circle class="pop" cx="12" cy="12" r="11" fill="#FF9F0A"/><g class="spin1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 10.2A5.4 5.4 0 0 0 7.4 8.6"/><path d="M7.2 5.9v2.9h2.9"/><path d="M6.8 13.8a5.4 5.4 0 0 0 9.8 1.6"/><path d="M16.8 18.1v-2.9h-2.9"/></g></svg>',
     bell: SV + '<circle class="pop" cx="12" cy="12" r="11" fill="var(--k-acc,#f26b3a)"/><g class="bring" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15.6h8l-1-1.5v-3.2a3 3 0 0 0-6 0v3.2z"/><path d="M11 17.4a1.1 1.1 0 0 0 2 0"/></g></svg>',
     load: SV + '<circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.6"/><path class="spin" d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
     bat:  function(lv){ var w = Math.max(1.5, 15 * lv); return SV + '<rect x="1.5" y="6.5" width="19" height="11" rx="3" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/><rect x="21.3" y="10" width="1.6" height="4" rx=".8" fill="rgba(255,255,255,.75)"/><rect class="bfill" x="3.5" y="8.5" width="' + w.toFixed(1) + '" height="7" rx="1.6" fill="#30D158"/><path class="bolt" d="M12.6 7.6 9 12.6h3l-.9 3.9 3.8-5.3h-3.1l.8-3.6z" fill="#fff" stroke="#1c1c1e" stroke-width=".6"/></svg>'; }
@@ -36196,8 +36267,22 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     paint();
     requestAnimationFrame(function(){ c.classList.add('v'); });
   }
+  /* (Dec 4) nothing comes out of the island while the opening animation is on screen: the logo flies
+     into the top bar right where the island opens. Notices that arrive then wait and show once the
+     opening is gone (the newest one; a notice with buttons or a warning wins over a plain "done"). */
+  var held = null, heldT = 0;
+  function opening(){ return !!D.getElementById('amx-intro'); }
+  function holdOn(){
+    if(opening()){ heldT = setTimeout(holdOn, 120); return; }
+    heldT = setTimeout(function(){ heldT = 0; var it = held; held = null; if(it) show(it); }, 380);
+  }
   function show(it){
     if(calOpen) return;
+    if(opening() || heldT){
+      if(!held || (it.actions && it.actions.length) || it.type !== 'ok' || !(held.actions && held.actions.length)) held = it;
+      if(!heldT) holdOn();
+      return;
+    }
     geo();
     clearTimeout(tm);
     var was = open;
