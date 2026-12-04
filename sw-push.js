@@ -22,7 +22,16 @@ self.addEventListener('push', function(e){
     data: { chq: d.chq || null, db: d.db || null, url: APP_URL + 'index.html#cheques' },
     actions: d.chq ? [ { action:'clear', title:'Mark as cleared' }, { action:'open', title:'Open' } ] : [ { action:'open', title:'Open' } ]
   };
-  e.waitUntil(self.registration.showNotification(d.title || 'Cheque reminder', opts));
+  /* the app is open on screen: show it in the app's island instead of a phone notification on top */
+  e.waitUntil(self.clients.matchAll({ type:'window', includeUncontrolled:true }).then(function(list){
+    for(var i = 0; i < list.length; i++){
+      var c = list[i];
+      if(c.url.indexOf(APP_URL) === 0 && c.visibilityState === 'visible' && c.focused){
+        c.postMessage({ m8:'push', title:d.title || 'Cheque reminder', body:d.body || '', chq:d.chq || null }); return;
+      }
+    }
+    return self.registration.showNotification(d.title || 'Cheque reminder', opts);
+  }).catch(function(){ return self.registration.showNotification(d.title || 'Cheque reminder', opts); }));
 });
 
 self.addEventListener('notificationclick', function(e){
