@@ -61,7 +61,7 @@ export async function run(env, NOW, opts){
     const seen = {}, uniq = due.filter(x => (seen[x.q.id] ? false : (seen[x.q.id] = 1)));
     if(uniq.length > 3){
       msgs.push({ title: uniq.length + ' cheques need attention · AED ' + money(uniq.reduce((a, x) => a + (+x.q.amount || 0), 0)),
-        body: uniq.map(x => x.q.party).slice(0, 4).join(', ') + (uniq.length > 4 ? ' and more' : '') + '. Check the bank balance and deposit money in time if needed.', tag:'almadhi-chq-sum', ids:uniq.map(x => x.q.id) });
+        body: uniq.map(x => x.q.party).slice(0, 3).join(', ') + (uniq.length > 3 ? ' and ' + (uniq.length - 3) + ' more' : '') + '. Make sure the bank has enough money.', tag:'almadhi-chq-sum', ids:uniq.map(x => x.q.id) });
     } else uniq.forEach(x => msgs.push(Object.assign(message(x.q, tz, NOW), { tag:'almadhi-chq-' + x.q.id, chq:x.q.id, db:DB, ids:[x.q.id] })));
     const rules = Array.isArray(cfg.rules) ? cfg.rules.length : 0;
     log.push(id.slice(0, 4) + '… ' + (s.app || 'erp') + ' · ' + rules + ' reminder time(s) set · ' + due.length + ' due now · signed up ' + (s.at ? Math.round((NOW - s.at) / 86400e3) + ' days ago' : 'unknown'));
@@ -118,8 +118,8 @@ export function triggers(cheques, cfg, NOW){
 }
 export function message(q, tz, NOW){
   const n = daysUntil(q.date, tz, NOW);
-  const title = (n < 0 ? 'Cheque overdue' : n === 0 ? 'Cheque due today' : n === 1 ? 'Cheque due tomorrow' : 'Cheque due in ' + n + ' days') + ' · AED ' + money(q.amount);
-  const body = (q.party || '—') + ' · Cheque #' + (q.chequeNo || '—') + ' · ' + dLong(q.date) + '. Check the bank balance and deposit money in time if needed.';
+  const title = (n < -1 ? 'Cheque overdue by ' + (-n) + ' days' : n < 0 ? 'Cheque overdue by 1 day' : n === 0 ? 'Cheque due today' : n === 1 ? 'Cheque due tomorrow' : 'Cheque due in ' + n + ' days') + ' · AED ' + money(q.amount);
+  const body = (q.party || '—') + ' · Cheque #' + (q.chequeNo || '—') + ' · ' + dLong(q.date) + '. Make sure the bank has enough money.';
   return { title, body };
 }
 

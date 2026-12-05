@@ -10609,7 +10609,7 @@ async function processSetupPin() {
       try{ localStorage.setItem('almadhi_pin_numeric', /^\d+$/.test(val) ? '1' : '0'); }catch(e){}
       closePinSetup(true);
       updateLockSettingsUI();
-      if(typeof toast === 'function') toast('Password set successfully', 'success');
+      if(typeof toast === 'function') toast('Password set', 'success');
       if(_setupMode === 'set') LOCK.setUnlocked();
     } else {
       document.getElementById('pin-setup-error').textContent = 'Passwords do not match. Try again.';
@@ -10686,7 +10686,7 @@ function lockSettingsRemovePin() {
   LOCK.removePin();
   localStorage.removeItem('almadhi_bio_cred');
   updateLockSettingsUI();
-  if(typeof toast === 'function') toast('Password removed', 'error');
+  if(typeof toast === 'function') toast('Password removed', 'success');
 }
 
 async function lockToggleBio(enabled) {
@@ -10695,16 +10695,16 @@ async function lockToggleBio(enabled) {
     try {
       await lockBioRegister();
       LOCK.setBio(true);
-      if(typeof toast === 'function') toast('Biometrics enabled', 'success');
+      if(typeof toast === 'function') toast('Fingerprint unlock turned on', 'success');
     } catch(e) {
       LOCK.setBio(false);
       document.getElementById('ls-bio-toggle').checked = false;
-      if(typeof toast === 'function') toast('Biometric setup failed');
+      if(typeof toast === 'function') toast('Fingerprint setup did not work');
     }
   } else {
     LOCK.setBio(false);
     localStorage.removeItem('almadhi_bio_cred');
-    if(typeof toast === 'function') toast('Biometrics disabled');
+    if(typeof toast === 'function') toast('Fingerprint unlock turned off');
   }
 }
 
@@ -12118,7 +12118,7 @@ function _amqLocal(){
 }
 function amqLibWrite(list){
   try { localStorage.setItem(AMQ_LIB_KEY, JSON.stringify(list)); return true; }
-  catch(e){ toast('Could not save — device storage is full', 'error'); return false; }
+  catch(e){ toast('Not saved: this phone is out of space', 'error'); return false; }
 }
 /* Local mirror merged with whatever the cloud last sent. Newest savedAt wins,
    which matches how the rest of the app resolves two devices editing at once. */
@@ -12265,7 +12265,7 @@ function amqLoadOne(id){
   if(typeof amqSave==='function') amqSave();
   amqCloseLibrary();
   if(typeof showPage==='function') showPage('quotation');
-  toast('Opened — edits go back to this quotation when you press Save', 'success');
+  toast('Quotation opened. Press Save to update it', 'success');
 }
 
 function amqPrintOne(id){
@@ -12329,7 +12329,7 @@ function amqAddRow(){
 function amqDelRow(ev){
   ev.stopPropagation();
   var tb=document.querySelector('#amq-items tbody');
-  if(tb.children.length<=1){ if(typeof toast==='function') toast('At least one item row is required','error'); return; }
+  if(tb.children.length<=1){ if(typeof toast==='function') toast('Keep at least one item row','error'); return; }
   ev.target.closest('tr').remove(); amqRenumber(); amqSave(); amqFill();
 }
 function amqAddCol(){
@@ -12349,7 +12349,7 @@ function amqDelCol(ev){
   var th=ev.target.closest('th');
   var head=th.parentNode;
   var idx=Array.prototype.indexOf.call(head.children, th);
-  if(head.children.length<=2){ if(typeof toast==='function') toast('At least two columns are required','error'); return; }
+  if(head.children.length<=2){ if(typeof toast==='function') toast('Keep at least two columns','error'); return; }
   th.remove();
   document.querySelectorAll('#amq-items tbody tr').forEach(function(tr){ if(tr.children[idx]) tr.children[idx].remove(); });
   amqSave();
@@ -12362,7 +12362,7 @@ function amqAddTerm(){
 function amqDelTerm(ev){
   ev.stopPropagation();
   var tb=document.querySelector('#amq-terms tbody');
-  if(tb.children.length<=1){ if(typeof toast==='function') toast('At least one terms row is required','error'); return; }
+  if(tb.children.length<=1){ if(typeof toast==='function') toast('Keep at least one terms row','error'); return; }
   ev.target.closest('tr').remove(); amqSave();
 }
 function amqToggleStamp(){
@@ -12494,7 +12494,7 @@ function amqPrint(){
       },600);
     }catch(e){
       window._isPrinting=false;
-      if(typeof toast==='function') toast('Print error: '+e.message,'error');
+      if(typeof toast==='function') toast('Could not print: '+e.message,'error');
     }
   };
   var doc=iframe.contentDocument||iframe.contentWindow.document;
@@ -13673,7 +13673,7 @@ async function runCashDateRepair() {
     f.pay.date = f.newDate;
     await fbSavePayment(f.pay);
   }
-  toast('Fixed ' + fixes.length + ' cash-in-hand payment date' + (fixes.length>1?'s':'') + ' → matched to invoice dates', 'success');
+  toast('Fixed ' + fixes.length + ' cash payment date' + (fixes.length>1?'s':'') + ' to match the invoices', 'success');
   refreshCurrentPage();
 }
 
@@ -13794,14 +13794,14 @@ function stripUndefined(v) {
 }
 
 async function fbWrite(path, value) {
-  if(!window._firebaseReady) { toast('Firebase not connected', 'error'); return false; }
+  if(!window._firebaseReady) { toast('Not connected yet. Try again in a moment', 'error'); return false; }
   value = stripUndefined(value);
   // If browser offline, queue the write and show pending status
   if(!navigator.onLine) {
     window._writeQueue = window._writeQueue || [];
     window._writeQueue.push({ path, value });
     setSyncStatus('syncing');
-    toast('Offline — write queued, will sync when reconnected', 'warn');
+    toast('Saved on this phone. It will sync when you are back online', 'warn');
     return true; // optimistic
   }
   setSyncStatus('syncing');
@@ -13842,13 +13842,13 @@ function reportWriteFailure(err, path, value) {
   if(isNetwork) {
     window._writeQueue = window._writeQueue || [];
     window._writeQueue.push({ path, value });
-    toast('Save queued — will retry when online', 'warn');
+    toast('Saved on this phone. It will sync when you are back online', 'warn');
     return;
   }
   if(/permission|denied/i.test(msg)) {
-    toast('Save rejected: you do not have permission for this change', 'error');
+    toast('Not saved: this account cannot make this change', 'error');
   } else {
-    toast('Save failed: ' + (msg.slice(0,120) || 'unexpected error') + ' — not saved, please retry', 'error');
+    toast('Could not save: ' + (msg.slice(0,120) || 'something went wrong') + '. Try again', 'error');
   }
   try { console.error('[fbWrite] permanent failure at', path, err); } catch(_) {}
 }
@@ -15517,7 +15517,7 @@ function checkPoDupeEdit() {
 let _entrySaveBusy = false;
 async function saveEntry() {
   // Re-entry guard: a double tap on Save can no longer create two invoices.
-  if(_entrySaveBusy) { toast('Still saving — please wait', 'error'); return; }
+  if(_entrySaveBusy) { toast('Still saving, one moment', 'warn'); return; }
   const party  = document.getElementById('e-party').value;
   const date   = document.getElementById('e-date').value;
   // An app-filled invoice number is re-checked at save time, so data that
@@ -15525,8 +15525,8 @@ async function saveEntry() {
   _entryAutoInvNo();
   const invno  = document.getElementById('e-invno').value;
 
-  if(!party) { toast('Please select a Party Name', 'error'); return; }
-  if(!date)  { toast('Please enter a Date', 'error'); return; }
+  if(!party) { toast('Choose a party', 'error'); return; }
+  if(!date)  { toast('Enter a date', 'error'); return; }
 
   // ── Duplicate PO number protection (per supplier) ──
   const poNo = document.getElementById('e-vehicle').value;
@@ -15538,19 +15538,19 @@ async function saveEntry() {
   }
 
   const items = getLineItems();
-  if(!items.length) { toast('Add at least one line item', 'error'); return; }
+  if(!items.length) { toast('Add at least one item', 'error'); return; }
   const invalidItems = items.filter(i => !i.desc || i.qty <= 0);
-  if(invalidItems.length) { toast('Each item needs a description and quantity > 0', 'error'); return; }
+  if(invalidItems.length) { toast('Each item needs a name and a quantity', 'error'); return; }
 
   const subtotalAmount = Math.round(items.reduce((s,i) => s+i.amount, 0) * 100) / 100;
-  if(subtotalAmount <= 0) { toast('Invoice total must be greater than 0', 'error'); return; }
+  if(subtotalAmount <= 0) { toast('The total must be more than 0', 'error'); return; }
 
   // ── Cash-in-hand "Paid By" is validated BEFORE anything is written. ──
   // This was the source of the phantom duplicates: the invoice used to be saved
   // first, the error was raised afterwards, and re-saving created a second copy.
   const _isCashParty = CASH_PARTIES_LIVE.includes(party.toUpperCase());
   if(_isCashParty && !document.getElementById('e-cash-paidby').value) {
-    toast('Please select who paid (Paid By)', 'error');
+    toast('Choose who paid', 'error');
     const _cb = document.getElementById('e-cash-paidby'); if(_cb) _cb.focus();
     return;
   }
@@ -15727,7 +15727,7 @@ function clearEntry() {
 
 function viewParty() {
   const party = document.getElementById('e-party').value;
-  if(!party) { toast('Select a party first', 'error'); return; }
+  if(!party) { toast('Choose a party first', 'error'); return; }
   document.getElementById('s-party').value = party;
   showPage('search'); runSearch();
 }
@@ -16564,7 +16564,7 @@ function _orphanPays(){
 }
 async function repairCashLink(payId){
   const row = _unlinkedCashPays().find(x => String(x.pay.id) === String(payId));
-  if(!row || !row.match) { toast('No single matching invoice found', 'error'); return; }
+  if(!row || !row.match) { toast('Could not find one matching invoice', 'error'); return; }
   const p = row.pay;
   p.allocMode   = 'manual';
   p.allocations = [{ invId: row.match.id, amount: Math.min(+p.amount||0, +row.match.amount||0) }];
@@ -16962,7 +16962,7 @@ function allocAmountInput(prefix, invId, inp){
   let v=parseFloat(inp.value)||0;
   const out=parseFloat(inp.getAttribute('data-out'))||0;
   if(v<0) v=0;
-  if(v>out+0.005){ v=Math.round(out*100)/100; inp.value=v; toast('Cannot allocate more than outstanding','warn'); }
+  if(v>out+0.005){ v=Math.round(out*100)/100; inp.value=v; toast('That is more than what is still due','warn'); }
   _allocState[prefix].manual[invId]=v;
   allocUpdateSummary(prefix);
 }
@@ -17151,18 +17151,18 @@ document.addEventListener('change', function(e){ var t = e.target; if(t && t.id 
 document.addEventListener('input', function(e){ var t = e.target; if(t && t.id === 'pm-method') _pmChqSync(); }, true);
 let _paySaveBusy = false;
 async function savePayment() {
-  if(_paySaveBusy) { toast('Still saving — please wait', 'error'); return; }
+  if(_paySaveBusy) { toast('Still saving, one moment', 'warn'); return; }
   const party  = document.getElementById('pm-party').value;
   const date   = document.getElementById('pm-date').value;
   const amount = parseFloat(document.getElementById('pm-amount').value);
   const sales  = DB.mode==='sales';
-  if(!party)  { toast('Select a party', 'error'); return; }
+  if(!party)  { toast('Choose a party', 'error'); return; }
   if(!date)   { toast('Enter '+(sales?'receipt':'payment')+' date', 'error'); return; }
-  if(!amount || amount <= 0) { toast('Enter valid amount', 'error'); return; }
+  if(!amount || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
 
   const c = allocCollect('pm');
   if(c.mode==='manual' && c.allocated > amount + 0.005){
-    toast('Allocated is more than the amount', 'error'); return;
+    toast('The split is more than the payment', 'error'); return;
   }
 
   // ── Same-payment guard: identical party + date + amount already recorded ──
@@ -17246,13 +17246,13 @@ async function saveEditPayment() {
   if(!p.recNo) p.recNo = getNextRecNo();
   const sales=DB.mode==='sales';
   const amount=parseFloat(document.getElementById('ep-amount').value)||0;
-  if(amount<=0){ toast('Enter valid amount','error'); return; }
+  if(amount<=0){ toast('Enter a valid amount','error'); return; }
   const _epParty = document.getElementById('ep-party').value;
   const _epDate  = document.getElementById('ep-date').value;
-  if(!_epParty){ toast('Select a party','error'); return; }
+  if(!_epParty){ toast('Choose a party','error'); return; }
   if(!_epDate){ toast('Enter '+(sales?'receipt':'payment')+' date','error'); return; }
   const c=allocCollect('ep');
-  if(c.mode==='manual' && c.allocated>amount+0.005){ toast('Allocated is more than the amount','error'); return; }
+  if(c.mode==='manual' && c.allocated>amount+0.005){ toast('The split is more than the payment','error'); return; }
   // Moving a payment to a different party must drop allocations that belonged
   // to the old party's invoices, otherwise the money would settle a stranger.
   if(_epParty !== p.party){ p.allocMode='auto'; c.allocations=[]; }
@@ -17700,12 +17700,12 @@ async function saveCheque() {
   const chequeNo = document.getElementById('chq-no').value.trim();
   const amount = parseFloat(document.getElementById('chq-amount').value);
   const date = document.getElementById('chq-date').value;
-  if(!party) { toast('Please enter a party / name', 'error'); return; }
-  if(!date)  { toast('Please enter the cheque date', 'error'); return; }
+  if(!party) { toast('Enter a name', 'error'); return; }
+  if(!date)  { toast('Enter the cheque date', 'error'); return; }
   if(isNaN(amount) || amount <= 0) { toast('Enter a valid amount', 'error'); return; }
   const finalId = id || chqNewId();
   // Strict duplicate prevention — block, never overwrite/replace/delete the existing entry
-  if(chqFindDuplicate(chequeNo, date, id || null)) { toast('Cheque already exists', 'error'); return; }
+  if(chqFindDuplicate(chequeNo, date, id || null)) { toast('This cheque is already in the list', 'error'); return; }
   const existing = CHQ().find(x=>x.id===finalId);
   const obj = {
     id: finalId, party, chequeNo, amount, date,
@@ -17746,8 +17746,8 @@ function deleteChequeConfirm() {
 
 /* ── Delete ALL cheques — password-only gate, biometrics never accepted here ── */
 function chqOpenDeleteAllModal() {
-  if(!CHQ().length) { toast('There are no cheques to delete', 'error'); return; }
-  if(!LOCK.hasPin()) { toast('Set an app password first (Settings) before using Delete All', 'error'); return; }
+  if(!CHQ().length) { toast('No cheques to delete', 'error'); return; }
+  if(!LOCK.hasPin()) { toast('Set an app password in Settings first', 'error'); return; }
   document.getElementById('chq-delete-all-count').textContent = CHQ().length + ' cheque' + (CHQ().length!==1?'s':'');
   document.getElementById('chq-delete-all-pass').value = '';
   document.getElementById('chq-delete-all-error').textContent = '';
@@ -17789,7 +17789,7 @@ async function toggleChequeCleared(id) {
 /* ── Excel Import / Export ── */
 function exportChequeExcel() {
   if(!CHQ().length) { toast('No cheques to export', 'error'); return; }
-  if(!window.XLSX) { toast('Excel library not loaded', 'error'); return; }
+  if(!window.XLSX) { toast('Excel is not ready yet. Try again in a moment', 'error'); return; }
   const rows = [...CHQ()].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(c => ({
     'Party':       c.party||'',
     'Cheque No.':  c.chequeNo||'',
@@ -17804,7 +17804,7 @@ function exportChequeExcel() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Cheque List');
   XLSX.writeFile(wb, AMCo.slug()+'-ChequeRegister-'+_stamp()+'.xlsx');
-  toast('Cheque list exported as Excel', 'success');
+  toast('Cheque list saved as Excel', 'success');
 }
 
 function chqParseAnyDate(v) {
@@ -17829,7 +17829,7 @@ function importChequeExcel(e) {
   const file = e.target.files[0];
   if(!file) return;
   e.target.value = '';
-  if(!window.XLSX) { toast('Excel library not loaded', 'error'); return; }
+  if(!window.XLSX) { toast('Excel is not ready yet. Try again in a moment', 'error'); return; }
   const reader = new FileReader();
   reader.onload = async (ev) => {
     try {
@@ -17876,7 +17876,7 @@ function importChequeExcel(e) {
       renderCheques();
       toast(`Import complete: ${added} added${duplicates?`, ${duplicates} duplicate cheque skipped`:''}${skipped?`, ${skipped} rows skipped`:''}`, 'success');
     } catch(err) {
-      toast('Could not read that file — check it matches the cheque list format', 'error');
+      toast('Could not read that file. Use the cheque list Excel format', 'error');
     }
   };
   reader.readAsArrayBuffer(file);
@@ -17890,9 +17890,9 @@ function chqRangeLabel() {
   return labels[chqShortcut] || 'All Time';
 }
 function printChequeListPdf() {
-  if(!window.jspdf) { toast('PDF library not loaded', 'error'); return; }
+  if(!window.jspdf) { toast('PDF is not ready yet. Try again in a moment', 'error'); return; }
   const list = getFilteredCheques();
-  if(!list.length) { toast('No cheques to print in this view', 'error'); return; }
+  if(!list.length) { toast('No cheques to print here', 'error'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -18448,7 +18448,7 @@ async function saveDescEdit(oldName) {
   if(!nameEl) return;
   const newName = nameEl.value.trim().toUpperCase();
   const newUnit = unitEl ? unitEl.value : '';
-  if(!newName) { toast('Name cannot be empty', 'error'); return; }
+  if(!newName) { toast('Enter a name', 'error'); return; }
 
   const isBuiltin = BUILTIN_DESCS.includes(oldName);
   const idx = AD().customDescs.findIndex(d=>(d.name||d)===oldName);
@@ -18583,7 +18583,7 @@ async function saveEditSimple(type, oldVal) {
   const inp = document.getElementById('edit-simple-input');
   if(!inp) return;
   const newVal = inp.value.trim().toUpperCase();
-  if(!newVal) { toast('Name cannot be empty', 'error'); return; }
+  if(!newVal) { toast('Enter a name', 'error'); return; }
   if(newVal === oldVal) { renderManageLists(); return; }
 
   if(type==='party') {
@@ -18922,7 +18922,7 @@ async function applyBalanceOverride(inv) {
   const raw = (el.value || '').replace(/[,\s]/g, '');
   if(raw === '') return false;
   const desired = parseFloat(raw);
-  if(!isFinite(desired)) { toast('Balance Due must be a number', 'error'); return false; }
+  if(!isFinite(desired)) { toast('Balance due must be a number', 'error'); return false; }
 
   const opening = +window._eiBalanceOpening || 0;
   const delta = opening - desired;                 // >0 => more money must be recorded
@@ -18944,7 +18944,7 @@ async function applyBalanceOverride(inv) {
     const p = linked[0];
     const next = (+p.amount || 0) + delta;
     if(next < -0.005) {
-      toast('That would make this invoice\u2019s payment negative — edit the payment directly instead', 'error');
+      toast('That would make the payment less than 0. Edit the payment instead', 'error');
       return false;
     }
     const amt = Math.max(0, Math.round(next * 100) / 100);
@@ -18957,7 +18957,7 @@ async function applyBalanceOverride(inv) {
     });
   } else {
     if(delta < 0) {
-      toast('No payment on this invoice to reduce — edit the party\u2019s payments instead', 'error');
+      toast('This invoice has no payment to reduce. Edit the payments instead', 'error');
       return false;
     }
     const ids = await allocateRecordIds(1);
@@ -19035,7 +19035,7 @@ function findCashPaymentGaps() {
 // what would be rewritten and agrees.
 async function repairCashPayments(quiet) {
   const gaps = findCashPaymentGaps();
-  if(!gaps.length) { if(!quiet) toast('No out-of-sync cash payments found', 'success'); return 0; }
+  if(!gaps.length) { if(!quiet) toast('Cash payments are all in order', 'success'); return 0; }
   const lines = gaps.slice(0, 8).map(g =>
     '• ' + (g.inv.vehicle || g.inv.invNo || ('#' + g.inv.id)) + '  ' + g.inv.party +
     '\n    payment ' + fmt(g.pay.amount) + '  vs  invoice ' + fmt(g.inv.amount) +
@@ -19070,8 +19070,8 @@ async function saveEditInvoice() {
 
   const party = document.getElementById('ei-party').value;
   const date  = document.getElementById('ei-date').value;
-  if(!party) { toast('Please select a party', 'error'); return; }
-  if(!date)  { toast('Please enter a date',   'error'); return; }
+  if(!party) { toast('Choose a party', 'error'); return; }
+  if(!date)  { toast('Enter a date',   'error'); return; }
 
   const items = [];
   document.querySelectorAll('#edit-line-items-body tr').forEach(tr => {
@@ -19091,11 +19091,11 @@ async function saveEditInvoice() {
     }
   });
 
-  if(!items.length)                        { toast('Add at least one line item', 'error'); return; }
-  if(items.some(i => !i.desc || i.qty<=0)){ toast('Each item needs a description and qty > 0', 'error'); return; }
+  if(!items.length)                        { toast('Add at least one item', 'error'); return; }
+  if(items.some(i => !i.desc || i.qty<=0)){ toast('Each item needs a name and a quantity', 'error'); return; }
 
   const total = Math.round(items.reduce((s,i) => s + i.amount, 0) * 100) / 100;
-  if(total <= 0) { toast('Invoice total must be > 0', 'error'); return; }
+  if(total <= 0) { toast('The total must be more than 0', 'error'); return; }
 
   // ── Duplicate PO number protection (per supplier), excluding this invoice itself ──
   const editPo = document.getElementById('ei-vehicle').value;
@@ -19437,7 +19437,7 @@ function printInvoice() {
   const invDoc = modalBody.querySelector('.inv-doc');
   const printHtml = invDoc ? invDoc.outerHTML : modalBody.innerHTML;
   const printWin = window.open('', '_blank', 'width=900,height=700');
-  if(!printWin) { toast('Allow pop-ups to print documents', 'error'); return; }
+  if(!printWin) { toast('Allow pop-ups to print', 'error'); return; }
   const styles = _collectPrintStyles(['.inv-', '.aed-sym', '.no-print']);
   printWin.document.write(AMTheme.doc(`<!DOCTYPE html>
 <html>
@@ -19469,10 +19469,10 @@ ${printHtml}
 // date-range filters produced the list (leave customer blank for a date-only run).
 function _bulkPrintInvoices(list, label){
   const results = (list || []).slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  if(!results.length){ toast('No invoices match the current filters', 'error'); return; }
+  if(!results.length){ toast('No invoices match these filters', 'error'); return; }
   const pages = results.map(r => buildInvoiceDocHtml(r, 'inv-doc-page')).join('\n');
   const printWin = window.open('', '_blank', 'width=900,height=700');
-  if(!printWin){ toast('Allow pop-ups to print documents', 'error'); return; }
+  if(!printWin){ toast('Allow pop-ups to print', 'error'); return; }
   const styles = _collectPrintStyles(['.inv-', '.aed-sym', '.no-print']);
   printWin.document.write(AMTheme.doc(`<!DOCTYPE html>
 <html>
@@ -19540,7 +19540,7 @@ function printPaymentReceipt() {
 
   const docLabel = _sm ? 'RECEIPT VOUCHER' : 'PAYMENT VOUCHER';
   const printWin = window.open('', '_blank', 'width=820,height=700');
-  if(!printWin) { toast('Allow pop-ups to print documents', 'error'); return; }
+  if(!printWin) { toast('Allow pop-ups to print', 'error'); return; }
   printWin.document.write(AMTheme.doc(`<!DOCTYPE html>
 <html>
 <head>
@@ -19963,7 +19963,7 @@ function exportPaymentsXLSX() {
 }
 
 function exportFullXLSX() {
-  if(!window.XLSX){ toast('Excel library not loaded','error'); return; }
+  if(!window.XLSX){ toast('Excel is not ready yet. Try again in a moment','error'); return; }
   const wb = XLSX.utils.book_new();
   // Records sheet
   if(AD().records.length) {
@@ -20005,7 +20005,7 @@ function exportFullXLSX() {
   ws3['!cols'] = [24,20,18,18].map(w=>({wch:w}));
   XLSX.utils.book_append_sheet(wb, ws3, 'Party Summary');
   XLSX.writeFile(wb, AMCo.slug()+'-FullExport-'+_stamp()+'.xlsx');
-  toast('Full Excel export done','success'); closeDrawer();
+  toast('All data saved as Excel','success'); closeDrawer();
 }
 function downloadBackup(){
   var data = {
@@ -20023,8 +20023,8 @@ function restoreBackup(){
     var f = inp.files[0]; if(!f) return;
     var rd = new FileReader();
     rd.onload = async function(){
-      var data; try { data = JSON.parse(rd.result); } catch(e){ toast('Invalid backup file','error'); return; }
-      if(!data || !Array.isArray(data.records)){ toast('Not an am. nexus backup','error'); return; }
+      var data; try { data = JSON.parse(rd.result); } catch(e){ toast('This is not a backup file','error'); return; }
+      if(!data || !Array.isArray(data.records)){ toast('This is not an am. nexus backup','error'); return; }
       if(!confirm('Restore '+data.records.length+' records and '+((data.payments||[]).length)+' payments?\n\nThis OVERWRITES current cloud data. A safety copy of the CURRENT data will download first.')) return;
       downloadBackup();
       try {
@@ -20034,8 +20034,8 @@ function restoreBackup(){
         await fbWrite(MODE_ROOT()+'/payments', payObj);
         if(data.meta)   await fbWrite(MODE_ROOT()+'/meta', data.meta);
         if(data.custom) await fbWrite(MODE_ROOT()+'/custom', data.custom);
-        toast('Backup restored successfully','success');
-      } catch(e){ toast('Restore failed: '+e.message,'error'); }
+        toast('Backup restored','success');
+      } catch(e){ toast('Could not restore: '+e.message,'error'); }
     };
     rd.readAsText(f);
   };
@@ -20251,7 +20251,7 @@ function printStatement() {
 // ═══════════════════════════════════════════════════════════
 function _txt(id){ var e=document.getElementById(id); return e ? e.textContent.trim() : ''; }
 async function generateStatementPDF(isShare = false) {
-  if(!window.jspdf) { toast('PDF library not loaded', 'error'); return; }
+  if(!window.jspdf) { toast('PDF is not ready yet. Try again in a moment', 'error'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -20369,13 +20369,13 @@ async function generateStatementPDF(isShare = false) {
 
 function shareStatementWhatsApp() {
   var area = document.getElementById('statement-area');
-  if (!area || area.style.display === 'none') { toast('Run a statement first', 'error'); return; }
+  if (!area || area.style.display === 'none') { toast('Open a statement first', 'error'); return; }
   generateStatementPDF(true);
 }
 
 function saveStatementPDF() {
   var area = document.getElementById('statement-area');
-  if (!area || area.style.display === 'none') { toast('Run a statement first', 'error'); return; }
+  if (!area || area.style.display === 'none') { toast('Open a statement first', 'error'); return; }
   generateStatementPDF(false);
 }
 
@@ -24398,9 +24398,11 @@ AMCViewport.onSettle(function(){
 
   function message(q){
     var n = dd(q.date);
-    var title = (n<0 ? 'Cheque overdue' : n===0 ? 'Cheque due today' : n===1 ? 'Cheque due tomorrow' : 'Cheque due in '+n+' days') + ' · AED ' + money(q.amount);
-    var body = (q.party||'—') + ' · Cheque #' + (q.chequeNo||'—') + ' · ' + dLong(q.date) + '. Check the bank balance and deposit money in time if needed.';
-    return { title:title, body:body };
+    var head = n<-1 ? 'Cheque overdue by '+(-n)+' days' : n<0 ? 'Cheque overdue by 1 day' : n===0 ? 'Cheque due today' : n===1 ? 'Cheque due tomorrow' : 'Cheque due in '+n+' days';
+    var amt = 'AED ' + money(q.amount), what = (q.party||'—') + ' · Cheque #' + (q.chequeNo||'—') + ' · ' + dLong(q.date);
+    /* phone notification: title + body; island: title, amount beside the camera, details underneath */
+    return { title:head + ' · ' + amt, body:what + '. Make sure the bank has enough money.',
+             isl:{ title:head, meta:amt, text:what + '. Make sure the bank has enough money.' } };
   }
   M8.chqMessage = message;
 
@@ -24541,11 +24543,12 @@ AMCViewport.onSettle(function(){
     fbWriteRaw('almadhi/push/subs/' + id + '/cfg', pushCfg()).catch(function(){});
   }
 
-  function show(title, body, tag, q){
+  function show(title, body, tag, q, isl){
     tag = String(tag || '').replace(/^m8-chq-/, 'almadhi-chq-');
     var opts = { body:body, tag:tag, icon:'icon-192.png', badge:'icon-192.png', requireInteraction:true, renotify:true, vibrate:[400,150,400,150,800], data:{ chq:q ? q.id : null, url:location.href.split('#')[0] + '#cheques' } };
     if(q) opts.actions = [{ action:'open', title:'Open' }];
-    if(perm() === 'granted' && secure()){
+    /* the phone notification only when the app is not on screen (on screen the island shows it) */
+    if(perm() === 'granted' && secure() && document.hidden){
       var viaReg = function(scope){ return navigator.serviceWorker.getRegistration(scope).then(function(reg){ if(!reg) throw 0; return reg.showNotification(title, opts); }); };
       (navigator.serviceWorker ? viaReg(PUSH_SCOPE).catch(function(){ return viaReg(); }) : Promise.reject())
         .catch(function(){ try{ var n = new Notification(title, opts); n.onclick = function(){ window.focus(); openCheques(); n.close(); }; }catch(e){} });
@@ -24554,11 +24557,11 @@ AMCViewport.onSettle(function(){
     /* (Dec 3) In the app every reminder comes out of the island. The phone notification is for when
        the app is closed or in the background. Not allowed and in the background → the island shows it
        the moment you come back. */
-    if(!document.hidden) isle(title, body, q);
-    else if(perm() !== 'granted' || !secure()) laterIsle = [title, body, q];
+    if(!document.hidden) isle(title, body, q, isl);
+    else if(perm() !== 'granted' || !secure()) laterIsle = [title, body, q, isl];
   }
   var laterIsle = null;
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden && laterIsle){ var a = laterIsle; laterIsle = null; setTimeout(function(){ isle(a[0], a[1], a[2]); }, 700); } });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && laterIsle){ var a = laterIsle; laterIsle = null; setTimeout(function(){ isle(a[0], a[1], a[2], a[3]); }, 700); } });
   /* #27 — the summary shows once a day and only on Home (the bell keeps the full list) */
   function sumOK(){
     var pgA = document.querySelector('.page.active');
@@ -24568,15 +24571,16 @@ AMCViewport.onSettle(function(){
     M8.store.set(dayK, dayV); return true;
   }
   function snooze(id){ var c = cfg(); var t = new Date(Date.now()+3600e3); (c.custom[id] = c.custom[id]||[]).push(M8.ymd(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')); save(c); toastMsg('I will remind you again in 1 hour'); }
-  function isle(title, body, q){
+  function isle(title, body, q, isl){
     if(!window.AMIsland){ banner(title, body, q); return; }
+    if(!isl){ var sp = /^(.*?)\s·\s(AED\s[\d,.]+)$/.exec(String(title)); isl = sp ? { title:sp[1], meta:sp[2], text:body } : { title:title, text:body }; }
     if(!q && !sumOK()) return;
     var acts = [{ label:'Open', onClick:function(){ openCheques(); } }];
     if(q && !window.M8_VIEWER){
       acts.push({ label:'1 h later', onClick:function(){ snooze(q.id); } });
       if(M8.toggleChequeClear) acts.push({ label:'Cleared', onClick:function(){ M8.toggleChequeClear(q.id); } });
     }
-    AMIsland.show({ type:'info', icon:'bell', title:title, text:body, duration:15000, tag:q ? 'chq-' + q.id : 'chq-sum', actions:acts });
+    AMIsland.show({ type:'info', icon:'bell', kicker:q ? 'Cheque' : 'Cheques', title:isl.title, meta:isl.meta || '', text:isl.text || '', duration:15000, tag:q ? 'chq-' + q.id : 'chq-sum', actions:acts });
   }
   M8.chqIsle = isle;
   /* Phone alerts switched off (or reset by the phone) → reminders only work while the app is open.
@@ -24617,7 +24621,8 @@ AMCViewport.onSettle(function(){
     if(window.AMIsland){
       var acts = [{ label:'Open', onClick:function(){ openCheques(); } }];
       if(q && !window.M8_VIEWER && M8.toggleChequeClear) acts.push({ label:'Cleared', onClick:function(){ M8.toggleChequeClear(q.id); } });
-      AMIsland.show({ type:'info', icon:'bell', title:d.title || 'Cheque reminder', text:d.body || '', duration:15000, tag:'push', actions:acts });
+      var pt = String(d.title || 'Cheque reminder'), sp = /^(.*?)\s·\s(AED\s[\d,.]+)$/.exec(pt);
+      AMIsland.show({ type:'info', icon:'bell', kicker:'Cheque', title:sp ? sp[1] : pt, meta:sp ? sp[2] : '', text:d.body || '', duration:15000, tag:'push', actions:acts });
     }
   });
   try{ var qc = new URLSearchParams(location.search).get('clearchq'); if(qc){ history.replaceState(null, '', location.pathname + location.hash); var tries = 0, t = setInterval(function(){ if((typeof CHQ === 'function' && CHQ().length) || ++tries > 40){ clearInterval(t); askClear(qc); } }, 500); } }catch(e){}
@@ -24668,8 +24673,10 @@ AMCViewport.onSettle(function(){
       var seen = {}, uniq = due.filter(function(x){ if(seen[x.q.id]) return false; seen[x.q.id] = 1; return true; });
       if(uniq.length > 2){
         var tot = uniq.reduce(function(s,x){ return s + (+x.q.amount||0); }, 0);
-        show(uniq.length+' cheques need attention · AED '+money(tot), uniq.map(function(x){ return x.q.party; }).slice(0,3).join(', ')+(uniq.length>3?' and more':'')+'. Check the bank balance and deposit money in time if needed.', 'm8-chq-sum', null);
-      } else uniq.forEach(function(x){ var m = message(x.q); show(m.title, m.body, 'm8-chq-'+x.q.id, x.q); });
+        var who = uniq.map(function(x){ return x.q.party; }).slice(0,3).join(', ') + (uniq.length>3 ? ' and ' + (uniq.length-3) + ' more' : '') + '. Make sure the bank has enough money.';
+        show(uniq.length+' cheques need attention · AED '+money(tot), who, 'm8-chq-sum', null,
+             { title:uniq.length+' cheques need attention', meta:'AED '+money(tot), text:who });
+      } else uniq.forEach(function(x){ var m = message(x.q); show(m.title, m.body, 'm8-chq-'+x.q.id, x.q, m.isl); });
     } else M8.store.set(FIRED, fired);
     /* exact-time system reminders where the browser supports them */
     try{
@@ -25471,7 +25478,7 @@ AMCViewport.onSettle(function(){
       g.__m8 = true; window.gsearchParty = g;
     }
     if(typeof window.viewParty === 'function' && !window.viewParty.__m8){
-      var v = function(){ var p = ($('e-party')||{}).value; if(!p){ if(typeof toast==='function') toast('Select a party first','error'); return; } open(p); };
+      var v = function(){ var p = ($('e-party')||{}).value; if(!p){ if(typeof toast==='function') toast('Choose a party first','error'); return; } open(p); };
       v.__m8 = true; window.viewParty = v;
     }
   }
@@ -26251,7 +26258,7 @@ AMCViewport.onSettle(function(){
     var old = row.dataset.item, built = BUILTIN_DESCS.indexOf(old) >= 0;
     var nm = row.querySelector('.m9-ed-name'), on = row.querySelector('.m9-chip.on');
     var name = built ? old : up(nm && nm.value), unit = on ? on.dataset.unit : '';
-    if(!name){ toast('Name cannot be empty', 'error'); return; }
+    if(!name){ toast('Enter a name', 'error'); return; }
     if(!AD().customDescs) AD().customDescs = [];
     var i = descIndex(old);
     if(name !== old && getAllDescObjs().some(function(d){ return d.name === name; })){ toast(name + ' already exists', 'error'); return; }
@@ -28733,7 +28740,7 @@ AMCViewport.onSettle(function(){
     var orig = window.saveEditInvoice; if(typeof orig !== 'function' || orig.__m12) return;
     var w = async function(){
       /* one save at a time: a second tap used to run a second save (and could pay the bill twice) */
-      if(busy){ toast('Still saving — please wait', 'error'); return; }
+      if(busy){ toast('Still saving, one moment', 'warn'); return; }
       busy = true;
       var sb = document.querySelector('#page-edit-invoice .entry-actions .btn-success'); if(sb) sb.disabled = true;
       try{ return await run.apply(this, arguments); }
@@ -29277,7 +29284,7 @@ AMCViewport.onSettle(function(){
     else if(k2 === 'payment') writes.push([MODE_ROOT(t._module) + '/payments/' + t.id, clean]);
     else if(k2 === 'cheque') writes.push([CHQ_ROOT() + '/cheques/' + t.id, clean]);
     else if(k2 === 'cheque_bulk') (t.records || []).forEach(function(c){ if(c && c.id != null) writes.push([CHQ_ROOT() + '/cheques/' + c.id, c]); });
-    if(!writes.length){ toast('This item cannot be restored', 'error'); return; }
+    if(!writes.length){ toast('This one cannot be restored', 'error'); return; }
     var bk = book(t._module === 'sales' ? 'sales' : 'purchase'), have = function(l, id){ return (l || []).some(function(z){ return String(z.id) === String(id); }); };
     if((k2 === 'record' && have(bk.records, t.id)) || (k2 === 'payment' && have(bk.payments, t.id)) || (k2 === 'cheque' && have(CHQ(), t.id))){ toast('This one is already back in the app', 'warn'); return; }
     if(k2 === 'cheque_bulk'){ writes = writes.filter(function(w){ return !have(CHQ(), w[1].id); }); if(!writes.length){ toast('These cheques are already back in the app', 'warn'); return; } }
@@ -30450,7 +30457,7 @@ AMCViewport.onSettle(function(){
     var orig = window[fnName]; if(typeof orig !== 'function' || orig.__m17) return;
     var busy = false;
     var w = async function(){
-      if(busy){ toast('Still saving — please wait', 'error'); return; }
+      if(busy){ toast('Still saving, one moment', 'warn'); return; }
       var party = ($(prefix + '-party') || {}).value || '', amt = parseFloat(($(prefix + '-amount') || {}).value) || 0;
       var meth = ($(prefix + '-method') || {}).value || '', pb = $(prefix + '-paidby'), date = ($(prefix + '-date') || {}).value || '';
       if(party && amt > 0){
@@ -36026,6 +36033,16 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg [stroke="rgba(25
 html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg :is([stroke="rgba(255,255,255,.55)"], [stroke="rgba(255,255,255,.7)"], [stroke="rgba(255,255,255,.75)"]){ stroke:rgba(0,0,0,.55); }
 html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg :is([fill="rgba(255,255,255,.55)"], [fill="rgba(255,255,255,.75)"]){ fill:rgba(0,0,0,.55); }
 html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#fff; }
+/* (Dec 5) card with the title under the camera row */
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-tb{ display:flex; flex-direction:column; gap:4px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-ttl{ display:block; font-size:15px; font-weight:650; line-height:1.3; letter-spacing:-.01em; color:#fff; white-space:normal; overflow-wrap:anywhere; text-wrap:balance; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-p{ text-wrap:pretty; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt{ font-variant-numeric:tabular-nums; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ color:rgba(255,255,255,.55); font-weight:500; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ justify-content:space-between; padding:0 13px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-kw{ display:flex; align-items:center; gap:7px; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-ttl{ color:#111; }
+html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ color:rgba(0,0,0,.5); }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -36221,7 +36238,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     meas.removeChild(box);
   }
   function wordToks(str){ return toks([D.createTextNode(str)]); }
-  function runW(t, a, b){ var w = 0, sp = t.sp || 3.6; for(var i = a; i < b; i++) w += (t[i].w || 0) + (i > a ? sp : 0); return Math.ceil(w); }
+  function runW(t, a, b){ var w = 0, sp = t.sp || 3.6; for(var i = a; i < b; i++) w += (t[i].w || 0) + (i > a ? sp : 0); return Math.ceil(w * 1.04); }   /* 4% spare: the app font can load after the measure */
   function sl(t, a, b){ var r = t.slice(a, b); r.sp = t.sp; return r; }
   function runNode(t, a, b, cls){
     var s2 = D.createElement('span'); s2.className = cls || 'm41-tx';
@@ -36233,14 +36250,18 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     meas.appendChild(b); var w = b.getBoundingClientRect().width; meas.removeChild(b); return Math.ceil(w) + 22;
   }
   /* share the words around the camera as evenly as possible (never start the right side with a dash) */
+  /* (Dec 5) a dash or dot right at the camera is dropped: the camera itself is the gap
+     ("Saved: INV-1060 ● AED 4,436.00", not "Saved: INV-1060 — ● AED 4,436.00") */
   function share(t, n, bw){
-    var best = null, last = n > 0 ? n - 1 : 0;
+    var best = null, last = n > 0 ? n - 1 : 0, SEP = /^[—–·\-:|]+$/;
     for(var i = 0; i <= last; i++){
-      if(i > 0 && t[i] && t[i].t && /^[—–·\-:|]+$/.test(t[i].t)) continue;
+      if(i > 0 && t[i - 1] && t[i - 1].t && SEP.test(t[i - 1].t)) continue;
+      var sk = (i > 0 && t[i] && t[i].t && SEP.test(t[i].t)) ? 1 : 0;
+      if(sk && i + 1 >= n) continue;
       var L = ICW + (i > 0 ? ICG + runW(t, 0, i) : 0);
-      var R = (n > 0 ? runW(t, i, n) : 0) + (bw ? (n > 0 ? 8 : 0) + bw : 0);
+      var R = (n > 0 ? runW(t, i + sk, n) : 0) + (bw ? (n > 0 ? 8 : 0) + bw : 0);
       var m = Math.max(L, R);
-      if(!best || m < best.m - .5) best = { i:i, L:L, R:R, m:m };
+      if(!best || m < best.m - .5) best = { i:i, sk:sk, L:L, R:R, m:m };
     }
     return best;
   }
@@ -36256,13 +36277,21 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
   function cap(s2){ return s2.charAt(0).toUpperCase() + s2.slice(1); }
   /* title + body out of a long message */
   function parts(it){
-    if(it.title) return { head:wordToks(it.title), body:it.text ? wordToks(it.text) : null, dim:true };
+    if(it.title) return { head:wordToks(it.title), body:it.text ? wordToks(it.text) : null, dim:true, kick:it.kicker || '', meta:it.meta || '' };
     var all = toks(nodesOf(it)), n = all.length;
     /* "Saved: X — Y" / "Offline — X" : a short head before the first ':' or ' — ' */
     for(var i = 1; i <= Math.min(4, n - 2); i++){
       var tk = all[i - 1];
       if(tk.t && /:$/.test(tk.t)){ var h = sl(all, 0, i); h[i - 1] = { t:tk.t.replace(/:$/, '') }; measure(h); return { head:h, body:sl(all, i), dim:true }; }
       if(all[i].t && /^[—–]$/.test(all[i].t)) return { head:sl(all, 0, i), body:sl(all, i + 1), dim:true };
+    }
+    /* (Dec 5) "Saved on this phone. It will sync when…" → the first short sentence is the title */
+    for(var e = 1; e <= Math.min(6, n - 2); e++){
+      var te = all[e - 1];
+      if(te.t && /[.!]$/.test(te.t) && !/^(no|nr|inv|st|vs|etc)\.$/i.test(te.t)){
+        var hs = sl(all, 0, e); hs[e - 1] = { t:te.t.replace(/[.!]$/, '') }; measure(hs);
+        return { head:hs, body:sl(all, e), dim:true };
+      }
     }
     /* "Payment AED 1 for ALI saved · note" → "Payment saved" + the middle */
     for(var v = n - 1; v >= 2; v--){
@@ -36276,9 +36305,14 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     var T = { error:'Check this', warn:'Heads up', warning:'Heads up', info:'Note', load:'Working' }[it.type] || 'Done';
     return { head:wordToks(T), body:all, dim:false };
   }
-  function bodyNode(bt, w, acts, dim){
+  function bodyNode(bt, w, acts, dim, tt){
     var body = D.createElement('div'); body.className = 'm41-body';
-    if(bt && bt.length){ var p2 = runNode(bt, 0, bt.length, 'm41-p' + (dim ? ' dim' : '')); body.appendChild(p2); }
+    if((tt && tt.length) || (bt && bt.length)){
+      var tb = D.createElement('div'); tb.className = 'm41-tb';
+      if(tt && tt.length) tb.appendChild(runNode(tt, 0, tt.length, 'm41-ttl'));
+      if(bt && bt.length) tb.appendChild(runNode(bt, 0, bt.length, 'm41-p' + (dim ? ' dim' : '')));
+      body.appendChild(tb);
+    }
     if(acts && acts.length){
       var a2 = D.createElement('div'); a2.className = 'm41-acts';
       acts.forEach(function(x, i){ var b = D.createElement('button'); b.type = 'button'; b.className = i === 0 ? 'p' : ''; b.textContent = x.label; b.dataset.a = i; a2.appendChild(b); });
@@ -36298,24 +36332,43 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     /* 2 · title in the pill row, details underneath */
     var pr = it.__parts || (it.__parts = parts(it));
     var head = pr.head, k = head.length;
-    while(k > 1 && rowW(head, k, 0).w > mw) k--;
-    var r = rowW(head, k, 0);
-    if(titleOnly || (!pr.body && !acts.length)){
-      return { kind:'pill', x:g.hx - r.w / 2, y:g.top, w:r.w, h:g.H, r:g.H / 2, t:head, n:k, sp:r.sp, bw:0, acts:[] };
+    var capW = Math.min(mw, g.cam ? 380 : 400);
+    /* (Dec 5) A long title used to be squeezed around the camera: it split in odd places
+       ("14 cheques need | attention · AED 70,844.00") and ran past the edge. Now, when the title does
+       not fit beside the camera, or the notice carries a value (an amount), the camera row shows only
+       the kind of notice on the left and the value on the right, and the full title sits underneath
+       on its own line, in bold, above the details. Nothing is ever cut. */
+    var kick = !titleOnly && (!!pr.meta || rowW(head, k, 0).w > capW);
+    if(!kick){
+      while(k > 1 && rowW(head, k, 0).w > mw) k--;
+      var r = rowW(head, k, 0);
+      if(titleOnly || (!pr.body && !acts.length)){
+        return { kind:'pill', x:g.hx - r.w / 2, y:g.top, w:r.w, h:g.H, r:g.H / 2, t:head, n:k, sp:r.sp, bw:0, acts:[] };
+      }
     }
-    /* the card is only as wide as its words need (no empty sides), within limits */
-    var capW = Math.min(mw, g.cam ? 360 : 380);
     var bt = pr.body;
     if(bt && bt.length && bt[0].t){ bt = sl(bt, 0); bt[0] = { t:cap(bt[0].t), w:bt[0].w }; }
-    var nb = bodyNode(bt, 0, [], pr.dim); nb.style.width = 'max-content'; nb.style.maxWidth = (capW - 2 * PAD) + 'px';
+    var tt = null, kt = null, mt = null, rw;
+    if(kick){
+      tt = head;
+      kt = wordToks(pr.kick || KICK[it.icon] || KICK[it.type] || 'Note');
+      mt = wordToks(pr.meta || 'now');
+      var Lw = ICW + ICG + runW(kt, 0, kt.length), Rw = runW(mt, 0, mt.length);
+      rw = g.cam ? Math.ceil(2 * (Math.max(Lw, Rw) + PAD) + g.hd + 2 * GAP) : Math.ceil(2 * PAD + Lw + 18 + Rw);
+    } else rw = r.w;
+    /* the card is only as wide as its words need (no empty sides), within limits */
+    var nb = bodyNode(bt, 0, [], pr.dim, tt); nb.style.width = 'max-content'; nb.style.maxWidth = (capW - 2 * PAD) + 'px';
     meas.appendChild(nb); var nat = Math.ceil(nb.getBoundingClientRect().width); meas.removeChild(nb);
-    var cw = Math.min(capW, Math.max(r.w, nat + 2 * PAD + 8, acts.length ? 240 : 150));
-    var body = bodyNode(bt, cw - 2 * PAD, acts, pr.dim);
+    var cw = Math.min(mw, Math.max(rw, Math.min(capW, Math.max(nat + 2 * PAD + 8, acts.length ? 260 : 170))));
+    var body = bodyNode(bt, cw - 2 * PAD, acts, pr.dim, tt);
     meas.appendChild(body); var bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body);
-    var h = g.H + bh + 14;
+    var h = g.H + bh + (kick ? 16 : 14);
     var x = g.hx - cw / 2; if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - cw, x));
-    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(26, h / 2), t:head, n:k, sp:r.sp, bw:0, acts:[], body:body };
+    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(26, h / 2), t:head, n:k, sp:kick ? null : r.sp, bw:0, acts:[], body:body,
+             kick:kick, kt:kt, mt:mt, mdim:!pr.meta };
   }
+  var KICK = { bell:'Reminder', sync:'Not sent', swap:'Mode', warn:'Heads up', err:'Error', error:'Error', ok:'Done', info:'Note', wifioff:'Offline',
+               del:'Deleted', copy:'Copied', down:'Saved', up:'Restored', load:'Working', success:'Done', warning:'Heads up' };
   function contentNode(it, lo){
     var g = G, c = D.createElement('div'); c.className = 'm41-in m41-k' + lo.kind.charAt(0);
     c.style.width = lo.w + 'px'; c.style.height = lo.h + 'px';
@@ -36323,12 +36376,27 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     var ic = D.createElement('span'); ic.className = 'm41-ic'; ic.innerHTML = iconHTML(it);
     var btn = null;
     if(lo.bw){ btn = D.createElement('button'); btn.type = 'button'; btn.className = 'm41-cb'; btn.textContent = lo.acts[0].label; btn.dataset.a = 0; }
-    if(g.cam){
+    if(lo.kick){
+      var kl = runNode(lo.kt, 0, lo.kt.length), km = runNode(lo.mt, 0, lo.mt.length, 'm41-tx m41-mt' + (lo.mdim ? ' dim' : ''));
+      if(g.cam){
+        var kx = g.hx - lo.x;
+        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px';
+        KL.appendChild(ic); KL.appendChild(kl);
+        var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px';
+        KR.appendChild(km);
+        row.appendChild(KL); row.appendChild(KR);
+      } else {
+        var KM = D.createElement('div'); KM.className = 'm41-side m k';
+        var kw = D.createElement('span'); kw.className = 'm41-kw'; kw.appendChild(ic); kw.appendChild(kl);
+        KM.appendChild(kw); KM.appendChild(km); row.appendChild(KM);
+      }
+    } else if(g.cam){
       var cx = g.hx - lo.x, i = lo.sp.i;
       var L = D.createElement('div'); L.className = 'm41-side l'; L.style.right = (lo.w - (cx - g.hd / 2 - GAP)) + 'px';
       L.appendChild(ic); if(i > 0) L.appendChild(runNode(lo.t, 0, i));
       var R = D.createElement('div'); R.className = 'm41-side r'; R.style.left = (cx + g.hd / 2 + GAP) + 'px';
-      if(lo.n > i) R.appendChild(runNode(lo.t, i, lo.n)); if(btn) R.appendChild(btn);
+      var i2 = i + (lo.sp.sk || 0);
+      if(lo.n > i2) R.appendChild(runNode(lo.t, i2, lo.n)); if(btn) R.appendChild(btn);
       row.appendChild(L); row.appendChild(R);
     } else {
       var M = D.createElement('div'); M.className = 'm41-side m';
@@ -36374,7 +36442,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
     var was = open;
     cur = it; it.shown = Date.now();
     el.dataset.k = it.type === 'error' ? 'err' : (it.type === 'warn' || it.type === 'warning') ? 'warn' : it.type === 'load' ? 'load' : it.type === 'info' ? 'info' : 'ok';
-    el.setAttribute('aria-label', ((it.title ? it.title + ' ' : '') + (it.text || '')).trim());
+    el.setAttribute('aria-label', ((it.title ? it.title + ' ' : '') + (it.meta ? it.meta + '. ' : '') + (it.text || '')).trim());
     var l = layout(it); lo = l;
     if(!was){ if(!el.classList.contains('on')) jump(rest()); el.classList.remove('idle'); el.classList.add('on'); }
     el.style.transform = '';
@@ -36699,7 +36767,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-ic svg .bolt{ stroke:#f
   /* for other parts of the app (and testing) */
   W.AMIsland = {
     show:function(o){ o = o || {}; var type = o.type || 'ok'; show({ type:type, icon:o.icon || iconFor(type, o.text || o.title), title:o.title, text:o.text || '', dur:o.duration || 2600,
-      sticky:!!o.sticky, tag:o.tag || '',
+      sticky:!!o.sticky, tag:o.tag || '', kicker:o.kicker || '', meta:o.meta || '',
       actions:(o.actions || []).map(function(a){ return { label:a.label, fn:a.onClick }; }) }); },
     /* hide(tag): only puts the island away when it is showing that notice */
     hide:function(tag){ if(tag && (!cur || cur.tag !== tag)) return; hide(); },
