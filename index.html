@@ -36796,5 +36796,199 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
   };
 })();
 </script>
+<style id="m53-css">
+/* m53 — motion from the Dec 5 video (see m53.js) */
+#m53-tip{ position:fixed; z-index:9000; pointer-events:none; padding:6px 11px; border-radius:999px;
+  background:var(--t1, #111); color:var(--bg, #fff); font:600 12.5px/1.2 inherit; letter-spacing:-.005em; white-space:nowrap;
+  box-shadow:0 6px 18px rgba(0,0,0,.16); transform:translate(-6px, -50%); opacity:0; filter:blur(4px);
+  transition:opacity .18s ease, transform .26s cubic-bezier(.22,1,.36,1), filter .22s ease; }
+#m53-tip.on{ opacity:1; transform:translate(0, -50%); filter:blur(0); }
+body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px rgba(0,0,0,.5); }
+/* PC: pointing at a row makes its round initial grow a little */
+@media (hover:hover) and (pointer:fine){
+  .amc-av, .m9-av, .m8-av, .m5-av, .m33-av{ transition:transform .22s cubic-bezier(.22,1,.36,1); }
+  :is(.amc, .m9-row, .m13-row, .m8-le, .m22-card, tr, .m33-row, a, button):hover :is(.amc-av, .m9-av, .m8-av, .m5-av, .m33-av){ transform:scale(1.08); }
+}
+@media (prefers-reduced-motion:reduce){ #m53-tip{ transition:none; filter:none; } .amc-av, .m9-av, .m8-av, .m5-av, .m33-av{ transition:none !important; transform:none !important; } }
+</style>
+<script id="m53-js">
+/* m53 — motion from Ziad's "glass sidebar" video (Dec 5), everywhere except the phone / Fold bottom bar.
+   Solid look (no glass), only the movement:
+   · page change: the first cards and rows come out of a light blur, one after another
+   · a sheet or window opens: its rows follow the same way
+   · a menu group opens: its items come in one after another
+   · PC: the slim side rail shows a name tag next to the icon you point at; when the side menu
+     widens, its names come out of a blur
+   · PC: pointing at a row makes its round initial grow a little
+   Kept light on purpose: at most 8 pieces move, only on the graphics chip (opacity, a small move
+   and a small blur), nothing is measured more than once, and nothing moves with "reduce motion" on.
+   The phone side-menu slide (m24) and the bottom bar are not touched. */
+(function(){
+  'use strict';
+  if(window.__m53) return; window.__m53 = 1;
+  var D = document;
+  if(!(D.body && D.body.animate)) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)');
+  var FINE = matchMedia('(hover:hover) and (pointer:fine)');
+  var SMALL = matchMedia('(max-width:599px)');
+  var EASE = 'cubic-bezier(.22,1,.36,1)';
+  /* never moved: the bottom bar, the island, the Payments / Receipts top cards (Ziad: they stay still) */
+  var SKIP = '#m10-dock, .m35-clip, #m41, #m41-m, #amx-intro, #lock-overlay, .m23-grab, .m8-grab, [class*="hero"], [class*="kpi"], .m8-sheet-grab, script, style, template';
+
+  /* the pieces of a block that are worth moving: wrappers that fill the screen are opened up */
+  function pick(root, max, anywhere){
+    var out = [], VH = anywhere ? 1e9 : innerHeight, RW = root.getBoundingClientRect().width || innerWidth;
+    (function walk(el, depth){
+      var kids = el.children;
+      for(var i = 0; i < kids.length && out.length < max; i++){
+        var c = kids[i];
+        if(c.matches(SKIP)) continue;
+        var r = c.getBoundingClientRect();
+        if(r.width < 2 || r.height < 2) continue;
+        if(r.bottom < 0 && !anywhere) continue;
+        if(r.top > VH) return;                                       // the rest is below the screen
+        var big = r.height > VH * 0.42 || (r.width > RW * 0.9 && r.height > 220);
+        var open = /^(TABLE|TBODY)$/.test(c.nodeName) || c.classList.contains('tbl-wrap');   /* a list: its rows move, one by one */
+        if(depth < 7 && c.children.length && (open || (c.children.length > 1 && big))) walk(c, depth + 1);
+        else out.push(c);
+      }
+    })(root, 0);
+    return out;
+  }
+  function moving(el){ try{ return el.getAnimations().some(function(a){ return a.playState === 'running'; }); }catch(e){ return false; } }
+  function blurIn(list, o){
+    if(RM.matches) return;
+    o = o || {};
+    var b = o.blur != null ? o.blur : 4, n = 0;
+    for(var i = 0; i < list.length; i++){
+      var el = list[i];
+      if(!el || moving(el) || el.contains(D.activeElement) && D.activeElement !== D.body) continue;
+      try{
+        /* table rows can't be moved by the graphics chip with a blur: they only fade and rise */
+        /* big pieces only fade and rise (a blur costs the graphics chip by the area it covers) */
+        var rb = el.getBoundingClientRect(), wide = rb.width * Math.min(rb.height, innerHeight) > innerWidth * innerHeight * 0.12;
+        var tr = el.nodeName === 'TR' || wide, y = '0 ' + (o.rise != null ? o.rise : 10) + 'px';
+        el.animate(tr ? [{ opacity:0, translate:y }, { opacity:1, translate:'0 0' }] : [
+          { opacity:0, filter:'blur(' + b + 'px)', translate:y },
+          { opacity:1, filter:'blur(0px)', translate:'0 0' }
+        ], { duration:o.dur || 340, delay:(o.delay || 0) + Math.min(n, 7) * (o.step || 34), easing:EASE, fill:'backwards' });
+        n++;
+      }catch(e){}
+    }
+  }
+
+  /* ── 1 · page changes ── */
+  var last = '';
+  function enter(pg){
+    if(!pg || RM.matches) return;
+    /* the PC page fade (m24) is replaced by the pieces coming in one by one */
+    try{ pg.getAnimations().forEach(function(a){ var k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : []; if(k.length && k.every(function(f){ return Object.keys(f).every(function(x){ return /^(offset|easing|composite|computedOffset|opacity)$/.test(x); }); })) a.cancel(); }); }catch(e){}
+    blurIn(pick(pg, 8), { delay:10 });
+  }
+  var pmo = new MutationObserver(function(list){
+    for(var i = 0; i < list.length; i++){
+      var t = list[i].target;
+      if(t.classList.contains('page') && t.classList.contains('active') && t.id !== last){
+        last = t.id;
+        if(t.id === 'page-dashboard') return;                        // Home has its own entrance (m30)
+        requestAnimationFrame(function(){ enter(t); });
+        return;
+      }
+    }
+  });
+  function pages(){ D.querySelectorAll('.page').forEach(function(p){ if(p.__m53p) return; p.__m53p = 1; pmo.observe(p, { attributes:true, attributeFilter:['class'] }); if(p.classList.contains('active') && !last) last = p.id; }); }
+  pages();
+  /* pages built later (Settings…) are picked up when the app goes to them */
+  if(window.M8 && M8.after) M8.after('showPage', function(id){
+    pages();
+    var p = D.getElementById('page-' + id);
+    if(p && p.classList.contains('active') && p.id !== last && p.id !== 'page-dashboard'){ last = p.id; requestAnimationFrame(function(){ enter(p); }); }
+    else if(p && p.id === 'page-dashboard') last = p.id;
+  });
+
+  /* ── 2 · sheets and windows: their rows follow ── */
+  function bodyOf(ov){
+    return ov.querySelector('.m8-sheet .m8-sb, .m8-sheet .m8-body, .modal .modal-body, .am-set-sheet .am-set-body, .m8-sheet, .modal, .am-set-sheet') || ov;
+  }
+  function opened(ov){
+    if(RM.matches || ov.__m53t) return;
+    ov.__m53t = setTimeout(function(){ ov.__m53t = 0; }, 400);
+    setTimeout(function(){ var b = bodyOf(ov); blurIn(pick(b, 8, true), { delay:40, rise:8, step:30, dur:320 }); }, 30);
+  }
+  var omo = new MutationObserver(function(list){
+    list.forEach(function(m){
+      var t = m.target, was = m.oldValue || '';
+      if(!t.classList) return;
+      if(t.classList.contains('m8-ov') && t.classList.contains('open') && !/\bopen\b/.test(was)) opened(t);
+      else if(t.classList.contains('modal-overlay') && /display:\s*flex/.test(t.getAttribute('style') || '') && !/display:\s*flex/.test(was)) opened(t);
+      else if(t.id === 'am-set-ov' && t.classList.contains('on') && !/\bon\b/.test(was)) opened(t);
+      /* ── 3 · a menu group opens: its items come in one after another ── */
+      else if(t.classList.contains('zm-group') && t.classList.contains('open') && !/\bopen\b/.test(was)){
+        var sub = t.querySelector(':scope > .zm-sub');
+        /* only when a person opened it (going to a page also opens its group: no motion then) */
+        if(sub && performance.now() - tapAt < 700 && !(D.body.classList.contains('sb-collapsed') && t.closest('#sidebar'))) blurIn(Array.prototype.slice.call(sub.children, 0, 8), { blur:3, rise:6, step:26, dur:280, delay:30 });
+      }
+    });
+  });
+  var tapAt = -1e9;
+  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.zm-ghead')) tapAt = performance.now(); }, true);
+  /* only the windows and the menu groups are watched (never the whole page: the side-menu slide writes a
+     style every frame, and watching that would cost work during the slide) */
+  function watch(el){
+    if(!el || el.__m53w) return; el.__m53w = 1;
+    var f = el.classList.contains('modal-overlay') ? ['class', 'style'] : ['class'];
+    omo.observe(el, { attributes:true, attributeOldValue:true, attributeFilter:f });
+  }
+  function scan(){ D.querySelectorAll('.m8-ov, .modal-overlay, #am-set-ov, .zm-group').forEach(watch); }
+  scan();
+  new MutationObserver(function(list){
+    for(var i = 0; i < list.length; i++) for(var j = 0; j < list[i].addedNodes.length; j++){
+      var n = list[i].addedNodes[j];
+      if(n.nodeType === 1){ if(n.matches('.m8-ov, .modal-overlay, #am-set-ov, .zm-group')) watch(n); else if(n.querySelector) n.querySelectorAll('.m8-ov, .modal-overlay, #am-set-ov').forEach(watch); }
+    }
+  }).observe(D.body, { childList:true });
+  setTimeout(scan, 2500); setTimeout(scan, 8000);
+
+  /* ── 4 · PC: the side menu widens → its names come out of a blur ── */
+  var wasC = D.body.classList.contains('sb-collapsed');
+  new MutationObserver(function(){
+    var c = D.body.classList.contains('sb-collapsed');
+    if(c === wasC) return; wasC = c; hideTip();
+    if(!c && FINE.matches){
+      var sb = D.getElementById('sidebar'); if(!sb) return;
+      var items = Array.prototype.slice.call(sb.querySelectorAll('.zm-section-title, .zm-item, .zm-ghead, .zm-sec')).filter(function(e){ return e.getBoundingClientRect().height > 0; }).slice(0, 12);
+      blurIn(items, { blur:4, rise:0, step:22, dur:300, delay:60 });
+    }
+  }).observe(D.body, { attributes:true, attributeFilter:['class'] });
+
+  /* ── 5 · PC rail: a name tag next to the icon you point at ── */
+  var tip = null, tipFor = null;
+  function hideTip(){
+    if(!tip || !tip.classList.contains('on')) return;
+    tip.classList.remove('on'); tipFor = null;
+  }
+  function showTip(el){
+    if(!FINE.matches || !D.body.classList.contains('sb-collapsed')) return;
+    var lab = el.getAttribute('data-tip') || el.getAttribute('aria-label') || '';
+    if(!lab){ var s = el.querySelector('.zm-label, .zm-text'); lab = ((s && s.textContent.trim()) ? s.textContent : el.textContent).replace(/\s+/g, ' ').trim(); }
+    if(!lab) return;
+    if(D.querySelector('.zsb-flyout.open, .zsb-flyout[style*="block"]')) return;   // the group flyout says it already
+    if(!tip){ tip = D.createElement('div'); tip.id = 'm53-tip'; tip.setAttribute('aria-hidden', 'true'); D.body.appendChild(tip); }
+    var r = el.getBoundingClientRect();
+    tip.textContent = lab.slice(0, 40);
+    tip.style.left = Math.round(r.right + 10) + 'px'; tip.style.top = Math.round(r.top + r.height / 2) + 'px';
+    tipFor = el;
+    if(!tip.classList.contains('on')){ tip.classList.add('on'); }
+  }
+  D.addEventListener('pointerover', function(e){
+    if(e.pointerType !== 'mouse') return;
+    var el = e.target.closest && e.target.closest('#sidebar .zm-item, #sidebar .zm-ghead, #sidebar .zm-subitem');
+    if(!el){ if(tipFor && !(e.target.closest && e.target.closest('#m53-tip'))) hideTip(); return; }
+    if(el !== tipFor) showTip(el);
+  }, true);
+  D.addEventListener('pointerdown', hideTip, true);
+  window.addEventListener('scroll', hideTip, true);
+})();
+</script>
 </body>
 </html>
