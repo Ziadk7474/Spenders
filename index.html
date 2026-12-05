@@ -23866,7 +23866,7 @@ AMCViewport.onSettle(function(){
   var hudT = 0;
   function hud(text){
     /* (Dec 4) the Purchase / Sales switch shows in the island like every other notice */
-    if(window.AMIsland){ AMIsland.show({ type:'info', icon:'swap', title:text, text:mode() === 'sales' ? 'Invoices, customers and money in' : 'Bills, suppliers and payments', duration:1600, tag:'mode' }); return; }
+    if(window.AMIsland){ AMIsland.show({ type:'info', icon:'swap', title:text, duration:1400, tag:'mode' }); return; }
     var h = $('m8-hud');
     if(!h){ h = document.createElement('div'); h.id = 'm8-hud'; h.setAttribute('role','status'); h.setAttribute('aria-live','polite'); document.body.appendChild(h); }
     h.innerHTML = '<span class="m8-hud-dot '+(mode()==='sales'?'s':'p')+'"></span>'+esc(text);
@@ -36043,6 +36043,12 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ justify-content:space-
 html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-kw{ display:flex; align-items:center; gap:7px; }
 html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-ttl{ color:#111; }
 html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ color:rgba(0,0,0,.5); }
+/* (Dec 5, v4) cards read like iPhone notifications: left-aligned */
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-in.m41-kc .m41-body, html:not(#_#_#_#_) body:not(#_#_#_#_) #m41-m .m41-body{ text-align:left; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-ttl{ text-wrap:pretty; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-tb{ gap:3px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-kt{ font-size:14px; font-weight:650; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
 </style>
 <script id="m41-js">
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -36266,7 +36272,9 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
     return best;
   }
   function rowW(t, n, bw){
-    if(G.cam){ var b = share(t, n, bw); return { w:Math.ceil(2 * (b.m + PAD) + G.hd + 2 * GAP), sp:b }; }
+    /* (Dec 5, v4) with a camera, a short notice is like an iPhone's compact island: the icon on the
+       left of the camera, the words together on the right (no more "Choose ● a party") */
+    if(G.cam){ var Rw = (n > 0 ? runW(t, 0, n) : 0) + (bw ? (n > 0 ? 8 : 0) + bw : 0); var m = Math.max(ICW, Rw); return { w:Math.ceil(2 * (m + PAD) + G.hd + 2 * GAP), sp:{ i:0, sk:0, L:ICW, R:Rw, m:m } }; }
     return { w:Math.ceil(PAD * 2 + ICW + (n ? ICG + runW(t, 0, n) : 0) + (bw ? 8 + bw : 0)), sp:null };
   }
   function maxW(){
@@ -36302,8 +36310,19 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
         if(body.length) return { head:head, body:body, dim:true };
       }
     }
-    var T = { error:'Check this', warn:'Heads up', warning:'Heads up', info:'Note', load:'Working' }[it.type] || 'Done';
-    return { head:wordToks(T), body:all, dim:false };
+    /* nothing to split: the whole message is the title */
+    return { head:all, body:null, dim:false };
+  }
+  /* "INV-1060 — AED 4,436.00" → the amount goes to the right of the top row */
+  function moneyOut(pr){
+    var b = pr && pr.body; if(!b || b.length < 2 || pr.meta) return pr;
+    var n = b.length, num = b[n - 1], cur = b[n - 2];
+    if(!(num.t && /^[\d,]+\.\d{2}$/.test(num.t))) return pr;
+    if(!((cur.t && /^(AED|Dhs?)$/i.test(cur.t)) || cur.el)) return pr;
+    var rest = sl(b, 0, n - 2);
+    while(rest.length && rest[rest.length - 1].t && /^[—–·\-:|,]+$/.test(rest[rest.length - 1].t)) rest = sl(rest, 0, rest.length - 1);
+    pr.meta = 'AED ' + num.t; pr.body = rest.length ? rest : null;
+    return pr;
   }
   function bodyNode(bt, w, acts, dim, tt){
     var body = D.createElement('div'); body.className = 'm41-body';
@@ -36327,18 +36346,21 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
     if(!it.title && acts.length <= 1 && !titleOnly){
       var all = toks(nodesOf(it)), bw = acts.length === 1 ? btnW(acts[0].label) : 0;
       var r1 = rowW(all, all.length, bw);
-      if(r1.w <= mw) return { kind:'pill', x:g.hx - r1.w / 2, y:g.top, w:r1.w, h:g.H, r:g.H / 2, t:all, n:all.length, sp:r1.sp, bw:bw, acts:acts };
+      if(r1.w <= Math.min(mw, 480)) return { kind:'pill', x:g.hx - r1.w / 2, y:g.top, w:r1.w, h:g.H, r:g.H / 2, t:all, n:all.length, sp:r1.sp, bw:bw, acts:acts };
     }
     /* 2 · title in the pill row, details underneath */
-    var pr = it.__parts || (it.__parts = parts(it));
+    var pr = it.__parts || (it.__parts = moneyOut(parts(it)));
     var head = pr.head, k = head.length;
     var capW = Math.min(mw, g.cam ? 380 : 400);
-    /* (Dec 5) A long title used to be squeezed around the camera: it split in odd places
-       ("14 cheques need | attention · AED 70,844.00") and ran past the edge. Now, when the title does
-       not fit beside the camera, or the notice carries a value (an amount), the camera row shows only
-       the kind of notice on the left and the value on the right, and the full title sits underneath
-       on its own line, in bold, above the details. Nothing is ever cut. */
-    var kick = !titleOnly && (!!pr.meta || rowW(head, k, 0).w > capW);
+    /* (Dec 5, v4 — after Ziad's iPhone screenshots and the dynaura video)
+       · Short notices stay a slim pill: icon and words beside the camera.
+       · Anything longer is a card, laid out like an iPhone notification: everything LEFT-aligned.
+         Top row: icon + title on the left, the value (an amount) or "now" on the right. With a camera
+         in the middle, the top row holds only the icon and the kind of notice ("Cheques", "Done")
+         and the full title starts the text below it. Then the details, then the buttons full width.
+       · Cards are one width (nearly the screen on phones), so they all line up the same way. */
+    var bare = !pr.body && !acts.length && !pr.meta;          /* a title alone: a pill when it fits */
+    var kick = !titleOnly && (bare ? rowW(head, k, 0).w > mw : (!!pr.meta || g.cam || rowW(head, k, 0).w > capW));
     if(!kick){
       while(k > 1 && rowW(head, k, 0).w > mw) k--;
       var r = rowW(head, k, 0);
@@ -36348,24 +36370,20 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
     }
     var bt = pr.body;
     if(bt && bt.length && bt[0].t){ bt = sl(bt, 0); bt[0] = { t:cap(bt[0].t), w:bt[0].w }; }
-    var tt = null, kt = null, mt = null, rw;
-    if(kick){
-      tt = head;
-      kt = wordToks(pr.kick || KICK[it.icon] || KICK[it.type] || 'Note');
-      mt = wordToks(pr.meta || 'now');
-      var Lw = ICW + ICG + runW(kt, 0, kt.length), Rw = runW(mt, 0, mt.length);
-      rw = g.cam ? Math.ceil(2 * (Math.max(Lw, Rw) + PAD) + g.hd + 2 * GAP) : Math.ceil(2 * PAD + Lw + 18 + Rw);
-    } else rw = r.w;
-    /* the card is only as wide as its words need (no empty sides), within limits */
-    var nb = bodyNode(bt, 0, [], pr.dim, tt); nb.style.width = 'max-content'; nb.style.maxWidth = (capW - 2 * PAD) + 'px';
-    meas.appendChild(nb); var nat = Math.ceil(nb.getBoundingClientRect().width); meas.removeChild(nb);
-    var cw = Math.min(mw, Math.max(rw, Math.min(capW, Math.max(nat + 2 * PAD + 8, acts.length ? 260 : 170))));
-    var body = bodyNode(bt, cw - 2 * PAD, acts, pr.dim, tt);
-    meas.appendChild(body); var bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body);
-    var h = g.H + bh + (kick ? 16 : 14);
+    var cw = capW;
+    var mt = wordToks(pr.meta || 'now'), Rw = runW(mt, 0, mt.length), tt = null, kt;
+    /* no camera: the title itself sits in the top row when it fits there */
+    var inRow = !g.cam && (ICW + ICG + runW(head, 0, head.length) + 18 + Rw + 2 * PAD) <= cw;
+    if(inRow){ kt = head; }
+    else { kt = wordToks(pr.kick || 'am. nexus'); tt = head; }   /* like iOS: the app's name, unless the notice names its kind */
+    if(g.cam){ var Lw = ICW + ICG + runW(kt, 0, kt.length); cw = Math.min(mw, Math.max(cw, Math.ceil(2 * (Math.max(Lw, Rw) + PAD) + g.hd + 2 * GAP))); }
+    var body = (bt && bt.length) || tt || acts.length ? bodyNode(bt, cw - 2 * PAD, acts, pr.dim, tt) : null;
+    var bh = 0;
+    if(body){ meas.appendChild(body); bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body); }
+    var h = g.H + bh + (body ? 14 : 0);
     var x = g.hx - cw / 2; if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - cw, x));
-    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(26, h / 2), t:head, n:k, sp:kick ? null : r.sp, bw:0, acts:[], body:body,
-             kick:kick, kt:kt, mt:mt, mdim:!pr.meta };
+    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(26, h / 2), t:head, n:k, sp:null, bw:0, acts:[], body:body,
+             kick:true, kt:kt, mt:mt, mdim:!pr.meta, ktb:inRow };
   }
   var KICK = { bell:'Reminder', sync:'Not sent', swap:'Mode', warn:'Heads up', err:'Error', error:'Error', ok:'Done', info:'Note', wifioff:'Offline',
                del:'Deleted', copy:'Copied', down:'Saved', up:'Restored', load:'Working', success:'Done', warning:'Heads up' };
@@ -36377,12 +36395,13 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
     var btn = null;
     if(lo.bw){ btn = D.createElement('button'); btn.type = 'button'; btn.className = 'm41-cb'; btn.textContent = lo.acts[0].label; btn.dataset.a = 0; }
     if(lo.kick){
-      var kl = runNode(lo.kt, 0, lo.kt.length), km = runNode(lo.mt, 0, lo.mt.length, 'm41-tx m41-mt' + (lo.mdim ? ' dim' : ''));
+      var kl = runNode(lo.kt, 0, lo.kt.length, 'm41-tx' + (lo.ktb ? ' m41-kt' : '')), km = runNode(lo.mt, 0, lo.mt.length, 'm41-tx m41-mt' + (lo.mdim ? ' dim' : ''));
       if(g.cam){
         var kx = g.hx - lo.x;
-        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px';
+        /* left-aligned like iOS: the kind starts at the card's left edge, the value ends at the right edge */
+        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.left = PAD + 'px'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px'; KL.style.justifyContent = 'flex-start';
         KL.appendChild(ic); KL.appendChild(kl);
-        var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px';
+        var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px'; KR.style.right = PAD + 'px'; KR.style.justifyContent = 'flex-end';
         KR.appendChild(km);
         row.appendChild(KL); row.appendChild(KR);
       } else {
@@ -36392,7 +36411,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
       }
     } else if(g.cam){
       var cx = g.hx - lo.x, i = lo.sp.i;
-      var L = D.createElement('div'); L.className = 'm41-side l'; L.style.right = (lo.w - (cx - g.hd / 2 - GAP)) + 'px';
+      var L = D.createElement('div'); L.className = 'm41-side l'; L.style.right = (lo.w - (cx - g.hd / 2 - GAP)) + 'px'; L.style.left = PAD + 'px'; L.style.justifyContent = 'flex-start';
       L.appendChild(ic); if(i > 0) L.appendChild(runNode(lo.t, 0, i));
       var R = D.createElement('div'); R.className = 'm41-side r'; R.style.left = (cx + g.hd / 2 + GAP) + 'px';
       var i2 = i + (lo.sp.sk || 0);
@@ -36404,7 +36423,7 @@ html.am-black:not(#_#_#_#_) body:not(#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ co
       row.appendChild(M);
     }
     c.appendChild(row);
-    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = PAD + 'px'; bd.style.top = g.H + 'px'; c.appendChild(bd); }
+    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = PAD + 'px'; bd.style.top = (g.H + (lo.kick ? 2 : 0)) + 'px'; c.appendChild(bd); }
     return c;
   }
 
