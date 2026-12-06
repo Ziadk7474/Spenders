@@ -31620,12 +31620,119 @@ AMCViewport.onSettle(function(){
     var rim = enc(off, mx), mg = m > 0 ? enc(mag, mm) : null;
     return { map:rim.url, scale:rim.S, magMap:mg && mg.url, magScale:mg && mg.S, spec:'url(' + sc.toDataURL() + ')', TW:TW, TH:TH, emask:emask };
   }
+  /* ══ (Dec 6) LIQUID GLASS v3 OPTICS — ported from github.com/HM-dev3/liquid-glass (MIT), preset "iOS Bubble"
+     The repo draws its glass in WebGL over its own painted background; a web app can't hand the page
+     behind it to WebGL, so the same per-pixel maths is worked out here once per size and fed to the
+     SVG filter (Chrome bends the real page behind it) and to a light image:
+     · the surface: a rounded bevel (edge distance → slope → normal), steeper for drops and knobs;
+     · Snell's law: each ray bends by refract(view, normal, 1 / IOR); red, green and blue use slightly
+       different IORs (chromatic dispersion), so the rim splits into a thin rainbow;
+     · the middle is pulled inward (lens zoom) — things under the glass look a little bigger;
+     · light: Fresnel glow growing towards the edge, two Blinn–Phong highlights from the light
+       direction (azimuth 300°, elevation 38°), a hairline rim, and for drops the two meniscus rings
+       and the caustic arc of a water drop. */
+  var P3 = { ior:1.72, thickness:32, bevel:0.92, dispersion:0.72, lensZoom:1.32, specular:0.36, fresnel:0.42, caustic:1.15, rim:0.6, az:300, el:38 };
+  function ssm(a, b, v){ v = (v - a) / (b - a); v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
+  function rfr(nx, ny, nz, eta){            /* refract(-V, N, eta) with V = (0,0,1): returns the x,y of the bent ray */
+    var c = nz, k = 1 - eta * eta * (1 - c * c);
+    if(k < 0) return [0, 0];
+    var f = eta * c - Math.sqrt(k); return [f * nx, f * ny];
+  }
+  function surf(px, py, hx, hy, rr, bevelPx, drop){
+    var d = sdf(px, py, hx, hy, rr), e = Math.max(0, Math.min(1, -d / bevelPx));
+    var gx = sdf(px + 0.5, py, hx, hy, rr) - sdf(px - 0.5, py, hx, hy, rr), gy = sdf(px, py + 0.5, hx, hy, rr) - sdf(px, py - 0.5, hx, hy, rr);
+    var gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl;
+    var fade = 1 - ssm(0.65, 1, e), slope = Math.pow(1 - e, drop ? 1.12 : 1.35) * fade * (drop ? 0.94 : 0.9);
+    var nz = Math.sqrt(Math.max(0.08, 1 - slope * slope)), nx = gx * slope, ny = gy * slope, nl = Math.hypot(nx, ny, nz);
+    return { d:d, e:e, nx:nx / nl, ny:ny / nl, nz:nz / nl };
+  }
+  /* the light image (white, alpha = how much light) — also used alone by the tab bar, its drop and the switches */
+  var LC = {};
+  function light3(w, h, r, drop, M, res, shade){
+    w = Math.round(w); h = Math.round(h); M = M || 0; res = res || 1;
+    var key = [w, h, Math.round(r), drop ? 1 : 0, M, res, shade ? 1 : 0].join('_'); if(LC[key]) return LC[key];
+    var TW = w + 2 * M, TH = h + 2 * M, cw = Math.round(TW * res), ch = Math.round(TH * res), hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy);
+    var bevelPx = 5 + (Math.min(26, Math.min(w, h) * 0.44) - 5) * P3.bevel;
+    var az = P3.az * Math.PI / 180, el = P3.el * Math.PI / 180;
+    /* light from the top left, like the rest of the app */
+    var L1 = [-Math.abs(Math.cos(az)) * Math.cos(el), -Math.abs(Math.sin(az)) * Math.cos(el), Math.sin(el)], ln = Math.hypot(L1[0], L1[1], L1[2]); L1 = [L1[0] / ln, L1[1] / ln, L1[2] / ln];
+    var H1 = [L1[0], L1[1], L1[2] + 1], h1 = Math.hypot(H1[0], H1[1], H1[2]); H1 = [H1[0] / h1, H1[1] / h1, H1[2] / h1];
+    var L2 = [-L1[0], -L1[1], L1[2] * 0.75], l2 = Math.hypot(L2[0], L2[1], L2[2]); L2 = [L2[0] / l2, L2[1] / l2, L2[2] / l2];
+    var H2 = [L2[0], L2[1], L2[2] + 1], h2 = Math.hypot(H2[0], H2[1], H2[2]); H2 = [H2[0] / h2, H2[1] / h2, H2[2] / h2];
+    var lxy = Math.hypot(L1[0], L1[1]) || 1, CA = [-L1[0], -L1[1], 0.45], ca = Math.hypot(CA[0], CA[1], CA[2]); CA = [CA[0] / ca, CA[1] / ca, CA[2] / ca];
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    var g = c.getContext('2d'), id = g.createImageData(cw, ch), dd = id.data;
+    var fr = P3.fresnel, sp = P3.specular, rim = P3.rim;
+    for(var j = 0; j < ch; j++) for(var i = 0; i < cw; i++){
+      var px = (i + 0.5) / res - TW / 2, py = (j + 0.5) / res - TH / 2;
+      var s0 = surf(px, py, hx, hy, rr, bevelPx, drop); if(s0.d > 0.75) continue;
+      var aa = s0.d > -0.75 ? (0.75 - s0.d) / 1.5 : 1;
+      var N = [s0.nx, s0.ny, s0.nz], e = s0.e;
+      var fres = Math.pow(1 - Math.max(N[2], 0), 3) * fr;
+      var s1 = Math.pow(Math.max(N[0] * H1[0] + N[1] * H1[1] + N[2] * H1[2], 0), drop ? 64 : 84) * 1.05 * sp;
+      var s2 = Math.pow(Math.max(N[0] * H2[0] + N[1] * H2[1] + N[2] * H2[2], 0), 34) * 0.30 * sp;
+      var hair = ssm(0.09, 0, Math.abs(e - 0.045));
+      var bias = Math.max(0.22, Math.min(1.15, (N[0] * L1[0] + N[1] * L1[1]) / lxy * 0.5 + 0.55));
+      var a;
+      if(shade){
+        /* light mode: the glass is thick, so it darkens a little just inside the rim (the repo's edge shade) */
+        a = Math.pow(1 - e, 2.2) * (drop ? 0.16 : 0.10) * (1 - 0.6 * Math.max(0, bias - 0.55)) * (1 - hair * 0.7);
+        a = Math.min(1, a) * aa;
+        var q0 = (j * cw + i) * 4; dd[q0] = 20; dd[q0 + 1] = 24; dd[q0 + 2] = 40; dd[q0 + 3] = Math.round(a * 255);
+        continue;
+      }
+      if(drop){
+        var om = ssm(0.08, 0, Math.abs(e - 0.06)), im = ssm(0.11, 0, Math.abs(e - 0.26));
+        var cau = Math.pow(Math.max(N[0] * CA[0] + N[1] * CA[1] + N[2] * CA[2], 0), 6) * (1 - e);
+        a = (om * 0.44 + im * 0.24) * fr + fres * 0.5 + s1 * 1.2 + s2 * 0.5 + hair * bias * rim * 0.55 + cau * 0.28 * P3.caustic * 0.5;
+      } else {
+        a = fres * 0.55 + s1 + s2 + hair * bias * rim * 0.48;
+      }
+      a = Math.min(1, a) * aa;
+      var q = (j * cw + i) * 4; dd[q] = 255; dd[q + 1] = 255; dd[q + 2] = 255; dd[q + 3] = Math.round(a * 255);
+    }
+    g.putImageData(id, 0, 0);
+    return (LC[key] = 'url(' + c.toDataURL() + ')');
+  }
+  function build3(w, h, r, o){
+    var M = o.M || 0, res = o.res || 1, TW = w + 2 * M, TH = h + 2 * M;
+    var cw = Math.round(TW * res), ch = Math.round(TH * res), hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy), drop = o.drop !== false;
+    var bevelPx = 5 + (Math.min(26, Math.min(w, h) * 0.44) - 5) * P3.bevel;
+    var eta = 1 / P3.ior, dsp = P3.dispersion * 0.055, etaR = 1 / Math.max(1.01, P3.ior - dsp), etaB = 1 / Math.max(1.01, P3.ior + dsp);
+    /* screen-space strength: the repo's 0.068 × thickness/16 of the screen, on a phone-sized screen */
+    var S = Math.min(0.068 * (P3.thickness / 16) * (o.span || 420), Math.min(w, h) * 0.5, 30);
+    var pull = Math.max(0, Math.min(0.16, ((o.mag || P3.lensZoom) - 1) * 0.24));
+    var off = new Float32Array(cw * ch * 2), mag = new Float32Array(cw * ch * 2), mx = 0.01, mm = 0.01;
+    for(var j = 0; j < ch; j++) for(var i = 0; i < cw; i++){
+      var px = (i + 0.5) / res - TW / 2, py = (j + 0.5) / res - TH / 2;
+      var s0 = surf(px, py, hx, hy, rr, bevelPx, drop); if(s0.d > 0.75) continue;
+      var q = j * cw + i;
+      var k = -pull * (1 - s0.e * 0.38), gx = px * k, gy = py * k; mag[q * 2] = gx; mag[q * 2 + 1] = gy;
+      if(Math.abs(gx) > mm) mm = Math.abs(gx); if(Math.abs(gy) > mm) mm = Math.abs(gy);
+      var t = rfr(s0.nx, s0.ny, s0.nz, eta), ox = t[0] * S, oy = t[1] * S;
+      off[q * 2] = ox; off[q * 2 + 1] = oy;
+      if(Math.abs(ox) > mx) mx = Math.abs(ox); if(Math.abs(oy) > mx) mx = Math.abs(oy);
+    }
+    /* how much more (blue) or less (red) the colours bend than green, measured on a typical rim slope */
+    var tn = Math.sqrt(1 - 0.55 * 0.55), g0 = rfr(0.55, 0, tn, eta)[0] || -1e-6, cr = rfr(0.55, 0, tn, etaR)[0] / g0, cb = rfr(0.55, 0, tn, etaB)[0] / g0;
+    function enc(a, m){
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var g = c.getContext('2d'), id = g.createImageData(cw, ch), dd = id.data, Sc = m * 2 + 2;
+      for(var z = 0, y4 = 0; z < cw * ch; z++, y4 += 4){
+        dd[y4] = Math.round(255 * (0.5 + a[z * 2] / Sc)); dd[y4 + 1] = 128;
+        dd[y4 + 2] = Math.round(255 * (0.5 + a[z * 2 + 1] / Sc)); dd[y4 + 3] = 255;
+      }
+      g.putImageData(id, 0, 0); return { url:c.toDataURL(), S:Sc };
+    }
+    var rim = enc(off, mx), mg = pull > 0 ? enc(mag, mm) : null;
+    return { map:rim.url, scale:rim.S, magMap:mg && mg.url, magScale:mg && mg.S, spec:light3(w, h, r, drop, M, res), TW:TW, TH:TH, emask:null, sc:[cr, 1, cb] };
+  }
   function glass(w, h, r, o){
     w = Math.max(6, Math.round(w)); h = Math.max(6, Math.round(h)); r = Math.round(r);
     o = Object.assign({ M:0, out:false, mag:1, A:8, B:12, k:2.4, chroma:0.08, res:1, light:1, blur:0, sat:1.5, bright:1.03 }, o || {});
     var key = [w, h, r, o.M, o.out, o.mag, o.A, o.B, o.k, o.chroma, o.res, o.light, o.blur, o.sat, o.bright, o.soft, o.eb, o.ez].join('_');
     if(cache[key]) return cache[key];
-    var g = build(w, h, r, o), f = null, id = 'm23g' + (++n);
+    var g = o.v2 ? build(w, h, r, o) : build3(w, h, r, o), f = null, id = 'm23g' + (++n);
     if(ok){
       f = el('filter', { id:id, x:'0', y:'0', width:'100%', height:'100%', 'color-interpolation-filters':'sRGB' });
       f.appendChild(el('feImage', { href:g.map, x:'0', y:'0', width:String(g.TW), height:String(g.TH), preserveAspectRatio:'none', result:'map' }));
@@ -31636,7 +31743,7 @@ AMCViewport.onSettle(function(){
         src = 'mg';
       }
       var keep = ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'];
-      var sc = [1 + o.chroma, 1, 1 - o.chroma];
+      var sc = g.sc || [1 + o.chroma, 1, 1 - o.chroma];
       for(var i = 0; i < 3; i++){
         f.appendChild(el('feDisplacementMap', { 'in':src, in2:'map', scale:(g.scale * sc[i]).toFixed(2), xChannelSelector:'R', yChannelSelector:'B', result:'d' + i }));
         f.appendChild(el('feColorMatrix', { 'in':'d' + i, type:'matrix', values:keep[i], result:'c' + i }));
@@ -31658,7 +31765,7 @@ AMCViewport.onSettle(function(){
     return (cache[key] = { filter:bf, spec:g.spec, TW:g.TW, TH:g.TH, M:o.M });
   }
   function setBF(node, v){ node.style.setProperty('backdrop-filter', v, 'important'); node.style.setProperty('-webkit-backdrop-filter', v, 'important'); }
-  window.M23LG = { ok:ok, glass:glass, setBF:setBF,
+  window.M23LG = { ok:ok, glass:glass, setBF:setBF, light:light3, P3:P3,
     mark:function(){ document.body.classList.add(ok ? 'm23-lg' : 'm23-nolg'); } };
 })();
 
@@ -36988,6 +37095,92 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
   }, true);
   D.addEventListener('pointerdown', hideTip, true);
   window.addEventListener('scroll', hideTip, true);
+})();
+</script>
+<style id="m54-css">
+/* ══ M54 · LIQUID GLASS LIGHT (Dec 6) — the light of github.com/HM-dev3/liquid-glass "iOS Bubble"
+   on the glass the app already has: the tab bar and its drop, the + button, the Purchase / Sales
+   style switches and the on / off switch knobs. The light images are worked out by M23LG.light()
+   with the repo's maths (Fresnel edge glow, two highlights, hairline rim, water-drop rings). */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m35-lens, .m45-lens) > i.m54-l{ position:absolute; inset:0; display:block; border-radius:inherit; pointer-events:none;
+  background:var(--m54-l, none); background-size:100% 100%; background-repeat:no-repeat; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) :is(#m35-lens, .m45-lens) > i.m54-l{ opacity:.8; background-size:100% 100%, 0 0; }
+/* the old painted shine steps back: the new light does that job now */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens .m35-gl, html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m45-lens .m45-gl{ opacity:.35 !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens .m35-ring, html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m45-lens .m45-ring{ opacity:.5 !important; }
+/* tab bar and + button: a thin glass rim with light from the top left; in light mode a faint shade at the edge (as in the repo) */
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) #m10-dock .m10-bar::after,
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) #m10-dock .m10-plus::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
+  background:var(--m54-l, none); background-size:100% 100%; background-repeat:no-repeat; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05); }
+html:not(#_#_#_#_#_#_) body.m54-on.dark-mode:not(#_#_#_#_#_#_) #m10-dock .m10-bar::after,
+html:not(#_#_#_#_#_#_) body.m54-on.dark-mode:not(#_#_#_#_#_#_) #m10-dock .m10-plus::after{ opacity:.7; box-shadow:none; background-size:100% 100%, 0 0; }
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) #m10-dock .m10-plus{ position:relative; }
+/* on / off switches: the swollen knob gets the same water-drop light */
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) .m22-sw.m23-lens > i,
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) .ios-tgl-track.m23-lens:not(:is(#page-search, #page-urdu-stmt, .m15-stmt) .ios-tgl-track) .ios-tgl-knob{
+  background:var(--m54-knob) 0 0/100% 100% no-repeat, var(--m54-knob-s) 0 0/100% 100% no-repeat, radial-gradient(ellipse 30% 26% at 72% 92%, rgba(255,255,255,.3), transparent 70%), rgba(255,255,255,.12) !important;
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75), inset 8px 0 10px -7px rgba(40,150,255,.6), inset -8px 0 10px -7px rgba(255,55,160,.55), inset 0 7px 9px -7px rgba(110,240,255,.45), inset 0 -7px 9px -7px rgba(255,190,70,.4), 0 0 0 .5px rgba(0,0,0,.08), 0 10px 20px -8px rgba(15,18,35,.32) !important; }
+html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) .m10-sw.m23-lens::after{
+  background:var(--m54-knob) 0 0/100% 100% no-repeat, var(--m54-knob-s) 0 0/100% 100% no-repeat, rgba(255,255,255,.12) !important;
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75), inset 7px 0 9px -7px rgba(40,150,255,.6), inset -7px 0 9px -7px rgba(255,55,160,.55), 0 8px 18px -8px rgba(15,18,35,.32) !important; }
+@media print{ html body #m10-dock .m10-bar::after{ display:none !important; } }
+</style>
+<script id="m54-js">
+/* ══ M54 · LIQUID GLASS LIGHT (Dec 6) — see the note in m54-css. Presentation only. */
+(function(){
+  'use strict';
+  var LG = window.M23LG; if(!LG || !LG.light) return;
+  var B = document.body; B.classList.add('m54-on');
+  /* one light per size, worked out when it is first needed (a few ms), then reused */
+  function put(el, w, h, r, drop, name){
+    w = Math.round(w / 2) * 2; h = Math.round(h / 2) * 2; if(w < 8 || h < 8) return;
+    /* a drop changes size all the time: the light is stretched to fit, and only worked out again
+       when the shape is clearly different (it costs a few ms) */
+    var o = el.__m54s || (drop ? [96, 72] : null);
+    if(o && drop && Math.abs(w / h - o[0] / o[1]) / (o[0] / o[1]) < 0.18 && Math.abs(h - o[1]) / o[1] < 0.3){
+      if(!el.__m54s){ el.__m54s = o; el.style.setProperty(name || '--m54-l', LG.light(96, 72, 36, true, 0, 1) + ', ' + LG.light(96, 72, 36, true, 0, 1, true)); }
+      return;
+    }
+    var k = w + 'x' + h + (drop ? 'd' : ''); if(el.__m54 === k) return; el.__m54 = k; el.__m54s = [w, h];
+    r = Math.min(r, h / 2, w / 2);
+    el.style.setProperty(name || '--m54-l', LG.light(w, h, r, drop, 0, 1) + ', ' + LG.light(w, h, r, drop, 0, 1, true));
+  }
+  /* the switch knobs: one water drop, stretched to the knob */
+  B.style.setProperty('--m54-knob', LG.light(46, 36, 18, true, 0, 2));
+  B.style.setProperty('--m54-knob-s', LG.light(46, 36, 18, true, 0, 2, true));
+  /* tab bar and + button */
+  function bar(){
+    var b = document.getElementById('m10-bar'); if(b && b.offsetWidth) put(b, b.offsetWidth, b.offsetHeight, b.offsetHeight / 2, false);
+    var p = document.querySelector('#m10-dock .m10-plus'); if(p && p.offsetWidth) put(p, p.offsetWidth, p.offsetHeight, p.offsetHeight / 2, false);
+  }
+  var ro = window.ResizeObserver ? new ResizeObserver(function(){ requestAnimationFrame(bar); }) : null, seen = null;
+  function watchBar(){ var b = document.getElementById('m10-bar'); if(b && b !== seen && ro){ seen = b; ro.observe(b); } bar(); }
+  /* the drops: add the light layer, and size its light once the drop has risen */
+  function layer(lens){
+    if(!lens) return null;
+    var l = lens.querySelector(':scope > .m54-l');
+    if(!l){ l = document.createElement('i'); l.className = 'm54-l'; var ring = lens.querySelector(':scope > .m35-ring, :scope > .m45-ring'); lens.insertBefore(l, ring || null); }
+    return lens;
+  }
+  function sizeDrop(lens){
+    var w = parseFloat(lens.style.width), h = parseFloat(lens.style.height);
+    if(w && h && lens.style.visibility !== 'hidden') put(lens, w, h, h / 2, true);
+  }
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target; if(!t || !t.closest) return;
+    if(!t.closest('#m10-bar, .m22-glide, .m8-switch, [role="tablist"]')) return;
+    var n = 0;
+    (function look(){
+      [document.getElementById('m35-lens'), document.querySelector('.m45-lens')].forEach(function(L){ if(layer(L)) sizeDrop(L); });
+      if(++n < 14) requestAnimationFrame(look);
+    })();
+  }, true);
+  watchBar();
+  /* work out the usual drop light while the phone is idle, so the first touch has nothing to do */
+  (window.requestIdleCallback || function(f){ return setTimeout(f, 1200); })(function(){ LG.light(96, 72, 36, true, 0, 1); LG.light(96, 72, 36, true, 0, 1, true); });
+  if(document.readyState !== 'complete') window.addEventListener('load', watchBar);
+  /* the bar is built after sign-in: look for it a few times */
+  var tries = 0, iv = setInterval(function(){ watchBar(); if(seen || ++tries > 40) clearInterval(iv); }, 500);
 })();
 </script>
 </body>
