@@ -14236,7 +14236,21 @@ function _refreshCurrentPageNow() {
   else if(id==='parties') renderPartySummary();
   else if(id==='cheques') renderCheques();
   else if(id==='entry') reapplyEntryAutofill();
+  /* (Dec 7) a statement on screen follows new and edited bills / payments too (it used to stay old
+     until "Show statement" was pressed again) — same place on the page */
+  else if(id==='search' || id==='urdu-stmt') _stmtRefresh(id);
 }
+function _stmtRefresh(id){
+  try{
+    const sc = document.getElementById('app-scroll'), y = sc ? sc.scrollTop : 0, wy = window.scrollY;
+    if(id==='search'){ const a = document.getElementById('statement-area'); if(a && a.style.display !== 'none' && a.style.display !== '') runSearch(); }
+    else { const a = document.getElementById('ur-stmt-area'); if(a && a.style.display === 'block' && document.getElementById('ur-party').value) runUrduStmt(); }
+    if(sc) sc.scrollTop = y; if(wy) window.scrollTo(0, wy);
+  }catch(e){ console.error('[stmt refresh]', e); }
+}
+/* (Dec 7) a statement opened for a party from elsewhere starts without the last search's
+   invoice no. / PO / keyword / item filters (they hid that party's rows) */
+function _stmtFresh(){ ['s-inv','s-vehicle','s-keyword','s-desc'].forEach(id => { const e = document.getElementById(id); if(e && e.value){ e.value = ''; e.dispatchEvent(new Event('input', { bubbles:true })); } }); }
 
 // ═══════════════════════════════════════════════════════════
 // PURCHASE / SALES MODE TOGGLE
@@ -15729,7 +15743,7 @@ function viewParty() {
   const party = document.getElementById('e-party').value;
   if(!party) { toast('Choose a party first', 'error'); return; }
   document.getElementById('s-party').value = party;
-  showPage('search'); runSearch();
+  _stmtFresh(); showPage('search'); runSearch();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -16110,6 +16124,9 @@ function buildLedger(party, from, to, monthVal){
 function fmtBal(n){ return (n < -0.005) ? (fmt(Math.abs(n)) + ' CR') : fmt(n); }
 
 function runSearch() {
+  /* (Dec 7) From after To: swap them, instead of a statement that makes no sense */
+  { const f = document.getElementById('s-from'), t = document.getElementById('s-to');
+    if(f && t && f.value && t.value && f.value > t.value){ const x = f.value; f.value = t.value; t.value = x; } }
   const _salesMode = DB.mode === 'sales';
   _renderStmtTableHead(_salesMode);
   const party   = document.getElementById('s-party').value;
@@ -17967,7 +17984,7 @@ function renderPartySummary() {
 
 function searchParty(party) {
   document.getElementById('s-party').value = party;
-  showPage('search'); runSearch();
+  _stmtFresh(); showPage('search'); runSearch();
 }
 
 // Safe event delegation for party summary table buttons
@@ -20506,7 +20523,7 @@ function runGlobalSearch(){
 
   box.innerHTML = html || '<div class="gs-empty">No matches'+(dateVal?' for '+fmtDate(dateVal):'')+(q?' &ldquo;'+_gsEsc(q)+'&rdquo;':'')+'</div>';
 }
-function gsearchParty(p){ p=decodeURIComponent(p); closeGlobalSearch(); showPage('search'); var el=document.getElementById('s-party'); if(el) el.value=p; if(typeof runSearch==='function') runSearch(); }
+function gsearchParty(p){ p=decodeURIComponent(p); closeGlobalSearch(); _stmtFresh(); showPage('search'); var el=document.getElementById('s-party'); if(el) el.value=p; if(typeof runSearch==='function') runSearch(); }
 function gsearchInvoice(id){ closeGlobalSearch(); if(typeof viewRecord==='function') viewRecord(id); }
 function gsearchPayment(id){ id=decodeURIComponent(id); closeGlobalSearch(); if(typeof openEditPayment==='function') openEditPayment(id); }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeGlobalSearch(); });
@@ -20820,6 +20837,8 @@ function fmtUr(n) {
 }
 
 function runUrduStmt() {
+  (function(){ var f = document.getElementById('ur-from'), t = document.getElementById('ur-to');
+    if(f && t && f.value && t.value && f.value > t.value){ var x = f.value; f.value = t.value; t.value = x; } })();
   var party    = document.getElementById('ur-party').value;
   var from     = document.getElementById('ur-from').value;
   var to       = document.getElementById('ur-to').value;
@@ -25451,7 +25470,7 @@ AMCViewport.onSettle(function(){
     }
     else if(a === 'pay'){ if(typeof openPaymentModal==='function') openPaymentModal(S.name); }
     else if(a === 'chq'){ if(typeof openChequeModal==='function'){ openChequeModal(); setTimeout(function(){ var p=$('chq-party'); if(p) p.value = S.name; var n=$('chq-no'); if(n) n.focus(); }, 60); } }
-    else if(a === 'stmt'){ navMain(m, 'search'); setTimeout(function(){ var s=$('s-party'); if(s){ s.value = S.name; if(typeof runSearch==='function') runSearch(); } }, 200); }
+    else if(a === 'stmt'){ navMain(m, 'search'); setTimeout(function(){ var s=$('s-party'); if(s){ s.value = S.name; if(typeof _stmtFresh==='function') _stmtFresh(); if(typeof runSearch==='function') runSearch(); } }, 200); }
     else if(a === 'urdu'){ navMain(m, 'urdu-stmt'); setTimeout(function(){ var s=$('ur-party'); if(s){ s.value = S.name; s.dispatchEvent(new Event('change',{bubbles:true})); } }, 260); }
     else if(a === 'share'){
       var txt = shareText();
@@ -29481,6 +29500,10 @@ AMCViewport.onSettle(function(){
 
     /* runs by itself when the party or dates change */
     var go = function(){ clearTimeout(go.t); go.t = setTimeout(function(){ if(($(ids.party) || {}).value) run(); else sync(); }, 160); };
+    /* (Dec 7) a date picked by hand wins over the month: the month box (set by "This month" / "Last month")
+       used to stay filled and override the dates, so "Show statement" kept showing the old month */
+    [ids.from, ids.to].forEach(function(id){ var el = $(id); if(!el) return;
+      ['input', 'change'].forEach(function(ev){ el.addEventListener(ev, function(){ var mo = $(ids.month); if(mo && mo.value){ mo.value = ''; setTimeout(sync, 0); } }); }); });
     [ids.party, ids.from, ids.to].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', go); });
     if(!en){ var um = $(ids.month); if(um) um.addEventListener('change', function(){ $(ids.from).value = ''; $(ids.to).value = ''; go(); }); }
     else { var sm = $(ids.month); if(sm) sm.addEventListener('change', function(){ setTimeout(sync, 0); }); }
@@ -29500,6 +29523,20 @@ AMCViewport.onSettle(function(){
       hint.hidden = shown || emptyOn;
       if(!shown && bar.style.display !== 'none') bar.style.display = 'none';
     }
+    /* (Dec 7) switching Purchase / Sales while a statement is open: each side keeps its own party.
+       The old statement used to stay on screen with an empty party box (the other side's party). */
+    var sideParty = {}, sideShown = {};
+    var note = function(){ var ps = $(ids.party); sideParty[DB.mode] = ps ? ps.value : ''; sideShown[DB.mode] = area.style.display === 'block'; };
+    M8.after(en ? 'runSearch' : 'runUrduStmt', note); M8.after(en ? 'clearSearch' : 'clearUrduStmt', note);
+    var pS0 = $(ids.party); if(pS0) pS0.addEventListener('change', note);
+    M8.after('setAppMode', function(){ setTimeout(function(){
+      var ps = $(ids.party); if(!ps) return;
+      var want = sideParty[DB.mode] || '', has = want && [].some.call(ps.options, function(o){ return o.value === want; });
+      if(has && ps.value !== want) ps.value = want;
+      if(ps.value && (sideShown[DB.mode] || area.style.display === 'block')){ if(M8.page() === (en ? 'search' : 'urdu-stmt')) run(); else { area.style.display = 'none'; bar.style.display = 'none'; } }
+      else { area.style.display = 'none'; bar.style.display = 'none'; var ue = $(ids.empty); if(ue) ue.style.display = en ? 'none' : 'block'; delete pg.dataset.m15ran; }
+      sync();
+    }, 0); });
     new MutationObserver(sync).observe(area, { attributes:true, attributeFilter:['style'] });
     if(emp) new MutationObserver(sync).observe(emp, { attributes:true, attributeFilter:['style'] });
     M8.after(en ? 'clearSearch' : 'clearUrduStmt', function(){ delete pg.dataset.m15ran; setTimeout(sync, 0); });
@@ -37181,6 +37218,130 @@ html:not(#_#_#_#_#_#_) body.m54-on:not(#_#_#_#_#_#_) .m10-sw.m23-lens::after{
   if(document.readyState !== 'complete') window.addEventListener('load', watchBar);
   /* the bar is built after sign-in: look for it a few times */
   var tries = 0, iv = setInterval(function(){ watchBar(); if(seen || ++tries > 40) clearInterval(iv); }, 500);
+})();
+</script>
+<script id="m55-js">
+/* ══ M55 · COME BACK TO WHERE YOU WERE (Dec 7) ══════════════════════════════════════════
+   When you leave the app, Android often closes it in the background to free memory. Coming back
+   from Recents then started it fresh on Home (with the party summary), so the statement you were
+   reading was gone. Now the app notes the page you were on — and for a statement, the party,
+   dates and filters — each time it goes to the background, and when it starts again within 30
+   minutes it opens that page again with the same statement. Opening it later starts on Home. */
+(function(){
+  'use strict';
+  var M8 = window.M8; if(!M8) return;
+  var KEY = 'am_m55_resume', FRESH = 30 * 60 * 1000;
+  var $ = function(id){ return document.getElementById(id); };
+  var OK = ['search', 'urdu-stmt', 'records', 'payments', 'parties', 'cheques', 'reports', 'settings', 'quotation', 'party', 'entry'];
+  var EN = ['s-party', 's-inv', 's-vehicle', 's-from', 's-to', 's-keyword', 's-desc', 's-month'];
+  var UR = ['ur-party', 'ur-from', 'ur-to', 'ur-month'];
+  function val(id){ var e = $(id); return e ? e.value : ''; }
+  function scroller(){ var a = $('app-scroll'); return a && a.scrollHeight > a.clientHeight + 4 ? a : document.scrollingElement; }
+  var restoring = false;
+  function save(){
+    if(restoring) return;
+    try{
+      var pg = M8.page();
+      if(OK.indexOf(pg) < 0){ localStorage.removeItem(KEY); return; }
+      var st = { t:Date.now(), page:pg, mode:DB.mode, y:(scroller() || {}).scrollTop || 0 };
+      if(pg === 'search'){
+        st.f = {}; EN.forEach(function(id){ st.f[id] = val(id); });
+        st.shown = getComputedStyle($('statement-area')).display !== 'none';
+        var ti = $('toggle-include-invoices'); st.inv = !!(ti && ti.checked);
+      } else if(pg === 'urdu-stmt'){
+        st.f = {}; UR.forEach(function(id){ st.f[id] = val(id); });
+        var ua = $('ur-stmt-area'); st.shown = !!ua && ua.style.display === 'block';
+        var ui = $('ur-toggle-include-invoices'); st.inv = !!(ui && ui.checked);
+      } else if(pg === 'party'){
+        st.name = M8.partyName ? M8.partyName() : '';
+        if(!st.name || st.name === 'Party'){ localStorage.removeItem(KEY); return; }
+      }
+      localStorage.setItem(KEY, JSON.stringify(st));
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+
+  /* ── start: put things back ── */
+  var st = null;
+  try{ st = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  if(!st || !st.page || Date.now() - (st.t || 0) > FRESH || OK.indexOf(st.page) < 0) return;
+  /* opened from a notification or a shortcut: that wins */
+  if(location.hash || /[?&](clearchq|open|page)=/.test(location.search)) return;
+  var party = st.f && (st.f['s-party'] || st.f['ur-party']);
+  function hasOpt(id, v){ var s = $(id); return !!s && [].some.call(s.options || [], function(o){ return o.value === v; }); }
+  function ready(){
+    if($('amx-intro')) return false;                              /* the opening animation lands first */
+    if(typeof navMain !== 'function' || typeof DB === 'undefined') return false;
+    var d = DB[st.mode] || {};
+    return !!((d.records || []).length || (d.payments || []).length);   /* the saved data has loaded */
+  }
+  /* (a later tap anywhere means the person has moved on: do not pull them back) */
+  var moved = false;
+  function tapped(e){ if(!$('amx-intro') && !(e.target && e.target.closest && e.target.closest('#lock-overlay'))) moved = true; }
+  window.addEventListener('pointerdown', tapped, true);
+  var t0 = Date.now();
+  (function wait(){
+    if(moved) return;
+    if(!ready()){ if(Date.now() - t0 < 20000) setTimeout(wait, 200); return; }
+    if(M8.page() !== 'dashboard') return;                         /* something else already opened a page */
+    restoring = true;
+    try{
+      if(st.page === 'party'){ if(M8.openParty) M8.openParty(st.name, st.mode); }
+      else navMain(st.mode, st.page);
+    } catch(e){ console.error('[m55]', e); }
+    restoring = false;
+    if(st.f){ var t1 = Date.now(); (function fill(){
+      if(moved) return;
+      /* the party list is filled for the right side (sales / purchase) a moment after the page opens */
+      var pid = st.page === 'search' ? 's-party' : 'ur-party';
+      if(party && !hasOpt(pid, party)){ if(Date.now() - t1 < 6000) setTimeout(fill, 150); return; }
+      restore();
+    })(); } else scrollBack();
+  })();
+  function scrollBack(){
+    var y = st.y || 0;
+    if(y > 0) setTimeout(function(){ var sc = scroller(); if(sc && !moved) sc.scrollTop = y; }, 450);
+  }
+  function restore(){
+    restoring = true;
+    try{
+      {
+        Object.keys(st.f).forEach(function(id){ var e = $(id); if(e) e.value = st.f[id] || ''; });
+        var tg = $(st.page === 'search' ? 'toggle-include-invoices' : 'ur-toggle-include-invoices');
+        if(tg && tg.checked !== !!st.inv){ tg.checked = !!st.inv; if(st.page === 'search' && typeof updateInvToggleUI === 'function') updateInvToggleUI(); else if(typeof updateUrInvToggleUI === 'function') updateUrInvToggleUI(); }
+        if(st.page === 'search'){
+          var extra = ['s-inv', 's-vehicle', 's-keyword', 's-desc'].some(function(id){ return st.f[id]; });
+          var panel = document.querySelector('#page-search .search-panel');
+          if(extra && panel){ panel.classList.add('m15-open'); }
+          ['s-inv', 's-keyword'].forEach(function(id){ var e = $(id); if(e) e.dispatchEvent(new Event('input', { bubbles:true })); });
+          if(st.shown && typeof runSearch === 'function') runSearch();
+        } else if(st.shown && party && typeof runUrduStmt === 'function') runUrduStmt();
+      }
+    } catch(e){ console.error('[m55]', e); }
+    finally{ restoring = false; }
+    scrollBack();
+  }
+})();
+
+/* ══ M55b · FROM / TO DATES STAY IN ORDER (Dec 7) ══════════════════════════════════════
+   Every From / To pair in the app (statement, Urdu statement, bills, payments, cheques, reports …):
+   picking a From after the To moves the To up to it, and picking a To before the From moves the
+   From back to it — like an iPhone calendar. Before, a From after the To quietly gave an empty or
+   wrong list. Runs before the page's own handler, so the list it draws is already right. */
+(function(){
+  'use strict';
+  var PAIRS = [['s-from', 's-to'], ['ur-from', 'ur-to'], ['rec-date-from', 'rec-date-to'], ['pay-from', 'pay-to'], ['m16-from', 'm16-to'],
+               ['m8-chq-from', 'm8-chq-to'], ['m5-cf', 'm5-ct'], ['amv-from', 'amv-to'], ['drange-from', 'drange-to'], ['chq-custom-from', 'chq-custom-to']];
+  var map = {};
+  PAIRS.forEach(function(p){ map[p[0]] = { other:p[1], from:true }; map[p[1]] = { other:p[0], from:false }; });
+  function fix(e){
+    var el = e.target; if(!el || !el.id || !map[el.id] || el.type !== 'date') return;
+    var m = map[el.id], o = document.getElementById(m.other); if(!o || !el.value || !o.value) return;
+    if(m.from ? el.value > o.value : el.value < o.value) o.value = el.value;
+  }
+  document.addEventListener('change', fix, true);
 })();
 </script>
 </body>
