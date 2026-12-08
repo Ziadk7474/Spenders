@@ -11601,7 +11601,7 @@ _syncSbControls();
           </tfoot>
         </table>
       </div>
-        <div style="margin-top:9px"><button class="add-row-btn" onclick="addLineItem()"><svg class="m9i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Another Item</button></div>
+        <div style="margin-top:9px"><button class="add-row-btn" onclick="addLineItem()"><svg class="m9i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add another item</button></div>
 
         <label id="e-vat-block" style="display:none;align-items:center;gap:9px;margin-top:12px;cursor:pointer">
           <input type="checkbox" id="e-vat-toggle" onchange="updateGrandTotal()" style="width:18px;height:18px;accent-color:var(--gold2)">
@@ -12868,7 +12868,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
 
       <section class="entry-section">
         <div class="entry-section-head">
-          <div class="entry-section-title"><span class="entry-step">2</span><span>Line Items</span></div>
+          <div class="entry-section-title"><span class="entry-step">2</span><span id="edit-items-label">Line items</span></div>
           <div class="entry-section-hint">Add as many items as you need</div>
         </div>
         <div class="items-table-wrap" id="edit-items-wrap">
@@ -12893,7 +12893,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
             </tfoot>
           </table>
         </div>
-        <button class="add-row-btn" onclick="addEditLineItem()" style="margin-top:8px">+ Add Another Item</button>
+        <button class="add-row-btn" onclick="addEditLineItem()" style="margin-top:8px">+ Add another item</button>
         <label id="ei-vat-block" style="display:none;align-items:center;gap:9px;margin-top:12px;cursor:pointer">
           <input type="checkbox" id="ei-vat-toggle" onchange="updateEditGrandTotal()" style="width:18px;height:18px;accent-color:var(--gold2)">
           <span style="font-size:13px;font-weight:700;color:var(--t1)">VAT 5%</span>
@@ -12948,7 +12948,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-danger" id="chq-delete-btn" style="display:none;margin-right:auto" onclick="deleteChequeConfirm()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+      <button class="btn btn-danger" id="chq-delete-btn" style="display:none;margin-right:auto" onclick="deleteChequeConfirm()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>
       <button class="btn btn-ghost" onclick="closeChequeModal()">Cancel</button>
       <button class="btn btn-success" onclick="saveCheque()">Save cheque</button>
     </div>
@@ -13013,7 +13013,7 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
           </div>
           <div class="form-group">
             <label>Payment Method</label>
-            <select id="pm-method"><option>CASH</option><option>CHEQUE</option><option>ACCOUNT TRANSFER</option><option>PAKISTAN</option><option>ONLINE</option></select>
+            <select id="pm-method"><option value="">— Select —</option></select>
           </div>
           <div class="form-group">
             <label>For Month (optional)</label>
@@ -13101,9 +13101,16 @@ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded
         </div>
         <div class="amc-grid pm-bot-grid">
           <div class="form-group"><label id="lbl-ep-paidby">Paid By</label><select id="ep-paidby"><option value="">— Select —</option></select></div>
-          <div class="form-group"><label>Method</label><select id="ep-method"><option>CASH</option><option>CHEQUE</option><option>ACCOUNT TRANSFER</option><option>PAKISTAN</option><option>ONLINE</option></select></div>
+          <div class="form-group"><label>Method</label><select id="ep-method"><option value="">— Select —</option></select></div>
           <div class="form-group"><label>For Month (optional)</label><input type="month" id="ep-month"></div>
-          <div class="form-group amc-c12"><label>Notes</label><input type="text" id="ep-notes"></div>
+          <div class="form-group amc-c12"><label>Notes</label><input type="text" id="ep-notes" placeholder="Optional reference / memo"></div>
+        </div>
+        <div id="ep-chq-wrap" style="display:none">
+          <div class="amc-grid pm-bot-grid">
+            <div class="form-group"><label>Cheque no.</label><input type="text" id="ep-chq-no" placeholder="e.g. 514622" inputmode="numeric" autocomplete="off"></div>
+            <div class="form-group"><label>Cheque date</label><input type="date" id="ep-chq-date"></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--t3);margin-top:8px;line-height:1.4">The cheque no. keeps the cheque register in step with this payment. Leave it empty to skip.</div>
         </div>
         <div style="font-size:10.5px;color:var(--t3);margin-top:8px;line-height:1.4">"Payment is for" picks the month this money counts toward in monthly statements — for example, money paid on 3 Nov for October's bills.</div>
       </div>
@@ -14081,7 +14088,7 @@ function populateAllDropdowns() {
     if(cur) el.value = cur;
   });
 
-  ['e-method','pm-method'].forEach(id => {
+  ['e-method','pm-method','ep-method'].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
     const cur = el.value;
@@ -14332,6 +14339,7 @@ function applyModeLabels() {
   set('entry-doc-label', sales ? 'Sales Invoice' : 'Purchase Invoice');
   set('entry-party-label', sales ? 'Customer Name *' : 'Party Name (Vendor) *');
   set('entry-items-label', sales ? 'Sales Line Items' : 'Purchase Line Items');
+  set('edit-items-label',  sales ? 'Sales Line Items' : 'Purchase Line Items');
 
   // Dashboard is now a single unified Sales+Purchase overview — its labels are
   // fixed in the markup and its panels re-render from both datasets, so there is
@@ -17230,6 +17238,47 @@ async function savePayment() {
 // EDIT PAYMENT / RECEIPT MODAL
 // ═══════════════════════════════════════════════════════════
 let _editPayId = null;
+/* (Dec 8) set a list's value even when that value is no longer in the list (a renamed method,
+   an old "paid by" name): it is added, so opening and saving an old payment never changes it */
+function _selKeep(id, v){
+  const el = document.getElementById(id); if(!el) return;
+  v = v == null ? '' : String(v);
+  if(v && ![...el.options].some(o => o.value === v)){ const o = document.createElement('option'); o.value = o.text = v; el.appendChild(o); }
+  el.value = v;
+}
+/* the cheque a payment put in the register (same party, "From payment <no.>") */
+function _epLinkedChq(p){
+  if(!p || DB.mode === 'sales' || !p.recNo) return null;
+  return (CHQ() || []).find(c => c.note === 'From payment ' + p.recNo && c.party === p.party) || null;
+}
+function _epChqSync(){
+  var w = document.getElementById('ep-chq-wrap'); if(!w) return;
+  var m = document.getElementById('ep-method');
+  var on = DB.mode !== 'sales' && !!(m && /cheque|chq/i.test(m.value || ''));
+  w.style.display = on ? '' : 'none';
+  if(on){ var d = document.getElementById('ep-chq-date'), pd = document.getElementById('ep-date'); if(d && !d.value && pd) d.value = pd.value || today(); }
+}
+document.addEventListener('change', function(e){ var t = e.target; if(t && t.id === 'ep-method') _epChqSync(); }, true);
+async function _epChqSave(p){
+  if(DB.mode === 'sales') return '';
+  var n = document.getElementById('ep-chq-no'), d = document.getElementById('ep-chq-date');
+  var no = n ? (n.value || '').trim() : '', cd = (d && d.value) || p.date;
+  var isChq = /cheque|chq/i.test(p.method || ''), c = _epLinkedChq(p) || (window._epChqWas ? (CHQ() || []).find(x => x.id === window._epChqWas) : null);
+  if(!isChq || !no) return '';
+  if(c){
+    if(c.chequeNo === no && c.date === cd && +c.amount === +p.amount && c.party === p.party) return '';
+    if(chqFindDuplicate(no, cd, c.id)) return ' — that cheque no. is already in the register';
+    c.chequeNo = no; c.date = cd; c.amount = p.amount; c.party = p.party; c.note = 'From payment ' + (p.recNo || '');
+    await fbSaveCheque(c); try { if(typeof renderCheques === 'function') renderCheques(); } catch(e){}
+    return ' — cheque updated in the register';
+  }
+  if(chqFindDuplicate(no, cd, null)) return ' — that cheque was already in the register';
+  var obj = { id: chqNewId(), party: p.party, chequeNo: no, amount: p.amount, date: cd, givenDate: p.date,
+              note: 'From payment ' + (p.recNo || ''), cleared: false, createdAt: Date.now() };
+  CHQ().push(obj); await fbSaveCheque(obj);
+  try { if(typeof renderCheques === 'function') renderCheques(); } catch(e){}
+  return ' — cheque added to register';
+}
 function openEditPayment(id) {
   clearLedgerCache();
   populateAllDropdowns();
@@ -17238,11 +17287,14 @@ function openEditPayment(id) {
   _editPayId = id;
   const sales=DB.mode==='sales';
   document.getElementById('ep-modal-title').textContent = sales?'Edit receipt':'Edit payment';
-  document.getElementById('ep-party').value  = p.party;
+  _selKeep('ep-party', p.party);
   document.getElementById('ep-date').value   = p.date;
   document.getElementById('ep-amount').value = p.amount;
-  document.getElementById('ep-paidby').value = p.paidBy||'';
-  document.getElementById('ep-method').value = p.method||'CASH';
+  _selKeep('ep-paidby', p.paidBy||'');
+  _selKeep('ep-method', p.method||'CASH');
+  { const c = _epLinkedChq(p); window._epChqWas = c ? c.id : null;
+    const n = document.getElementById('ep-chq-no'), d = document.getElementById('ep-chq-date');
+    if(n) n.value = c ? (c.chequeNo || '') : ''; if(d) d.value = c ? (c.date || '') : ''; _epChqSync(); }
   document.getElementById('ep-notes').value  = p.notes||'';
   document.getElementById('ep-month').value  = p.invoicePeriod||'';
   const sEl=document.getElementById('ep-alloc-search'); if(sEl) sEl.value='';
@@ -17290,9 +17342,10 @@ async function saveEditPayment() {
   const ok = await fbSavePayment(p);
   if(ok) {
     if(_woPlanE) await _postWriteoff('ep', _epParty, _epDate, _woPlanE);
+    let _chqNoteE = ''; try { _chqNoteE = await _epChqSave(p); } catch(e){}
     clearLedgerCache();
     document.getElementById('edit-pay-modal').style.display='none';
-    toast((sales?'Receipt':'Payment')+' updated'+(_woPlanE?' — '+ALLOC_AED+' '+fmt(_woPlanE.residual)+' written off':''), 'success');
+    toast((sales?'Receipt':'Payment')+' updated'+(_woPlanE?' — '+ALLOC_AED+' '+fmt(_woPlanE.residual)+' written off':'')+_chqNoteE, 'success');
     // Keep whatever the user is looking at in sync straight away.
     if(typeof runSearch==='function' && document.getElementById('statement-area') &&
        document.getElementById('statement-area').style.display !== 'none') runSearch();
@@ -37149,6 +37202,202 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
     if(m.from ? el.value > o.value : el.value < o.value) o.value = el.value;
   }
   document.addEventListener('change', fix, true);
+})();
+</script>
+<style id="m56-css">
+/* ══ M56 · PAYMENT / RECEIPT SCREEN (Dec 8) — see m56-js */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .modal-body{ padding:6px 14px 16px !important; background:var(--k-sheet, #fff) !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-sec{ display:block; margin:0 0 12px !important; padding:16px 14px 18px !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-sec .entry-section-head{ display:flex !important; margin:0 0 14px !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-in{ display:flex; flex-direction:column; gap:14px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-in > .form-group, html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-g2 > .form-group{ margin:0 !important; min-width:0; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-g2{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .form-group > label{ display:block; margin:0 0 7px 4px !important; font-size:12.5px !important; font-weight:500 !important; color:var(--k-ink3) !important; letter-spacing:0 !important; text-transform:none !important; }
+/* the amount: the one number that matters, big and clear */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-amtbox{ position:relative; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-cur{ position:absolute; left:20px; top:50%; transform:translateY(-50%); font:600 14px/1 var(--k-font, inherit); letter-spacing:.04em; color:var(--k-ink3); pointer-events:none; z-index:1; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-amt input{ height:62px !important; padding:0 20px 0 64px !important; font:700 26px/1 var(--k-font, inherit) !important; letter-spacing:-.02em !important; font-variant-numeric:tabular-nums; color:var(--k-ink) !important; border-radius:20px !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-amt input::placeholder{ color:var(--k-ink3); opacity:.55; font-weight:600; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-amt input:focus{ border-color:var(--k-acc) !important; box-shadow:0 0 0 3px color-mix(in srgb, var(--k-acc) 18%, transparent) !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m22-due{ margin-top:10px !important; }
+/* cheque no. / date */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-chq > .amc-grid{ display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:12px !important; margin:0 !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-chq .form-group{ margin:0 !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-chq > div:last-child:not(.amc-grid){ margin:7px 4px 0 !important; font-size:12px !important; color:var(--k-ink3) !important; }
+/* "Payment is for": one segmented switch, like Auto / Manual below it */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chips{ display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:0 !important; padding:4px !important; border-radius:20px !important; background:rgba(0,0,0,.055) !important; box-shadow:inset 0 1px 2px rgba(0,0,0,.05); }
+html:not(#_#_#_#_) body.dark-mode:not(#_#_#_#_) .m56 .m17-chips{ background:rgba(255,255,255,.06) !important; box-shadow:none; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip{ align-items:center !important; justify-content:center; text-align:center; gap:1px !important; min-height:52px; padding:7px 6px !important; border:0 !important; border-radius:16px !important; background:transparent !important; box-shadow:none !important; color:var(--k-ink) !important; transition:background .18s, box-shadow .18s; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip b{ font-size:13.5px !important; font-weight:600 !important; color:inherit !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip small{ font-size:11.5px !important; color:var(--k-ink3) !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip.on{ background:var(--k-tile) !important; box-shadow:0 1px 2px rgba(0,0,0,.08), 0 3px 10px -4px rgba(0,0,0,.16) !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip.on b{ color:var(--k-acc) !important; }
+html:not(#_#_#_#_) body.dark-mode:not(#_#_#_#_) .m56 .m17-chip.on{ background:#3a3a40 !important; box-shadow:0 1px 3px rgba(0,0,0,.4) !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-help{ margin:8px 4px 0; font-size:12px; line-height:1.4; color:var(--k-ink3); }
+/* match to bills */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-s3 .alloc-seg{ display:grid !important; grid-template-columns:1fr 1fr; width:100% !important; margin:0 !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-s3 .m56-in{ gap:12px; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-s3 .m56-in > div{ margin-top:0 !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 :is(#pm-manual-list, #ep-manual-list){ background:var(--k-tile) !important; border-color:var(--k-line) !important; border-radius:16px !important; }
+@media (min-width:600px){
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .modal-body{ padding:8px 20px 18px !important; }
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-sec{ padding:18px 18px 20px !important; }
+}
+@media (max-width:359px){
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-g2{ grid-template-columns:1fr; }
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m17-chip b{ font-size:12.5px !important; }
+}
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-month{ display:flex !important; flex-direction:column; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-month > .m56-help{ order:9; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-g2 > .form-group{ grid-column:auto !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-g2 > .form-group:nth-child(3){ grid-column:1 / -1 !important; }
+/* cheque and party windows */
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-in > div[style*="grid"]{ gap:14px 12px !important; margin:0 !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-in > div[style*="grid"] > .form-group{ margin:0 !important; min-width:0; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-in > div:not([class]):not([style*="grid"]){ font-size:12px !important; line-height:1.45 !important; color:var(--k-ink3) !important; margin:0 4px !important; }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-note{ margin:4px 2px 12px; padding:0 4px; font-size:12.5px; line-height:1.45; color:var(--k-ink3); }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-toggle{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:0 18px; border-radius:999px; background:var(--k-tile); box-shadow:inset 0 0 0 1px var(--k-line); }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 .m56-toggle > span{ font-size:15px; font-weight:500; color:var(--k-ink); }
+html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 #chq-amount{ font-weight:600 !important; font-variant-numeric:tabular-nums; }
+@media (max-width:519px){
+  html:not(#_#_#_#_) body:not(#_#_#_#_) #party-edit-modal.m56 .m56-in > div[style*="grid"]{ grid-template-columns:1fr !important; }
+}
+/* new customer / vendor sheet: the fields sit on one shaded card, like the entry page */
+@media screen{
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m19-sheet .m19-b{ background:var(--k-card) !important; border-radius:24px !important; padding:16px 14px 18px !important; margin:4px 14px 12px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
+  html:not(#_#_#_#_) body.dark-mode:not(#_#_#_#_) .m19-sheet .m19-b{ box-shadow:none; }
+  html:not(#_#_#_#_) body:not(#_#_#_#_) .m19-sheet .m27-ob{ background:rgba(0,0,0,.04) !important; }
+  html:not(#_#_#_#_) body.dark-mode:not(#_#_#_#_) .m19-sheet .m27-ob{ background:rgba(255,255,255,.04) !important; }
+}
+</style>
+<script id="m56-js">
+/* ══ M56 · PAYMENT / RECEIPT SCREEN, REDONE (Dec 8) ═════════════════════════════════════
+   New and Edit now look and work the same, and look like the sales / purchase entry page:
+   three shaded, numbered sections on the white sheet — 1 party and amount, 2 how it was paid
+   (date, method, paid by, cheque, which month), 3 match to bills — white boxes inside, a big
+   amount box, and "Payment is for" as one segmented switch instead of three loose pills.
+   Only the layout moves: every box keeps its id, so saving and checking work as before. */
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  function sales(){ return typeof DB !== 'undefined' && DB.mode === 'sales'; }
+  function fg(id){ var e = $(id); return e ? e.closest('.form-group') : null; }
+  function sec(n, cls){
+    var s = document.createElement('section'); s.className = 'entry-section m56-sec ' + cls;
+    s.innerHTML = '<div class="entry-section-head"><div class="entry-section-title"><span class="entry-step">' + n + '</span><span class="m56-t"></span></div></div><div class="m56-in"></div>';
+    return s;
+  }
+  function build(pre){
+    var modal = $(pre === 'pm' ? 'payment-modal' : 'edit-pay-modal'); if(!modal) return;
+    var body = modal.querySelector('.modal-body'); if(!body || body.dataset.m56) return;
+    var A = body.children[0], B = body.children[1];
+    if(!A || !B || !$(pre + '-party') || !$(pre + '-amount')) return;
+    body.dataset.m56 = '1'; modal.classList.add('m56');
+    var s1 = sec(1, 'm56-s1'), s2 = sec(2, 'm56-s2'), s3 = sec(3, 'm56-s3');
+    var i1 = s1.querySelector('.m56-in'), i2 = s2.querySelector('.m56-in'), i3 = s3.querySelector('.m56-in');
+    /* the sections go in first, so every box can still be found by its id while it is moved */
+    body.insertBefore(s1, A); body.insertBefore(s2, A); body.insertBefore(s3, A);
+    /* 1 · party and amount */
+    var gp = fg(pre + '-party'), ga = fg(pre + '-amount'); i1.appendChild(gp);
+    ga.classList.add('m56-amt'); i1.appendChild(ga);
+    var amt = $(pre + '-amount'), box = document.createElement('div'); box.className = 'm56-amtbox';
+    amt.parentNode.insertBefore(box, amt); box.innerHTML = '<span class="m56-cur" aria-hidden="true">AED</span>'; box.appendChild(amt);
+    amt.setAttribute('inputmode', 'decimal'); if(!amt.placeholder) amt.placeholder = '0.00';
+    var la = ga.querySelector('label'); if(la){ la.removeAttribute('style'); la.classList.add('m56-la'); }
+    /* 2 · how it was paid */
+    var g2 = document.createElement('div'); g2.className = 'm56-g2'; i2.appendChild(g2);
+    [pre + '-date', pre + '-method', pre + '-paidby'].forEach(function(id){ var g = fg(id); if(g) g2.appendChild(g); });
+    var cw = $(pre + '-chq-wrap'); if(cw){ cw.classList.add('m56-chq'); i2.appendChild(cw); }
+    var gm = fg(pre + '-month'); if(gm){ gm.classList.add('m56-month'); i2.appendChild(gm); }
+    var gn = fg(pre + '-notes'); if(gn) i2.appendChild(gn);
+    /* the long note under the form becomes one short line under the month switch */
+    [].slice.call(A.querySelectorAll(':scope > div')).forEach(function(d){
+      if(/Payment is for/.test(d.textContent) && !d.querySelector('input,select')){
+        d.className = 'm56-help'; d.removeAttribute('style'); d.dataset.m56help = '1';
+        if(gm) gm.appendChild(d);
+      }
+    });
+    /* 3 · match to bills */
+    var head = B.firstElementChild, seg = B.querySelector('.alloc-seg');
+    if(seg) i3.appendChild(seg);
+    [].slice.call(B.children).forEach(function(c){ if(c !== head) i3.appendChild(c); });
+    A.remove(); B.remove();
+    words(pre);
+  }
+  function words(pre){
+    var modal = $(pre === 'pm' ? 'payment-modal' : 'edit-pay-modal'); if(!modal || !modal.classList.contains('m56')) return;
+    var s = sales();
+    var t = function(sel, txt){ var e = modal.querySelector(sel); if(e && e.textContent !== txt) e.textContent = txt; };
+    t('.m56-s1 .m56-t', s ? 'Customer and amount' : 'Vendor and amount');
+    t('.m56-s2 .m56-t', s ? 'How it was received' : 'How it was paid');
+    t('.m56-s3 .m56-t', s ? 'Match to invoices' : 'Match to bills');
+    t('.m56-la', s ? 'Amount received' : 'Amount paid');
+    var h = modal.querySelector('[data-m56help]');
+    if(h) h.textContent = 'The month whose ' + (s ? 'invoices' : 'bills') + ' this money is for. Example: paid on 3 Nov for October.';
+    var pl = fg(pre + '-party'); pl = pl && pl.querySelector('label');
+    if(pl) t('#' + (pl.id || (pl.id = pre + '-m56-pl')), s ? 'Customer' : 'Vendor');
+  }
+  /* ── the same shaded, numbered sections for the cheque window and the party details window ── */
+  function sheet(modalId){
+    var modal = $(modalId); if(!modal) return null;
+    var body = modal.querySelector('.modal-body'); if(!body || body.dataset.m56) return null;
+    return { modal:modal, body:body };
+  }
+  function buildCheque(){
+    var o = sheet('cheque-modal'); if(!o || !$('chq-party') || !$('chq-amount')) return;
+    var body = o.body; body.dataset.m56 = '1'; o.modal.classList.add('m56', 'm56-form');
+    var s1 = sec(1, 'm56-c1'), s2 = sec(2, 'm56-c2'), i1 = s1.querySelector('.m56-in'), i2 = s2.querySelector('.m56-in');
+    var kids = [].slice.call(body.children);
+    body.appendChild(s1); body.appendChild(s2);
+    var gNo = fg('chq-no'), gDate = fg('chq-date');
+    i1.appendChild(fg('chq-party'));
+    if(gNo && gNo.parentNode) i1.appendChild(gNo.parentNode);          /* cheque no. + amount */
+    if(gDate && gDate.parentNode) i2.appendChild(gDate.parentNode);    /* cheque date + date given */
+    var gNote = fg('chq-note'); if(gNote) i2.appendChild(gNote);
+    var cl = $('chq-cleared'), row = cl && cl.parentNode; if(row && row !== body){ row.classList.add('m56-toggle'); row.removeAttribute('style'); i2.appendChild(row); }
+    kids.forEach(function(k){ if(k.parentNode === body && k.tagName !== 'INPUT' && !k.children.length && !k.textContent.trim()) k.remove(); });
+    s1.querySelector('.m56-t').textContent = 'Cheque details';
+    s2.querySelector('.m56-t').textContent = 'Dates and note';
+    var amt = $('chq-amount'); if(amt) amt.setAttribute('inputmode', 'decimal');
+  }
+  function buildParty(){
+    var o = sheet('party-edit-modal'); if(!o || !$('pem-company-en')) return;
+    var body = o.body; body.dataset.m56 = '1'; o.modal.classList.add('m56', 'm56-form');
+    var n = 0;
+    [].slice.call(body.children).forEach(function(d){
+      if(d.tagName !== 'DIV') return;
+      var st = d.getAttribute('style') || '';
+      if(/blue-lt/.test(st)){ d.removeAttribute('style'); d.className = 'm56-note'; return; }
+      if(!/surface2/.test(st)) return;
+      var head = d.firstElementChild; if(!head || head.querySelector('input,select,textarea')) return;
+      var title = head.textContent.trim();
+      d.removeAttribute('style'); d.className = 'entry-section m56-sec';
+      var h = document.createElement('div'); h.className = 'entry-section-head';
+      h.innerHTML = '<div class="entry-section-title"><span class="entry-step">' + (++n) + '</span><span class="m56-t"></span></div>';
+      h.querySelector('.m56-t').textContent = title.charAt(0) + title.slice(1).toLowerCase().replace(/\btrn\b/, 'TRN');
+      d.replaceChild(h, head);
+      var inner = document.createElement('div'); inner.className = 'm56-in';
+      while(h.nextSibling) inner.appendChild(h.nextSibling);
+      d.appendChild(inner);
+      [].slice.call(inner.children).forEach(function(c){ if(c.style){ c.style.marginTop = ''; } });
+    });
+  }
+  function all(){
+    try{ buildCheque(); }catch(e){ console.error('[m56]', e); }
+    try{ buildParty(); }catch(e){ console.error('[m56]', e); }
+    ['pm', 'ep'].forEach(function(p){ try{ build(p); words(p); }catch(e){ console.error('[m56]', e); } }); }
+  function hook(){
+    if(!window.M8 || !M8.after) return;
+    ['openPaymentModal', 'openEditPayment'].forEach(function(n){
+      var f = window[n]; if(typeof f !== 'function' || f.__m56) return;
+      var w = function(){ all(); var r = f.apply(this, arguments); try{ all(); }catch(e){} return r; };
+      w.__m56 = true; window[n] = w;
+    });
+    M8.after('setAppMode', function(){ try{ words('pm'); words('ep'); }catch(e){} });
+  }
+  all(); hook();
+  document.addEventListener('DOMContentLoaded', function(){ all(); hook(); });
+  window.addEventListener('load', function(){ setTimeout(function(){ all(); hook(); }, 0); });
 })();
 </script>
 </body>
