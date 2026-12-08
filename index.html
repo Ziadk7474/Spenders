@@ -31771,7 +31771,9 @@ AMCViewport.onSettle(function(){
   var M8 = window.M8; if(!M8) return;
   var $ = function(id){ return document.getElementById(id); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var phone = matchMedia('(max-width: 599px)');
+  /* (Dec 8) "phone" here means: popups are bottom sheets with a handle and swipe-down to close.
+     That is phones, and touch screens up to 1199px wide too (the open Fold, tablets). */
+  var phone = matchMedia('(max-width: 599px), (pointer: coarse) and (max-width: 1199px)');
   var dockQ = matchMedia('(max-width: 900px)');   /* the bottom bar shows on phones and tablets */
 
   var LG = window.M23LG;
@@ -37438,5 +37440,191 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-ver{ margin:14
   html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-sec{ margin-bottom:20px !important; }
 }
 </style>
+<style id="m58-css">
+/* ══ M58 · POPUPS ON THE FOLD / TABLETS = THE SAME SHEETS AS ON THE PHONE (Dec 8) ══════════
+   On a touch screen 600–1199px wide (the open Fold, tablets), every popup — payment, cheque,
+   party, settings sheets, new customer, reminders … — used to open as a box with four rounded
+   corners, half of it standing in the page, like a window. Now it is the phone's sheet: it slides up
+   from the bottom across the width, rounded only at the top, with the grab handle, and a swipe down
+   closes it. Computers with a mouse keep their centred windows. */
+@media (min-width:600px) and (max-width:1199px) and (pointer:coarse){
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay:has(> .modal), .m8-ov:has(> .m8-sheet)){
+    position:fixed !important; inset:0 !important; width:auto !important; height:auto !important;
+    align-items:flex-end !important; justify-content:center !important; padding:0 !important; margin:0 !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay > .modal, .m8-ov > .m8-sheet){
+    width:100% !important; max-width:min(100%, 900px) !important; min-width:0 !important;
+    height:auto !important; max-height:calc(100dvh - 64px) !important; margin:0 !important;
+    border:0 !important; border-radius:24px 24px 0 0 !important;
+    box-shadow:0 -14px 44px -14px rgba(0,0,0,.32) !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov.open > .m8-sheet, .modal-overlay[style*="flex"] > div.modal:not(.modal-backdrop)){
+    animation:m23-sheet var(--m31-sheet, .5s) var(--m31-out, cubic-bezier(.32,.72,0,1)) both !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.m8-ov.m23-closing > .m8-sheet, .modal-overlay.m23-closing > .modal){
+    animation:m23-sheet-out var(--m31-sheet-x, .3s) var(--m31-in, cubic-bezier(.32,.72,0,1)) both !important; }
+  /* the grab handle at the top, as on the phone */
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m23-grab{ position:relative; z-index:2; flex:0 0 auto; display:flex !important; align-items:center; justify-content:center; height:24px; margin:0 0 -6px; touch-action:none; cursor:grab; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .m23-grab::after{ content:""; width:40px; height:5px; border-radius:3px; background:rgba(60,60,67,.3); }
+  html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) .m23-grab::after{ background:rgba(235,235,245,.3); }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) .modal-overlay > .modal > .modal-footer{ padding-bottom:max(14px, env(safe-area-inset-bottom)) !important; border-radius:0 !important; }
+  /* the + sheet (Create new) the same way: across the bottom, sliding up */
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m5-create{ align-items:flex-end !important; justify-content:center !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m5-create .m5-sheet{ width:100% !important; max-width:min(100%, 900px) !important; margin:0 !important; border-radius:24px 24px 0 0 !important; padding:8px 20px max(20px, env(safe-area-inset-bottom)) !important;
+    transform:translate3d(0,100%,0); transition:transform .34s cubic-bezier(.32,.72,0,1) !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m5-create.open .m5-sheet{ transform:none; transition:transform .52s cubic-bezier(.32,.72,0,1) !important; animation:m23-sheet var(--m31-sheet, .5s) var(--m31-out, cubic-bezier(.32,.72,0,1)) both !important; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m5-create .m5-grab{ display:block !important; }
+}
+</style>
+<style id="m59-css">
+/* ══ M59 · the one dropdown list (same look as the entry page's party list) */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list{ display:none; position:fixed; z-index:13050; max-height:340px; overflow-y:auto; padding:6px; border-radius:18px; background:var(--k-sheet); border:1px solid var(--k-line);
+  box-shadow:0 22px 48px -22px rgba(0,0,0,.42); font-family:var(--k-font); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list.open{ display:block; transform-origin:top center; animation:m31-drop var(--m31-pop, .22s) var(--m31-out, ease) both; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list.open.m31-up{ transform-origin:bottom center; animation-name:m31-rise; box-shadow:0 -18px 44px -22px rgba(0,0,0,.42); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m59-q{ position:sticky; top:-6px; z-index:1; margin:-6px -6px 4px; padding:8px 8px 6px; background:var(--k-sheet); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m59-q[hidden]{ display:none; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m59-q input{ width:100%; height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--k-line); background:var(--k-card); color:var(--k-ink); font:400 14px var(--k-font); outline:none; box-shadow:none; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m59-q input:focus{ border-color:var(--k-acc); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:9px 12px; border-radius:14px; cursor:pointer; font-size:14.5px; color:var(--k-ink); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po small{ flex:none; font-size:12px; color:var(--k-ink3); white-space:nowrap; font-variant-numeric:tabular-nums; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po.act{ background:var(--k-card); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po.cur > span{ font-weight:600; color:var(--k-acc); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-po mark{ background:none; color:var(--k-acc); font-weight:600; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m12-pe{ padding:12px; font-size:13px; color:var(--k-ink3); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m59-list .m59-tick{ flex:none; width:16px; height:16px; background:var(--k-acc); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat; }
+/* the box looks pressed while its list is open, like the entry page */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--k-ink) !important; box-shadow:0 0 0 4px color-mix(in srgb, var(--k-ink) 8%, transparent) !important; }
+@media print{ #m59-list{ display:none !important; } }
+</style>
+<script id="m59-js">
+/* ══ M59 · EVERY DROPDOWN = THE ENTRY PAGE'S DROPDOWN (Dec 8) ═══════════════════════════════
+   The new sales / purchase entry uses the app's own list (rounded card under the box, soft rows,
+   the party's balance on the right). Every other dropdown — party, method, paid by, filters, units,
+   settings — opened the phone's own picker instead, and that looks different on the phone, the
+   Fold and the PC. Now every <select> in the app opens the same list as the entry page:
+   · it drops under the box (or rises above it when there is no room), the width of the box;
+   · long lists get a search box at the top; party lists show each party's balance;
+   · arrows / Enter / Esc work; a tap outside or scrolling the page closes it.
+   The <select> stays the real field: the choice is written to it and its change event fires, so
+   every existing screen keeps working as before. */
+(function(){
+  'use strict';
+  if(window.__m59) return; window.__m59 = 1;
+  var $ = function(id){ return document.getElementById(id); };
+  var PARTY = { 'pm-party':1, 'ep-party':1, 's-party':1, 'ur-party':1, 'rec-party-filter':1, 'pay-party-filter':1, 'ei-party':1, 'e-party':1 };
+  var list = null, sel = null, q = null, items = [], act = -1, opened = 0;
+  function money(n){ return (+n || 0).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function usable(s){
+    return s && s.tagName === 'SELECT' && !s.multiple && !(s.size > 1) && !s.disabled && !s.hasAttribute('data-native') && s.offsetParent !== null;
+  }
+  function make(){
+    if(list) return list;
+    list = document.createElement('div'); list.id = 'm59-list'; list.setAttribute('role', 'listbox');
+    list.innerHTML = '<div class="m59-q" hidden><input type="text" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search the list" data-noundo></div><div class="m59-rows"></div>';
+    document.body.appendChild(list);
+    q = list.querySelector('input');
+    q.addEventListener('input', function(){ paint(); });
+    q.addEventListener('keydown', key);
+    list.addEventListener('pointerdown', function(e){ if(!e.target.closest('input')) e.preventDefault(); });
+    list.addEventListener('click', function(e){ var r = e.target.closest('[data-i]'); if(r) choose(+r.dataset.i); });
+    return list;
+  }
+  function placeholder(o){ return o.value === '' && /^\s*[—–-]/.test(o.text); }
+  function bal(name){
+    if(!sel || !PARTY[sel.id] || !name || typeof getPartyBalance !== 'function') return '';
+    try{ var b = getPartyBalance(name); if(Math.abs(b) < 0.005) return ''; return money(Math.abs(b)) + (b < 0 ? ' adv' : ''); }catch(e){ return ''; }
+  }
+  function paint(){
+    var rows = list.querySelector('.m59-rows'), t = (q.value || '').trim().toLowerCase(), html = '', n = 0, first = -1;
+    var withBal = PARTY[sel.id] && typeof clearLedgerCache === 'function';
+    items.forEach(function(o, i){
+      if(t && o.text.toLowerCase().indexOf(t) < 0) { o.hide = true; return; }
+      o.hide = false; n++; if(first < 0) first = i;
+      var label = esc(o.text);
+      if(t){ var k = o.text.toLowerCase().indexOf(t); label = esc(o.text.slice(0, k)) + '<mark>' + esc(o.text.slice(k, k + t.length)) + '</mark>' + esc(o.text.slice(k + t.length)); }
+      var b = withBal ? bal(o.value) : '';
+      html += '<div class="m12-po m59-po' + (o.cur ? ' cur' : '') + (i === act ? ' act' : '') + '" role="option" aria-selected="' + o.cur + '" data-i="' + i + '"><span>' + label + '</span>' + (b ? '<small>' + b + '</small>' : (o.cur ? '<i class="m59-tick"></i>' : '')) + '</div>';
+    });
+    rows.innerHTML = html || '<div class="m12-pe">Nothing matches</div>';
+    if(t && (act < 0 || items[act].hide)) { act = first; mark(); }
+  }
+  function mark(){
+    [].forEach.call(list.querySelectorAll('.m59-po'), function(r){ r.classList.toggle('act', +r.dataset.i === act); });
+    var a = list.querySelector('.m59-po.act'); if(a) a.scrollIntoView({ block:'nearest' });
+  }
+  function place(){
+    if(!sel || !list) return;
+    var r = sel.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
+    var w = Math.min(Math.max(r.width, 240), innerWidth - 16), left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+    list.style.left = left + 'px'; list.style.width = w + 'px';
+    var below = vh - r.bottom - 12, above = r.top - 12, want = Math.min(340, list.scrollHeight || 340);
+    list.classList.toggle('m31-up', below < Math.min(want, 220) && above > below);
+    if(list.classList.contains('m31-up')){ list.style.top = ''; list.style.bottom = (innerHeight - r.top + 6) + 'px'; list.style.maxHeight = Math.min(340, above) + 'px'; }
+    else { list.style.bottom = ''; list.style.top = (r.bottom + 6) + 'px'; list.style.maxHeight = Math.max(160, Math.min(340, below)) + 'px'; }
+  }
+  function open(s){
+    make(); if(sel === s && list.classList.contains('open')){ close(); return; }
+    close(true);
+    sel = s; act = -1; q.value = '';
+    try{ if(PARTY[s.id] && typeof clearLedgerCache === 'function') clearLedgerCache(); }catch(e){}
+    items = [].map.call(s.options, function(o, i){ return { i:i, value:o.value, text:o.text, cur:o.selected && !placeholder(o), skip:placeholder(o) || o.disabled || o.hidden }; })
+      .filter(function(o){ return !o.skip; });
+    items.forEach(function(o, k){ o.k = k; if(o.cur) act = k; });
+    items = items.map(function(o, k){ o.i = o.i; return o; });
+    var long = items.length > 8; list.querySelector('.m59-q').hidden = !long;
+    paint(); list.classList.add('open'); s.classList.add('m59-on'); s.setAttribute('aria-expanded', 'true');
+    opened = Date.now(); place(); mark();
+    if(long && matchMedia('(pointer:fine)').matches) setTimeout(function(){ try{ q.focus({ preventScroll:true }); }catch(e){} }, 30);
+  }
+  function close(quiet){
+    if(!list || !sel) return;
+    list.classList.remove('open', 'm31-up'); sel.classList.remove('m59-on'); sel.setAttribute('aria-expanded', 'false');
+    var s = sel; sel = null; if(!quiet && document.activeElement === q) try{ s.focus({ preventScroll:true }); }catch(e){}
+  }
+  function choose(k){
+    var o = items[k]; if(!o || !sel) return;
+    var s = sel, before = s.value;
+    s.value = o.value;
+    if(s.value !== o.value){ var op = [].find.call(s.options, function(x){ return x.text === o.text; }); if(op) op.selected = true; }
+    close();
+    if(before !== s.value){ s.dispatchEvent(new Event('input', { bubbles:true })); s.dispatchEvent(new Event('change', { bubbles:true })); }
+    try{ if(window.M8 && M8.haptic) M8.haptic('select'); }catch(e){}
+  }
+  function key(e){
+    if(!sel) return;
+    var vis = items.filter(function(o){ return !o.hide; }).map(function(o){ return items.indexOf(o); });
+    var p = vis.indexOf(act);
+    if(e.key === 'ArrowDown'){ e.preventDefault(); act = vis[Math.min(vis.length - 1, p + 1)]; if(act == null) act = vis[0]; mark(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); act = vis[Math.max(0, p - 1)]; mark(); }
+    else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); if(act >= 0) choose(act); }
+    else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if(e.key === 'Tab'){ close(); }
+  }
+  /* the native picker never opens: the press opens our list instead */
+  function grab(e){
+    var s = e.target; if(!usable(s)) return;
+    if(e.type === 'pointerdown' && e.button) return;
+    e.preventDefault();
+    if(e.type === 'pointerdown' || e.type === 'mousedown'){ if(Date.now() - opened < 350 && sel === s) return; try{ s.focus({ preventScroll:true }); }catch(_){} open(s); }
+  }
+  document.addEventListener('pointerdown', grab, true);
+  document.addEventListener('mousedown', grab, true);
+  document.addEventListener('touchend', function(e){ if(usable(e.target)) e.preventDefault(); }, { capture:true, passive:false });
+  document.addEventListener('click', function(e){ if(usable(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('keydown', function(e){
+    var s = e.target;
+    if(sel && list && list.classList.contains('open') && (s === sel || s === q)){ key(e); return; }
+    if(!usable(s)) return;
+    if(e.key === ' ' || e.key === 'Enter' || e.key === 'F4' || (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))){ e.preventDefault(); open(s); }
+  }, true);
+  /* a tap outside, a page scroll, a resize or the window closing: the list goes away */
+  document.addEventListener('pointerdown', function(e){ if(sel && list && !list.contains(e.target) && e.target !== sel) close(true); }, true);
+  window.addEventListener('scroll', function(e){ if(sel && list && !list.contains(e.target) && Date.now() - opened > 250) close(true); }, true);
+  window.addEventListener('resize', function(){ if(sel) place(); });
+  if(window.visualViewport) visualViewport.addEventListener('resize', function(){ if(sel) place(); });
+  setInterval(function(){ if(sel && (sel.offsetParent === null || !document.contains(sel))) close(true); }, 400);
+  window.M59 = { open:open, close:close };
+})();
+</script>
 </body>
 </html>
