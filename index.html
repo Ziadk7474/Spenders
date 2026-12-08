@@ -30905,12 +30905,18 @@ AMCViewport.onSettle(function(){
     rows = rows.filter(Boolean); if(!rows.length) return '';
     return '<section class="m46-sec' + (cls ? ' ' + cls : '') + '">' + (title ? '<h2>' + title + '</h2>' : '') + '<div class="m46-card">' + rows.join('') + '</div></section>';
   }
+  /* (Dec 8) a coloured round icon in front of each row, like a phone's own Settings app */
+  var IC = { company:['building','#e8613a'], invset:['invoice','#f59e0b'], vat:['percent','#10b981'], vatreport:['report','#0ea5e9'],
+    backup:['download','#3b82f6'], backups:['clock','#6366f1'], restore:['restore','#14b8a6'], xlsx:['excel','#16a34a'], trash:['trash','#ef4444'], health:['check','#8b5cf6'],
+    lockset:['lock','#2563eb'], reminders:['bell','#f97316'], locknow:['lock','#64748b'],
+    theme:['moon','#6d28d9'], themecol:['palette','#ec4899'], haptics:['phone','#0891b2'], keys:['keyboard','#64748b'], install:['download','#2563eb'] };
+  function ic(act){ var x = IC[act]; return x ? '<span class="m46-ic" style="--c:' + x[1] + '">' + icon(x[0]) + '</span>' : ''; }
   function r2(title, sub, act, right){
-    return '<button type="button" class="m22-row m46-row" data-act="' + act + '"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+    return '<button type="button" class="m22-row m46-row" data-act="' + act + '">' + ic(act) + '<span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
       (right != null ? right : '') + '<span class="m46-chev">' + icon('right') + '</span></button>';
   }
   function swr(title, sub, key, on){
-    return '<div class="m22-row m46-row" data-act="' + key + '" role="button" tabindex="0"><span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + sw(on, key).replace('role="switch"', 'role="switch" aria-label="' + title + '"') + '</div>';
+    return '<div class="m22-row m46-row" data-act="' + key + '" role="button" tabindex="0">' + ic(key) + '<span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + sw(on, key).replace('role="switch"', 'role="switch" aria-label="' + title + '"') + '</div>';
   }
   function v2(t, cls){ return '<span class="m46-val' + (cls ? ' ' + cls : '') + '">' + t + '</span>'; }
   function themeName(){
@@ -37400,5 +37406,37 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) .m56 #chq-amount{ font-weight:600 !importa
   window.addEventListener('load', function(){ setTimeout(function(){ all(); hook(); }, 0); });
 })();
 </script>
+<style id="m57-css">
+/* ══ M57 · SETTINGS PAGE, SAMSUNG-STYLE (Dec 8) ═════════════════════════════════════════
+   Like the Bills page: the settings sit in one shaded area, and each group is its own white card
+   inside it, so every part stands apart. Each row has a coloured round icon (as in a phone's own
+   Settings app), the line between rows starts after the icon, and the account card is at the top. */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46{ gap:0 !important; padding:14px 12px 18px; border-radius:30px; background:var(--k-card); box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #page-settings .m46{ background:var(--k-zone, #0c0c0d); box-shadow:none; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings :is(.m46-hero, .m46-card, .m46-out){ background:var(--k-tile) !important; border:0 !important; border-radius:26px !important; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 6px 18px -12px rgba(0,0,0,.18) !important; }
+html:not(#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_) #page-settings :is(.m46-hero, .m46-card, .m46-out){ background:var(--k-card) !important; box-shadow:none !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-hero{ margin:0 0 18px; padding:18px 18px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-logo{ width:60px !important; height:60px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-who b{ font-size:18px !important; }
+/* groups */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-sec{ margin:0 0 16px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-sec h2{ margin:4px 18px 9px !important; font:600 12.5px/1.2 var(--k-font) !important; letter-spacing:.02em !important; text-transform:none !important; color:var(--k-ink3) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-card{ padding:4px 0 !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-row{ gap:14px !important; min-height:66px !important; padding:10px 14px 10px 16px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-row + .m46-row::before{ left:66px !important; right:18px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-ic{ flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--c); color:#fff; box-shadow:inset 0 -2px 4px rgba(0,0,0,.12), inset 0 1px 1px rgba(255,255,255,.35); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-ic svg{ width:19px; height:19px; stroke-width:2; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-tx b{ font:500 16px/1.3 var(--k-font) !important; color:var(--k-ink); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-tx small{ font:400 13px/1.35 var(--k-font) !important; color:var(--k-ink3) !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-row:active{ background:color-mix(in srgb, var(--k-ink) 5%, transparent) !important; }
+@media (hover:hover) and (pointer:fine){ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-row:hover{ background:color-mix(in srgb, var(--k-ink) 4%, transparent) !important; } }
+/* sign out on its own white card, version under it */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-out{ margin:4px 0 0; min-height:58px !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-ver{ margin:14px 0 0 !important; }
+@media (min-width:760px){
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46{ padding:20px 18px 22px; }
+  html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #page-settings .m46-sec{ margin-bottom:20px !important; }
+}
+</style>
 </body>
 </html>
