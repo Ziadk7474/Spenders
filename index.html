@@ -31899,8 +31899,10 @@ AMCViewport.onSettle(function(){
     /* (Nov 30) back to the App Store drop of 24 Nov: sharp, the tab under it in the theme colour, no
        grainy filter (the 26 Nov bending glass went grainy on Android and lost the orange) */
     var gl0 = BG; if(gl0 && gl0.el.style.visibility !== 'hidden') gl0.el.style.visibility = 'hidden';
+    var m60 = false;
     if(p < 0.004){
       if(lens.style.visibility !== 'hidden') lens.style.visibility = 'hidden';
+      if(window.M60) M60.frame(null);
     } else {
       var W = w * kk, H = h * kk;
       var cx = GM.cx0 + (X.x - GM.ow / 2) * kk, cy = GM.cy;
@@ -31914,6 +31916,11 @@ AMCViewport.onSettle(function(){
       lens.style.setProperty('--la', (150 + cmp(vx * 0.05, -70, 70)).toFixed(1) + 'deg');
       lens.style.setProperty('--sp', (0.45 + 0.55 * sp).toFixed(3));
       lens.style.setProperty('--gx', cmp(28 - vx * 0.02, 8, 70).toFixed(1) + '%');
+      /* (Dec 8) M60 draws the tabs itself with a real lens (WebGL): they bend at the drop's edge from the
+         moment it touches them. The copy below is then not needed (it stays as the fallback). */
+      m60 = !!(window.M60 && M60.frame({ x:X.x, w:w, h:h, kk:kk, lean:lean, p:p, sp:sp, vx:vx, GM:GM, bar:bar }));
+      lens.classList.toggle('m60-on', m60);
+      if(!m60){
       /* the copy of the tabs: magnified around the drop's middle; it lags a touch behind when moving */
       var mg = 1 + 0.15 * ss(0.15, 1, p) + 0.05 * sp;
       var lag = cmp(-vx * 0.006, -6, 6);
@@ -31927,8 +31934,13 @@ AMCViewport.onSettle(function(){
       var d = Math.round(1.8 * sp * 4) / 4 * (vx < 0 ? -1 : 1);
       var f = Math.abs(d) < 0.15 ? '' : 'drop-shadow(' + d.toFixed(2) + 'px 0 0 rgba(255,45,120,.55)) drop-shadow(' + (-d).toFixed(2) + 'px 0 0 rgba(0,165,255,.55))';
       if(lrow.__f !== f){ lrow.__f = f; lrow.style.filter = f; }
+      }
     }
     bar.classList.toggle('m23-live', live);
+    /* with M60 drawing, the real tabs hide completely while the drop is up (it paints all of them) */
+    bar.classList.toggle('m60-live', m60);
+    if(m60){ for(var j = 0; j < GM.list.length; j++) unmask(j); }
+    else {
     /* the real tabs are hidden only where the drop covers them, so nothing shows twice */
     var L = X.x - w / 2, R = X.x + w / 2;
     for(var i = 0; i < GM.list.length; i++){
@@ -31936,6 +31948,7 @@ AMCViewport.onSettle(function(){
       if(!live || b <= 0 || a >= GM.w[i]){ unmask(i); continue; }
       var m = 'linear-gradient(90deg,#000 ' + a.toFixed(1) + 'px,transparent ' + (a + 0.5).toFixed(1) + 'px,transparent ' + (b - 0.5).toFixed(1) + 'px,#000 ' + b.toFixed(1) + 'px)';
       GM.list[i].style.setProperty('-webkit-mask-image', m); GM.list[i].style.setProperty('mask-image', m); masked[i] = 1;
+    }
     }
     if(p > 0.85) rose = true;
     /* a quick tap: the glass first rises fully and glides to the tab, then melts */
@@ -36979,16 +36992,28 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
   var last = '';
   function enter(pg){
     if(!pg || RM.matches) return;
-    /* the PC page fade (m24) is replaced by the pieces coming in one by one */
+    /* the PC page fade (m24) is replaced too */
     try{ pg.getAnimations().forEach(function(a){ var k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : []; if(k.length && k.every(function(f){ return Object.keys(f).every(function(x){ return /^(offset|easing|composite|computedOffset|opacity)$/.test(x); }); })) a.cancel(); }); }catch(e){}
-    blurIn(pick(pg, 8), { delay:10 });
+    /* (Dec 8) the page comes in as ONE piece: a soft fade while it rises 8px, on the iOS curve — the same
+       as the glass tab bar sample. It used to come in piece by piece with a blur on each, which cost
+       more on a phone; one layer moving is the smoothest thing a browser can do. */
+    try{
+      /* what moves is the page's content, all together; the white sheet behind it stays (fading the
+         sheet let the orange header flash through) */
+      (pg.__m61 || []).forEach(function(a){ try{ a.cancel(); }catch(_){} });
+      var kids = [].filter.call(pg.children, function(k){ if(!k.offsetParent && getComputedStyle(k).position !== 'fixed') return false; var ps = getComputedStyle(k).position; return ps !== 'fixed' && ps !== 'sticky'; }).slice(0, 14);
+      if(!kids.length) kids = [pg];
+      pg.__m61 = kids.map(function(k){
+        var an = k.animate([{ opacity:0, transform:'translate3d(0,8px,0)' }, { opacity:1, transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
+        return an;
+      });
+    }catch(e){}
   }
   var pmo = new MutationObserver(function(list){
     for(var i = 0; i < list.length; i++){
       var t = list[i].target;
       if(t.classList.contains('page') && t.classList.contains('active') && t.id !== last){
         last = t.id;
-        if(t.id === 'page-dashboard') return;                        // Home has its own entrance (m30)
         requestAnimationFrame(function(){ enter(t); });
         return;
       }
@@ -37000,8 +37025,7 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
   if(window.M8 && M8.after) M8.after('showPage', function(id){
     pages();
     var p = D.getElementById('page-' + id);
-    if(p && p.classList.contains('active') && p.id !== last && p.id !== 'page-dashboard'){ last = p.id; requestAnimationFrame(function(){ enter(p); }); }
-    else if(p && p.id === 'page-dashboard') last = p.id;
+    if(p && p.classList.contains('active') && p.id !== last){ last = p.id; requestAnimationFrame(function(){ enter(p); }); }
   });
 
   /* ── 2 · sheets and windows: their rows follow ── */
@@ -37624,6 +37648,190 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ if(sel) place(); });
   setInterval(function(){ if(sel && (sel.offsetParent === null || !document.contains(sel))) close(true); }, 400);
   window.M59 = { open:open, close:close };
+})();
+</script>
+<style id="m60-css">
+/* ══ M60 · the bending layer over the tab bar (see m60-js) */
+#m60-gl{ position:fixed; left:0; top:0; z-index:8003; display:none; pointer-events:none; transform-origin:50% 50%; will-change:transform; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m10-bar.m60-live .m10-t > *{ opacity:0 !important; transition:none !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens.m60-on :is(.m35-row, .m35-edge){ display:none !important; }
+@media print{ #m60-gl{ display:none !important; } }
+</style>
+<script id="m60-js">
+/* ══ M60 · THE TAB BUBBLE BENDS WHAT IS UNDER IT, LIKE A DROP OF WATER (Dec 8) ════════════════
+   From the glass tab bar sample, put into the app. While the bubble is up, the tab icons and names
+   are drawn by WebGL from a picture of the real tabs, and the bubble is a lens over them:
+   · from the moment its edge TOUCHES an icon, the icon is pulled towards the edge and curls round it
+     (a soft "meniscus" a few px outside the rim, like the edge of a water drop) — not only once the
+     bubble covers it;
+   · inside, the rim bends and the middle zooms a little; red and blue split a touch at the edge;
+   · what is under the bubble takes the theme colour.
+   The bubble's own glass, its movement and timing stay as they are (M23 / M35); this only draws the
+   tabs. When the bubble is down, the real tabs show again. No WebGL → the old copy is used. */
+(function(){
+  'use strict';
+  var cv = null, gl = null, prog = null, tex = null, U = {}, M = 16;
+  var tcan = document.createElement('canvas'), tctx = tcan.getContext('2d');
+  var ready = false, dirty = true, building = false, key = '', size = '', DPR = 1, shown = false, barEl = null, acc = [0.91, 0.38, 0.23];
+  var VS = 'attribute vec2 a; varying vec2 v; void main(){ v = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }';
+  var FS = [
+    'precision highp float;',
+    'varying vec2 v;',
+    'uniform sampler2D T; uniform vec2 R; uniform float D; uniform vec4 B; uniform float SK; uniform float ON; uniform vec3 ACC;',
+    'float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }',
+    'vec4 tx(vec2 p){ return texture2D(T, clamp(p / R, vec2(0.), vec2(1.))); }',
+    'void main(){',
+    '  vec2 p = v * R;',
+    '  vec2 q = p - B.xy; q.x -= q.y * SK;',
+    '  vec2 hb = B.zw; float r = min(hb.x, hb.y);',
+    '  float d = box(q, hb, r);',
+    '  float band = 20. * ON;',
+    '  if(d > band + 1.){ gl_FragColor = tx(p); return; }',
+    '  vec2 gr = vec2(box(q + vec2(.5, 0.), hb, r) - box(q - vec2(.5, 0.), hb, r), box(q + vec2(0., .5), hb, r) - box(q - vec2(0., .5), hb, r));',
+    '  gr = normalize(gr + 1e-6);',
+    '  float bevel = min(r * .85, 20.);',
+    '  float e = clamp(-d / bevel, 0., 1.);',
+    /* one smooth field across the edge: strongest right at the rim, fading inwards over the bevel and
+       outwards over the band — so things start to bend as soon as the rim reaches them */
+    /* outside: falls off gently enough that nothing folds over itself (no doubled letters) */
+    '  float f = d > 0. ? 1. - smoothstep(0., max(band, .001), d) : pow(1. - e, 1.6);',
+    '  vec2 off = gr * (9. * ON) * f;',
+    '  float inside = 1. - smoothstep(-.9 / D, .9 / D, d);',
+    '  float mag = 1. + .14 * ON * smoothstep(0., 1., e);',
+    '  vec2 s = B.xy + (p - B.xy) / mag + off;',
+    '  vec4 b = tx(s);',
+    '  float tint = inside * clamp(ON * 1.4, 0., 1.);',
+    '  vec3 col = mix(b.rgb, ACC * b.a, tint);',
+    /* a thin red / blue fringe where the edge bends things (light splitting in water) */
+    '  float fa = tx(s + off * .22).a, fb = tx(s - off * .22).a;',
+    '  float k = clamp(length(off) / 9., 0., 1.) * .55;',
+    '  float er = max(fa - b.a, 0.) * k, eb = max(fb - b.a, 0.) * k;',
+    '  col += vec3(1., .25, .45) * er + vec3(.2, .6, 1.) * eb;',
+    '  float oa = clamp(b.a + er + eb, 0., 1.);',
+    '  gl_FragColor = vec4(min(col, vec3(oa)), oa);',
+    '}'].join('\n');
+
+  function init(){
+    if(cv) return !!gl;
+    cv = document.createElement('canvas'); cv.id = 'm60-gl'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    try{
+      gl = cv.getContext('webgl', { premultipliedAlpha:true, alpha:true, antialias:false, preserveDrawingBuffer:false });
+      if(!gl) return false;
+      var sh = function(t, src){ var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      ['T', 'R', 'D', 'B', 'SK', 'ON', 'ACC'].forEach(function(n){ U[n] = gl.getUniformLocation(prog, n); });
+      gl.uniform1i(U.T, 0);
+      cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); ready = false; gl = null; });
+      return true;
+    }catch(e){ console.warn('[m60] lens off:', e); gl = null; return false; }
+  }
+
+  /* ── a picture of the tabs, exactly where the real ones are ── */
+  function tabsOf(bar){ return [].slice.call(bar.querySelectorAll('.m10-t')); }
+  function rgb(c){ var m = String(c).match(/\d+(\.\d+)?/g); return m ? [m[0] / 255, m[1] / 255, m[2] / 255] : null; }
+  function keyOf(bar){
+    var t = tabsOf(bar);
+    return [bar.offsetWidth, bar.offsetHeight, document.body.className.indexOf('dark-mode') >= 0, document.documentElement.getAttribute('data-theme') || '', getComputedStyle(document.body).getPropertyValue('--k-acc')]
+      .concat(t.map(function(x){ return (x.classList.contains('on') ? '*' : '') + x.textContent; })).join('|');
+  }
+  function build(bar){
+    if(building) return; building = true; dirty = false;
+    var k = keyOf(bar);
+    var sc = parseFloat(bar.style.scale) || 1, br = bar.getBoundingClientRect();
+    var ow = bar.offsetWidth, bh = bar.offsetHeight, W = ow + M * 2, H = bh + M * 2;
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    var cw = Math.round(W * DPR), ch = Math.round(H * DPR);
+    var bx = br.left + br.width / 2 - ow * sc / 2, by = br.top + br.height / 2 - bh * sc / 2;
+    var jobs = [], texts = [];
+    tabsOf(bar).forEach(function(t){
+      var svg = t.querySelector('svg'), lab = t.querySelector('.m10-l');
+      if(t.classList.contains('on') && svg){ var a = rgb(getComputedStyle(svg).color); if(a) acc = a; }
+      if(svg){
+        var r = svg.getBoundingClientRect(), cs = getComputedStyle(svg), col = cs.color;
+        var c = svg.cloneNode(true);
+        c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', r.width / sc); c.setAttribute('height', r.height / sc);
+        c.removeAttribute('class'); c.removeAttribute('style');
+        if(cs.strokeWidth && c.getAttribute('stroke-width')) c.setAttribute('stroke-width', parseFloat(cs.strokeWidth));
+        var xml = new XMLSerializer().serializeToString(c).replace(/currentColor/g, col);
+        var img = new Image();
+        jobs.push(new Promise(function(res){ img.onload = function(){ res({ img:img, x:(r.left - bx) / sc, y:(r.top - by) / sc, w:r.width / sc, h:r.height / sc }); }; img.onerror = function(){ res(null); }; }));
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      }
+      if(lab && lab.textContent.trim()){
+        var lr = lab.getBoundingClientRect(), ls = getComputedStyle(lab);
+        texts.push({ t:lab.textContent.trim(), x:(lr.left - bx) / sc + lr.width / sc / 2, cy:(lr.top - by) / sc + lr.height / sc / 2,
+          font:ls.fontStyle + ' ' + ls.fontWeight + ' ' + ls.fontSize + ' ' + ls.fontFamily, color:ls.color, ls:ls.letterSpacing });
+      }
+    });
+    Promise.all(jobs).then(function(list){
+      building = false;
+      if(keyOf(bar) !== k){ dirty = true; return; }               /* changed while drawing: next frame redoes it */
+      tcan.width = cw; tcan.height = ch;
+      var c = tctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch); c.setTransform(DPR, 0, 0, DPR, M * DPR, M * DPR);
+      list.forEach(function(o){ if(o) c.drawImage(o.img, o.x, o.y, o.w, o.h); });
+      texts.forEach(function(o){
+        c.font = o.font; c.fillStyle = o.color; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        try{ if('letterSpacing' in c) c.letterSpacing = o.ls === 'normal' ? '0px' : o.ls; }catch(e){}
+        var m = c.measureText(o.t), asc = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent || 8, desc = m.fontBoundingBoxDescent || m.actualBoundingBoxDescent || 2;
+        c.fillText(o.t, o.x, o.cy + (asc - desc) / 2);
+      });
+      if(!gl) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcan);
+      cv.width = cw; cv.height = ch; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      key = k; size = W + 'x' + H; ready = true;
+    }, function(){ building = false; });
+  }
+  function watch(bar){
+    if(barEl === bar) return; barEl = bar;
+    new MutationObserver(function(){ dirty = true; }).observe(bar, { attributes:true, subtree:true, attributeFilter:['class'], characterData:true, childList:true });
+    new MutationObserver(function(){ dirty = true; }).observe(document.body, { attributes:true, attributeFilter:['class'] });
+    window.addEventListener('resize', function(){ dirty = true; ready = false; });
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ dirty = true; });
+    build(bar);
+  }
+  function ss(a, b, x){ x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+
+  /* ── every frame of the bubble (from M23's paint) ── */
+  function frame(st){
+    if(!st){ if(shown){ shown = false; if(cv) cv.style.display = 'none'; } return false; }
+    if(!init()) return false;
+    var bar = st.bar; watch(bar);
+    if(dirty && !building && keyOf(bar) !== key) build(bar); else if(dirty && !building) dirty = false;
+    if(!ready) return false;
+    var G = st.GM, ow = G.ow, bh = G.bh, W = ow + M * 2, H = bh + M * 2;
+    if(size !== W + 'x' + H){ dirty = true; return false; }
+    cv.style.transform = 'translate3d(' + (G.cx0 - ow / 2 - M).toFixed(2) + 'px,' + (G.cy - bh / 2 - M).toFixed(2) + 'px,0) scale(' + st.kk.toFixed(4) + ')';
+    if(!shown){ shown = true; cv.style.display = 'block'; }
+    var on = ss(0.12, 0.8, st.p) * (1 + 0.15 * Math.min(1, st.sp));
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.R, W, H); gl.uniform1f(U.D, DPR);
+    gl.uniform4f(U.B, M + st.x, M + bh / 2, st.w / 2, st.h / 2);
+    gl.uniform1f(U.SK, Math.tan((st.lean || 0) * Math.PI / 180));
+    gl.uniform1f(U.ON, on);
+    gl.uniform3f(U.ACC, acc[0], acc[1], acc[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return true;
+  }
+  window.M60 = { frame:frame, rebuild:function(){ dirty = true; } };
+  /* get the picture of the tabs ready while the app is idle, so the first touch already bends */
+  function early(){
+    var bar = document.getElementById('m10-bar');
+    if(!bar || !bar.offsetWidth){ return; }
+    if(!init()) return; watch(bar);
+  }
+  var tries = 0, iv = setInterval(function(){ early(); if(barEl || ++tries > 30) clearInterval(iv); }, 700);
+  setInterval(function(){ if(barEl && dirty && !building && !shown && barEl.offsetWidth && keyOf(barEl) !== key) build(barEl); }, 1500);
 })();
 </script>
 </body>
