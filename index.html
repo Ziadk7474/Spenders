@@ -15009,14 +15009,16 @@ function _dcPosition(list) {
   if(!_dcInput) return;
   const r = _dcInput.getBoundingClientRect();
   // Input scrolled out of view — hide the list
-  if(r.bottom < 0 || r.top > window.innerHeight) { list.style.display = 'none'; return; }
+  /* (Dec 9) measured against the part of the screen above the phone keyboard, not the full screen */
+  const VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
+  if(r.bottom < VT || r.top > VB) { list.style.display = 'none'; return; }
   list.style.width = Math.max(r.width, 230) + 'px';
   list.style.left  = Math.max(6, Math.min(r.left, window.innerWidth - Math.max(r.width, 230) - 6)) + 'px';
-  const spaceBelow = window.innerHeight - r.bottom;
+  const spaceBelow = VB - r.bottom;
   const h = Math.min(list.scrollHeight || 240, 240);
-  if(spaceBelow < Math.min(h, 180) + 8 && r.top > spaceBelow) {
-    list.style.top = Math.max(6, r.top - h - 3) + 'px';   // open upward
-    list.style.maxHeight = Math.min(240, r.top - 9) + 'px';
+  if(spaceBelow < Math.min(h, 180) + 8 && r.top - VT > spaceBelow) {
+    list.style.top = Math.max(VT + 6, r.top - h - 3) + 'px';   // open upward
+    list.style.maxHeight = Math.min(240, r.top - VT - 9) + 'px';
   } else {
     list.style.top = (r.bottom + 3) + 'px';               // open downward
     list.style.maxHeight = Math.min(240, spaceBelow - 9) + 'px';
@@ -18850,14 +18852,15 @@ function _edcList() {
 function _edcPos(list) {
   if(!_edcInput) return;
   const r = _edcInput.getBoundingClientRect();
-  if(r.bottom < 0 || r.top > window.innerHeight) { list.style.display='none'; return; }
+  const VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
+  if(r.bottom < VT || r.top > VB) { list.style.display='none'; return; }
   list.style.width = Math.max(r.width,230)+'px';
   list.style.left  = Math.max(6, Math.min(r.left, window.innerWidth-Math.max(r.width,230)-6))+'px';
-  const spaceBelow = window.innerHeight - r.bottom;
+  const spaceBelow = VB - r.bottom;
   const h = Math.min(list.scrollHeight||240, 240);
-  if(spaceBelow < Math.min(h,180)+8 && r.top > spaceBelow) {
-    list.style.top = Math.max(6, r.top-h-3)+'px';
-    list.style.maxHeight = Math.min(240,r.top-9)+'px';
+  if(spaceBelow < Math.min(h,180)+8 && r.top - VT > spaceBelow) {
+    list.style.top = Math.max(VT + 6, r.top-h-3)+'px';
+    list.style.maxHeight = Math.min(240,r.top-VT-9)+'px';
   } else {
     list.style.top = (r.bottom+3)+'px';
     list.style.maxHeight = Math.min(240,spaceBelow-9)+'px';
@@ -28162,9 +28165,11 @@ AMCViewport.onSettle(function(){
     return plist;
   }
   function place(inp){
-    var r = inp.getBoundingClientRect(), below = window.innerHeight - r.bottom, w = Math.max(r.width, 270);
+    /* (Dec 9) room below = down to the top of the phone keyboard, not the bottom of the screen */
+    var VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
+    var r = inp.getBoundingClientRect(), below = VB - r.bottom, w = Math.max(r.width, 270);
     plist.style.left = Math.min(r.left, window.innerWidth - w - 8) + 'px'; plist.style.width = w + 'px';
-    if(below < 220 && r.top > below){ plist.style.top = ''; plist.style.bottom = (window.innerHeight - r.top + 6) + 'px'; plist.style.maxHeight = Math.min(300, r.top - 16) + 'px'; }
+    if(below < 220 && r.top - VT > below){ plist.style.top = ''; plist.style.bottom = (window.innerHeight - r.top + 6) + 'px'; plist.style.maxHeight = Math.min(300, r.top - VT - 16) + 'px'; }
     else { plist.style.bottom = ''; plist.style.top = (r.bottom + 6) + 'px'; plist.style.maxHeight = Math.min(300, below - 16) + 'px'; }
   }
   function hl(text, q){
@@ -35827,7 +35832,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) .m13-l2{ white-space:normal !important; ov
   function clear(){ if(!on) return; on.classList.remove('m48-kb'); on.style.removeProperty('top'); on.style.removeProperty('height'); on.style.removeProperty('bottom'); on.style.removeProperty('--m48-vh'); on = null; }
   function fit(){
     raf = 0;
-    var b = box(), kb = b.full - b.h > 120 && window.matchMedia('(max-width:599px)').matches;
+    var b = box(), kb = b.full - b.h > 120 && window.matchMedia('(max-width:599px), (pointer:coarse) and (max-width:1199px)').matches;
     var ov = kb ? openOv() : null;
     if(on && on !== ov) clear();
     if(!ov) return;
@@ -37567,10 +37572,10 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--
   }
   function place(){
     if(!sel || !list) return;
-    var r = sel.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
+    var r = sel.getBoundingClientRect(), vt = window.visualViewport ? visualViewport.offsetTop : 0, vh = (window.visualViewport ? visualViewport.height : innerHeight) + vt;
     var w = Math.min(Math.max(r.width, 240), innerWidth - 16), left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
     list.style.left = left + 'px'; list.style.width = w + 'px';
-    var below = vh - r.bottom - 12, above = r.top - 12, want = Math.min(340, list.scrollHeight || 340);
+    var below = vh - r.bottom - 12, above = r.top - vt - 12, want = Math.min(340, list.scrollHeight || 340);
     list.classList.toggle('m31-up', below < Math.min(want, 220) && above > below);
     if(list.classList.contains('m31-up')){ list.style.top = ''; list.style.bottom = (innerHeight - r.top + 6) + 'px'; list.style.maxHeight = Math.min(340, above) + 'px'; }
     else { list.style.bottom = ''; list.style.top = (r.bottom + 6) + 'px'; list.style.maxHeight = Math.max(160, Math.min(340, below)) + 'px'; }
@@ -37632,7 +37637,7 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--
   }, true);
   /* a tap outside, a page scroll, a resize or the window closing: the list goes away */
   document.addEventListener('pointerdown', function(e){ if(sel && list && !list.contains(e.target) && e.target !== sel) close(true); }, true);
-  window.addEventListener('scroll', function(e){ if(sel && list && !list.contains(e.target) && Date.now() - opened > 250) close(true); }, true);
+  window.addEventListener('scroll', function(e){ if(!sel || !list || list.contains(e.target)) return; if(Date.now() - (window.__m62t || 0) < 900){ place(); return; } if(Date.now() - opened > 250) close(true); }, true);
   window.addEventListener('resize', function(){ if(sel) place(); });
   if(window.visualViewport) visualViewport.addEventListener('resize', function(){ if(sel) place(); });
   setInterval(function(){ if(sel && (sel.offsetParent === null || !document.contains(sel))) close(true); }, 400);
@@ -37842,6 +37847,104 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens.m60-on .m35-clip{ backgr
   }
   var tries = 0, iv = setInterval(function(){ early(); if(barEl || ++tries > 30) clearInterval(iv); }, 700);
   setInterval(function(){ if(barEl && dirty && !building && !shown && barEl.offsetWidth && keyOf(barEl) !== key) build(barEl); }, 1500);
+})();
+</script>
+<style id="m62-css">
+/* M62 (Dec 9): on the Fold the bottom sheet also shrinks to the space above the keyboard */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov).m48-kb > :is(.modal, .m8-sheet){ max-height:calc(var(--m48-vh) - 10px) !important; }
+</style>
+<script id="m62-js">
+/* M62 (Dec 9): when the phone keyboard opens on a field that shows a list (party, item, type,
+   description, search inside a dropdown), slide that field up so its list has room above the keyboard. */
+(function(){
+  var vv = window.visualViewport;
+  window._m62vt = function(){ return vv ? vv.offsetTop : 0; };
+  window._m62vb = function(){ return vv ? vv.offsetTop + vv.height : window.innerHeight; };
+  function kbOpen(){ return !!vv && window.innerHeight - vv.height > 120; }
+  var SEL = 'input[role=combobox], .li-desc, .eli-desc, input[list], #m59-list .m59-q input';
+  var cur = null, padEl = null, padOld = null, padAdd = 0, timers = [];
+
+  function anchorOf(el){
+    if(el.closest && el.closest('#m59-list')) return document.querySelector('select.m59-on') || null;
+    return el;
+  }
+  /* the box that really scrolls up/down: skip side-scroll wrappers (item tables) that only grow */
+  function scrollerOf(el){
+    var root = null;
+    for(var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement){
+      var oy = getComputedStyle(p).overflowY;
+      if(oy !== 'auto' && oy !== 'scroll') continue;
+      if(p.scrollHeight > p.clientHeight + 1 && p.clientHeight > 0) return p;
+      if(!root && p.matches('#app-scroll, .modal-body, .modal-content, [role=dialog]')) root = p;
+    }
+    return root || document.scrollingElement || document.documentElement;
+  }
+  function topLimit(el, sc){
+    var VT = _m62vt(), t = VT;
+    var isDoc = sc === document.scrollingElement || sc === document.documentElement;
+    if(!isDoc) t = Math.max(t, sc.getBoundingClientRect().top);
+    var box = el.closest('.modal, .modal-content, .dialog, [role=dialog]');
+    var hd = box && box.querySelector('.modal-header, .dialog-header');
+    if(hd){ var hr = hd.getBoundingClientRect(); if(hr.height && hr.bottom > t && hr.bottom < VT + 200) t = hr.bottom; }
+    var tb = document.getElementById('topbar');
+    if(!box && tb){ var cs = getComputedStyle(tb), br = tb.getBoundingClientRect(); if((cs.position === 'fixed' || cs.position === 'sticky') && br.height && br.bottom > t && br.bottom < VT + 200) t = br.bottom; }
+    return t + 10;
+  }
+  function addPad(sc, px){
+    if(padEl !== sc){ dropPad(); padEl = sc; padOld = sc.style.paddingBottom; padAdd = 0; }
+    padAdd += px;
+    var base = parseFloat(getComputedStyle(sc).paddingBottom) || 0;
+    sc.style.paddingBottom = (base + px) + 'px';
+  }
+  function dropPad(){
+    if(padEl){ padEl.style.paddingBottom = padOld || ''; }
+    padEl = null; padOld = null; padAdd = 0;
+  }
+  function lift(){
+    if(!cur || document.activeElement !== cur || !kbOpen()) return;
+    var a = anchorOf(cur); if(!a) return;
+    var sc = scrollerOf(a), isDoc = sc === document.scrollingElement || sc === document.documentElement;
+    var VB = _m62vb(), r = a.getBoundingClientRect(), top = topLimit(a, sc);
+    var room = Math.min(260, Math.max(150, (VB - top - r.height) * 0.62));
+    var need = r.bottom + room - VB;            /* how far it must go up for the list to fit */
+    var maxUp = r.top - top;                    /* never push it under the header */
+    var d = Math.min(need, maxUp);
+    if(r.top < top) d = r.top - top;            /* hidden under the header: bring it down */
+    else if(need <= 0) d = 0;                   /* list already fits: leave it where it is */
+    window.__m62t = Date.now();
+    if(Math.abs(d) < 4){ nudge(sc); return; }   /* the sheet may still have moved: re-place its list */
+    var before = isDoc ? window.scrollY : sc.scrollTop;
+    if(isDoc) window.scrollTo(0, before + d); else sc.scrollTop = before + d;
+    var moved = (isDoc ? window.scrollY : sc.scrollTop) - before;
+    if(d > 0 && moved < d - 2){
+      addPad(sc, Math.ceil(d - moved) + 4);
+      var b2 = isDoc ? window.scrollY : sc.scrollTop;
+      if(isDoc) window.scrollTo(0, b2 + (d - moved)); else sc.scrollTop = b2 + (d - moved);
+    }
+    nudge(sc);
+  }
+  function nudge(sc){ try { sc.dispatchEvent(new Event('scroll')); } catch(e){} }
+  function schedule(){
+    timers.forEach(clearTimeout); timers = [];
+    [40, 260, 520, 800].forEach(function(ms){ timers.push(setTimeout(lift, ms)); });
+  }
+  document.addEventListener('focusin', function(e){
+    var t = e.target;
+    if(t && t.matches && t.matches(SEL)){ cur = t; schedule(); }
+  }, true);
+  document.addEventListener('focusout', function(e){
+    if(e.target !== cur) return;
+    setTimeout(function(){
+      var f = document.activeElement;
+      if(f && f.matches && f.matches(SEL)) return;
+      cur = null; timers.forEach(clearTimeout); timers = [];
+      dropPad();
+    }, 260);
+  }, true);
+  if(vv) vv.addEventListener('resize', function(){
+    if(cur && document.activeElement === cur){ if(kbOpen()) schedule(); }
+    else if(!kbOpen()) dropPad();
+  });
 })();
 </script>
 </body>
