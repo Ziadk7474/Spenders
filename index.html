@@ -15009,21 +15009,14 @@ function _dcPosition(list) {
   if(!_dcInput) return;
   const r = _dcInput.getBoundingClientRect();
   // Input scrolled out of view — hide the list
-  /* (Dec 9) measured against the part of the screen above the phone keyboard, not the full screen */
-  const VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
-  if(r.bottom < VT || r.top > VB) { list.style.display = 'none'; return; }
+  /* (Dec 16) every list opens the same way: straight under its box, never above it (AMDrop, M62) */
   list.style.width = Math.max(r.width, 230) + 'px';
   list.style.left  = Math.max(6, Math.min(r.left, window.innerWidth - Math.max(r.width, 230) - 6)) + 'px';
-  const spaceBelow = VB - r.bottom;
-  const h = Math.min(list.scrollHeight || 240, 240);
-  if(spaceBelow < Math.min(h, 180) + 8 && r.top - VT > spaceBelow) {
-    list.style.top = Math.max(VT + 6, r.top - h - 3) + 'px';   // open upward
-    list.style.maxHeight = Math.min(240, r.top - VT - 9) + 'px';
-  } else {
-    list.style.top = (r.bottom + 3) + 'px';               // open downward
-    list.style.maxHeight = Math.min(240, spaceBelow - 9) + 'px';
-  }
   list.style.display = 'block';
+  if(window.AMDrop) { AMDrop.below(list, _dcInput, { gap:6, max:260 }); return; }
+  if(r.bottom < 0 || r.top > window.innerHeight) { list.style.display = 'none'; return; }
+  list.style.top = (r.bottom + 6) + 'px';
+  list.style.maxHeight = Math.max(110, Math.min(260, window.innerHeight - r.bottom - 14)) + 'px';
 }
 
 function _dcClose() {
@@ -18852,20 +18845,13 @@ function _edcList() {
 function _edcPos(list) {
   if(!_edcInput) return;
   const r = _edcInput.getBoundingClientRect();
-  const VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
-  if(r.bottom < VT || r.top > VB) { list.style.display='none'; return; }
   list.style.width = Math.max(r.width,230)+'px';
   list.style.left  = Math.max(6, Math.min(r.left, window.innerWidth-Math.max(r.width,230)-6))+'px';
-  const spaceBelow = VB - r.bottom;
-  const h = Math.min(list.scrollHeight||240, 240);
-  if(spaceBelow < Math.min(h,180)+8 && r.top - VT > spaceBelow) {
-    list.style.top = Math.max(VT + 6, r.top-h-3)+'px';
-    list.style.maxHeight = Math.min(240,r.top-VT-9)+'px';
-  } else {
-    list.style.top = (r.bottom+3)+'px';
-    list.style.maxHeight = Math.min(240,spaceBelow-9)+'px';
-  }
   list.style.display='block';
+  if(window.AMDrop) { AMDrop.below(list, _edcInput, { gap:6, max:260 }); return; }
+  if(r.bottom < 0 || r.top > window.innerHeight) { list.style.display='none'; return; }
+  list.style.top = (r.bottom+6)+'px';
+  list.style.maxHeight = Math.max(110, Math.min(260, window.innerHeight-r.bottom-14))+'px';
 }
 function _edcClose() { const el=document.getElementById('edit-desc-combo-list'); if(el) el.style.display='none'; _edcInput=null; _edcActive=-1; _edcItems=[]; }
 function _edcRender() {
@@ -28165,12 +28151,12 @@ AMCViewport.onSettle(function(){
     return plist;
   }
   function place(inp){
-    /* (Dec 9) room below = down to the top of the phone keyboard, not the bottom of the screen */
-    var VT = window._m62vt ? _m62vt() : 0, VB = window._m62vb ? _m62vb() : window.innerHeight;
-    var r = inp.getBoundingClientRect(), below = VB - r.bottom, w = Math.max(r.width, 270);
+    /* (Dec 16) always straight under the box, never above it; the box is lifted to make room (M62) */
+    var r = inp.getBoundingClientRect(), w = Math.max(r.width, 270);
     plist.style.left = Math.min(r.left, window.innerWidth - w - 8) + 'px'; plist.style.width = w + 'px';
-    if(below < 220 && r.top - VT > below){ plist.style.top = ''; plist.style.bottom = (window.innerHeight - r.top + 6) + 'px'; plist.style.maxHeight = Math.min(300, r.top - VT - 16) + 'px'; }
-    else { plist.style.bottom = ''; plist.style.top = (r.bottom + 6) + 'px'; plist.style.maxHeight = Math.min(300, below - 16) + 'px'; }
+    plist.style.bottom = '';
+    if(window.AMDrop){ AMDrop.below(plist, inp, { gap:6, max:300 }); return; }
+    plist.style.top = (r.bottom + 6) + 'px'; plist.style.maxHeight = Math.max(110, Math.min(300, window.innerHeight - r.bottom - 14)) + 'px';
   }
   function hl(text, q){
     if(!q) return esc(text);
@@ -37575,10 +37561,10 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--
     var r = sel.getBoundingClientRect(), vt = window.visualViewport ? visualViewport.offsetTop : 0, vh = (window.visualViewport ? visualViewport.height : innerHeight) + vt;
     var w = Math.min(Math.max(r.width, 240), innerWidth - 16), left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
     list.style.left = left + 'px'; list.style.width = w + 'px';
-    var below = vh - r.bottom - 12, above = r.top - vt - 12, want = Math.min(340, list.scrollHeight || 340);
-    list.classList.toggle('m31-up', below < Math.min(want, 220) && above > below);
-    if(list.classList.contains('m31-up')){ list.style.top = ''; list.style.bottom = (innerHeight - r.top + 6) + 'px'; list.style.maxHeight = Math.min(340, above) + 'px'; }
-    else { list.style.bottom = ''; list.style.top = (r.bottom + 6) + 'px'; list.style.maxHeight = Math.max(160, Math.min(340, below)) + 'px'; }
+    /* (Dec 16) always straight under the box, like every other list; the box is lifted to make room (M62) */
+    list.classList.remove('m31-up'); list.style.bottom = '';
+    if(window.AMDrop){ AMDrop.below(list, sel, { gap:6, max:340 }); return; }
+    list.style.top = (r.bottom + 6) + 'px'; list.style.maxHeight = Math.max(160, Math.min(340, vh - r.bottom - 12)) + 'px';
   }
   function open(s){
     make(); if(sel === s && list.classList.contains('open')){ close(); return; }
@@ -37592,12 +37578,14 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) select.m59-on{ border-color:var(--
     var long = items.length > 8; list.querySelector('.m59-q').hidden = !long;
     paint(); list.classList.add('open'); s.classList.add('m59-on'); s.setAttribute('aria-expanded', 'true');
     opened = Date.now(); place(); mark();
+    if(window.AMDrop) AMDrop.room(s, Math.min(340, list.scrollHeight || 340));
     if(long && matchMedia('(pointer:fine)').matches) setTimeout(function(){ try{ q.focus({ preventScroll:true }); }catch(e){} }, 30);
   }
   function close(quiet){
     if(!list || !sel) return;
     list.classList.remove('open', 'm31-up'); sel.classList.remove('m59-on'); sel.setAttribute('aria-expanded', 'false');
     var s = sel; sel = null; if(!quiet && document.activeElement === q) try{ s.focus({ preventScroll:true }); }catch(e){}
+    if(window.AMDrop) setTimeout(AMDrop.release, 300);
   }
   function choose(k){
     var o = items[k]; if(!o || !sel) return;
@@ -37854,18 +37842,23 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m35-lens.m60-on .m35-clip{ backgr
 html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov).m48-kb > :is(.modal, .m8-sheet){ max-height:calc(var(--m48-vh) - 10px) !important; }
 </style>
 <script id="m62-js">
-/* M62 (Dec 9): when the phone keyboard opens on a field that shows a list (party, item, type,
-   description, search inside a dropdown), slide that field up so its list has room above the keyboard. */
+/* M62 (Dec 9, redone Dec 16) · ONE RULE FOR EVERY DROP-DOWN LIST
+   Every list (party, paid by, type, item description, edit-invoice description, every drop-down
+   select and its search box) opens the same way: straight under its box, never above it.
+   If there is not enough room under the box (the phone keyboard, or the box is low on the screen),
+   the page or sheet slides up so the box rises and its list fits under it. The list is never hidden
+   behind the keyboard and never flips above the box. */
 (function(){
   var vv = window.visualViewport;
   window._m62vt = function(){ return vv ? vv.offsetTop : 0; };
   window._m62vb = function(){ return vv ? vv.offsetTop + vv.height : window.innerHeight; };
-  function kbOpen(){ return !!vv && window.innerHeight - vv.height > 120; }
   var SEL = 'input[role=combobox], .li-desc, .eli-desc, input[list], #m59-list .m59-q input';
-  var cur = null, padEl = null, padOld = null, padAdd = 0, timers = [];
+  var LISTS = '#m12-plist.open, #desc-combo-list, #edit-desc-combo-list, #m59-list.open';
+  var cur = null, padEl = null, padOld = null, timers = [];
 
+  function isDoc(sc){ return sc === document.scrollingElement || sc === document.documentElement || sc === document.body; }
   function anchorOf(el){
-    if(el.closest && el.closest('#m59-list')) return document.querySelector('select.m59-on') || null;
+    if(el && el.closest && el.closest('#m59-list')) return document.querySelector('select.m59-on');
     return el;
   }
   /* the box that really scrolls up/down: skip side-scroll wrappers (item tables) that only grow */
@@ -37875,58 +37868,88 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov).m48-kb
       var oy = getComputedStyle(p).overflowY;
       if(oy !== 'auto' && oy !== 'scroll') continue;
       if(p.scrollHeight > p.clientHeight + 1 && p.clientHeight > 0) return p;
-      if(!root && p.matches('#app-scroll, .modal-body, .modal-content, [role=dialog]')) root = p;
+      if(!root && p.matches('#app-scroll, .modal-body, .modal-content, .m8-body, [role=dialog]')) root = p;
     }
     return root || document.scrollingElement || document.documentElement;
   }
+  /* highest the box may go: under the sheet's title or the app's top bar */
   function topLimit(el, sc){
     var VT = _m62vt(), t = VT;
-    var isDoc = sc === document.scrollingElement || sc === document.documentElement;
-    if(!isDoc) t = Math.max(t, sc.getBoundingClientRect().top);
-    var box = el.closest('.modal, .modal-content, .dialog, [role=dialog]');
-    var hd = box && box.querySelector('.modal-header, .dialog-header');
+    if(!isDoc(sc)) t = Math.max(t, sc.getBoundingClientRect().top);
+    var box = el.closest('.modal, .modal-content, .m8-sheet, .dialog, [role=dialog]');
+    var hd = box && box.querySelector('.modal-header, .m8-head, .dialog-header');
     if(hd){ var hr = hd.getBoundingClientRect(); if(hr.height && hr.bottom > t && hr.bottom < VT + 200) t = hr.bottom; }
     var tb = document.getElementById('topbar');
     if(!box && tb){ var cs = getComputedStyle(tb), br = tb.getBoundingClientRect(); if((cs.position === 'fixed' || cs.position === 'sticky') && br.height && br.bottom > t && br.bottom < VT + 200) t = br.bottom; }
-    return t + 10;
+    return t + 8;
   }
+  function getTop(sc){ return isDoc(sc) ? window.scrollY : sc.scrollTop; }
+  function setTop(sc, v){ if(isDoc(sc)) window.scrollTo(0, v); else sc.scrollTop = v; }
   function addPad(sc, px){
-    if(padEl !== sc){ dropPad(); padEl = sc; padOld = sc.style.paddingBottom; padAdd = 0; }
-    padAdd += px;
+    if(padEl !== sc){ dropPad(true); padEl = sc; padOld = sc.style.paddingBottom; }
     var base = parseFloat(getComputedStyle(sc).paddingBottom) || 0;
     sc.style.paddingBottom = (base + px) + 'px';
   }
-  function dropPad(){
-    if(padEl){ padEl.style.paddingBottom = padOld || ''; }
-    padEl = null; padOld = null; padAdd = 0;
+  function held(){
+    var f = document.activeElement;
+    return (f && f.matches && f.matches(SEL)) || !!document.querySelector('select.m59-on');
   }
-  function lift(){
-    if(!cur || document.activeElement !== cur || !kbOpen()) return;
-    var a = anchorOf(cur); if(!a) return;
-    var sc = scrollerOf(a), isDoc = sc === document.scrollingElement || sc === document.documentElement;
-    var VB = _m62vb(), r = a.getBoundingClientRect(), top = topLimit(a, sc);
-    var room = Math.min(260, Math.max(150, (VB - top - r.height) * 0.62));
-    var need = r.bottom + room - VB;            /* how far it must go up for the list to fit */
-    var maxUp = r.top - top;                    /* never push it under the header */
-    var d = Math.min(need, maxUp);
+  function dropPad(force){
+    if(!padEl || (!force && held())) return;
+    padEl.style.paddingBottom = padOld || '';
+    padEl = null; padOld = null;
+  }
+  function openListFor(a){
+    var ls = document.querySelectorAll(LISTS);
+    for(var i = 0; i < ls.length; i++){ var l = ls[i]; if(l.style.display !== 'none' && getComputedStyle(l).display !== 'none') return l; }
+    return null;
+  }
+  function nudge(sc){ try { (isDoc(sc) ? window : sc).dispatchEvent(new Event('scroll')); } catch(e){} }
+
+  /* make room under box a for a list about `want` px tall */
+  function room(a, want){
+    if(!a || !a.getBoundingClientRect) return;
+    var sc = scrollerOf(a), VB = _m62vb(), r = a.getBoundingClientRect(), top = topLimit(a, sc);
+    want = Math.max(140, Math.min(want || 260, (VB - top - r.height) * 0.7));
+    var need = r.bottom + 6 + want + 8 - VB;   /* how far it must go up for the list to fit under it */
+    var d;
     if(r.top < top) d = r.top - top;            /* hidden under the header: bring it down */
-    else if(need <= 0) d = 0;                   /* list already fits: leave it where it is */
+    else if(need > 0) d = Math.min(need, r.top - top);
+    else d = 0;
     window.__m62t = Date.now();
-    if(Math.abs(d) < 4){ nudge(sc); return; }   /* the sheet may still have moved: re-place its list */
-    var before = isDoc ? window.scrollY : sc.scrollTop;
-    if(isDoc) window.scrollTo(0, before + d); else sc.scrollTop = before + d;
-    var moved = (isDoc ? window.scrollY : sc.scrollTop) - before;
-    if(d > 0 && moved < d - 2){
-      addPad(sc, Math.ceil(d - moved) + 4);
-      var b2 = isDoc ? window.scrollY : sc.scrollTop;
-      if(isDoc) window.scrollTo(0, b2 + (d - moved)); else sc.scrollTop = b2 + (d - moved);
+    if(Math.abs(d) < 3){ nudge(sc); return; }
+    var before = getTop(sc);
+    setTop(sc, before + d);
+    var moved = getTop(sc) - before;
+    if(d > 0 && moved < d - 2){                  /* page too short to scroll that far: add space under it */
+      addPad(sc, Math.ceil(d - moved) + 8);
+      setTop(sc, getTop(sc) + (d - moved));
     }
     nudge(sc);
   }
-  function nudge(sc){ try { sc.dispatchEvent(new Event('scroll')); } catch(e){} }
+  /* place a list straight under its box, as tall as the room down to the keyboard allows */
+  function below(list, a, o){
+    o = o || {};
+    var gap = o.gap == null ? 6 : o.gap, max = o.max || 300, min = o.min || 110;
+    var VT = _m62vt(), VB = _m62vb(), r = a.getBoundingClientRect();
+    var out = r.bottom < VT || r.top > VB - 20;  /* box out of sight (under the keyboard): wait for the lift */
+    list.style.visibility = out ? 'hidden' : '';
+    list.style.bottom = '';
+    list.style.top = (r.bottom + gap) + 'px';
+    list.style.maxHeight = Math.max(min, Math.min(max, VB - r.bottom - gap - 8)) + 'px';
+    return !out;
+  }
+  window.AMDrop = { below:below, room:room, release:function(){ dropPad(false); } };
+
+  function lift(){
+    var a = cur && document.activeElement === cur ? anchorOf(cur) : document.querySelector('select.m59-on');
+    if(!a) return;
+    var l = openListFor(a);
+    room(a, l ? Math.min(l.scrollHeight || 260, 300) : 260);
+  }
   function schedule(){
     timers.forEach(clearTimeout); timers = [];
-    [40, 260, 520, 800].forEach(function(ms){ timers.push(setTimeout(lift, ms)); });
+    [0, 120, 300, 550, 850].forEach(function(ms){ timers.push(setTimeout(lift, ms)); });
   }
   document.addEventListener('focusin', function(e){
     var t = e.target;
@@ -37938,12 +37961,12 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov).m48-kb
       var f = document.activeElement;
       if(f && f.matches && f.matches(SEL)) return;
       cur = null; timers.forEach(clearTimeout); timers = [];
-      dropPad();
+      dropPad(false);
     }, 260);
   }, true);
   if(vv) vv.addEventListener('resize', function(){
-    if(cur && document.activeElement === cur){ if(kbOpen()) schedule(); }
-    else if(!kbOpen()) dropPad();
+    if((cur && document.activeElement === cur) || document.querySelector('select.m59-on')) schedule();
+    else dropPad(false);
   });
 })();
 </script>
