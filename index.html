@@ -37970,5 +37970,82 @@ html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov).m48-kb
   });
 })();
 </script>
+<style id="m63-css">
+/* M63 (Dec 16): boxes that used the phone's own suggestion strip now use the app's list */
+html:not(#_#_#_) body:not(#_#_#_) .m63-cb input{ padding-right:40px !important; cursor:text; }
+html:not(#_) body:not(#_) .m63-cb{ display:block; width:100%; }
+</style>
+<script id="m63-js">
+/* M63 (Dec 16) · ONE LIST EVERYWHERE
+   Any type-to-pick box that still used the browser's own suggestions (<input list="…">, e.g. Add cheque →
+   Party / Name) showed the phone keyboard's chip strip instead of a list. Each one now gets the same list
+   as sales entry (M12 Combo): opens under the box, filters as you type, ↑ ↓ Enter, and "+ New" for a name
+   that isn't there yet. The names still come from the box's <datalist>, so the code that fills it is unchanged. */
+(function(){
+  'use strict';
+  var K = window.M12KIT; if(!K || !K.Combo) return;
+  var esc = (window.M8 && M8.esc) || function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+  var CHEV = '<svg class="m12-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+
+  function names(dl){
+    if(!dl) return [];
+    var seen = {}, out = [];
+    [].forEach.call(dl.options, function(o){ var v = (o.value || '').trim(); if(v && !seen[v.toUpperCase()]){ seen[v.toUpperCase()] = 1; out.push(v); } });
+    return out;
+  }
+  function focusables(from){
+    var box = from.closest('.modal, .m8-sheet, form, .page, [role=dialog]') || document.body;
+    return [].slice.call(box.querySelectorAll('input:not([type=hidden]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]), button.m8-btn.acc'))
+      .filter(function(el){ return el.offsetParent !== null && el.tabIndex >= 0; });
+  }
+  function step(inp, d){
+    var f = focusables(inp), i = f.indexOf(inp), n = f[i + d];
+    if(n) try{ n.focus(); }catch(e){}
+  }
+  function adopt(inp){
+    if(inp._m12combo || inp._m63) return;
+    var dl = document.getElementById(inp.getAttribute('list')); if(!dl) return;
+    inp._m63 = true;
+    inp.removeAttribute('list');                 /* no more keyboard chip strip */
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('aria-controls', 'm12-plist');
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('spellcheck', 'false');
+    var wrap = document.createElement('div'); wrap.className = 'm12-cb m63-cb';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    wrap.insertAdjacentHTML('beforeend', CHEV);
+    var c = new K.Combo({
+      input: inp,
+      repaint: function(){},
+      next: function(i){ step(i, 1); },
+      prev: function(i){ step(i, -1); },
+      value: function(){ return inp.value.trim(); },
+      items: function(q){
+        var all = names(dl), t = (q || '').trim();
+        var out = K.rank(all, t).slice(0, 80).map(function(x){ return { v:x.n, label:x.n }; });
+        if(t && !all.some(function(n){ return n.toUpperCase() === t.toUpperCase(); }))
+          out.push({ v:t, label:t, cls:'new', html:'+ Use “' + esc(t) + '”', sub:'new' });
+        return out;
+      },
+      pick: function(it){
+        inp.value = it.v;
+        inp.dispatchEvent(new Event('input', { bubbles:true }));
+        inp.dispatchEvent(new Event('change', { bubbles:true }));
+      }
+    });
+    inp.addEventListener('keydown', function(e){ if(c.key(e)){ e.preventDefault(); e.stopPropagation(); } });
+  }
+  function scan(root){
+    (root || document).querySelectorAll && (root || document).querySelectorAll('input[list]').forEach(adopt);
+  }
+  scan();
+  new MutationObserver(function(ms){
+    for(var i = 0; i < ms.length; i++){
+      var m = ms[i];
+      if(m.type === 'attributes'){ if(m.target.matches && m.target.matches('input[list]')) adopt(m.target); continue; }
+      for(var j = 0; j < m.addedNodes.length; j++){ var n = m.addedNodes[j]; if(n.nodeType === 1){ if(n.matches('input[list]')) adopt(n); else scan(n); } }
+    }
+  }).observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:['list'] });
+})();
+</script>
 </body>
 </html>
