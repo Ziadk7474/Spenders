@@ -11299,12 +11299,15 @@ function zsbNewQuotation(){
 }
 function zsbNewPayment(mode){
   zsbMode(mode);
-  if(typeof showPage === 'function') showPage('payments');
+  /* (Dec 16) already on that page: don't redraw it first — the popup opens at once */
+  var onIt = window.M8 && M8.page && M8.page() === 'payments';
+  if(!onIt && typeof showPage === 'function') showPage('payments');
   if(typeof closeDrawer === 'function') closeDrawer();
   zsbAfterNav(function(){ if(typeof openPaymentModal === 'function') openPaymentModal(); });
 }
 function zsbNewCheque(){
-  if(typeof navMain === 'function') navMain(null,'cheques');
+  var onIt = window.M8 && M8.page && M8.page() === 'cheques';   /* (Dec 16) no redraw when already there */
+  if(!onIt && typeof navMain === 'function') navMain(null,'cheques');
   zsbAfterNav(function(){ if(typeof openChequeModal === 'function') openChequeModal(); });
 }
 
@@ -25829,7 +25832,7 @@ AMCViewport.onSettle(function(){
     }).sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
     group('Cheques', chq.slice(0,8).map(function(c){
       return row('cheque', dShow(c.date)+'<span class="gs-inv-dot">·</span>#'+esc(c.chequeNo||'—'), esc(c.party||'')+'<span class="gs-inv-dot">·</span>'+(c.cleared?'Cleared':'Pending'), money(c.amount),
-        function(){ navMain(null,'cheques'); setTimeout(function(){ if(typeof openChequeModal==='function') openChequeModal(c.id); }, 120); });
+        function(){ navMain(null,'cheques'); requestAnimationFrame(function(){ if(typeof openChequeModal==='function') openChequeModal(c.id); }); });
     }));
     /* items / descriptions (both sides) */
     if(textQ && !dateVal){
@@ -29013,7 +29016,9 @@ AMCViewport.onSettle(function(){
       else if(!has && parked) parked = false;
     };
     /* (Nov 30) after the side menu has finished gliding, not in the middle of it */
-    if(menuOnly){ menuOnly = false; raf = setTimeout(run, 520); } else raf = requestAnimationFrame(run);
+    /* (Dec 16) a little after the window starts opening, not on its first frame: checking every window then
+       made the browser work out all styles before it could draw that frame — a visible hitch at the start */
+    if(menuOnly){ menuOnly = false; raf = setTimeout(run, 520); } else raf = setTimeout(run, 90);
   }).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class', 'style'] });
 
   /* in-app back (button / Esc) — goes through history so the phone's Back stays in step */
@@ -31159,7 +31164,7 @@ AMCViewport.onSettle(function(){
     try{ populateAllDropdowns(); }catch(e){}
     try{ if(typeof renderPartySummary === 'function') renderPartySummary(); }catch(e){}
     toast(name + ' added', 'success');
-    if(typeof openPartyEditModal === 'function') setTimeout(function(){ openPartyEditModal(name); }, 80);
+    if(typeof openPartyEditModal === 'function') requestAnimationFrame(function(){ openPartyEditModal(name); });
   }
 
   /* ══ 4 · PAYMENT WINDOW: the party's total outstanding ═══════════════ */
@@ -35254,7 +35259,7 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_){ --m31-sheet:520ms !important; --m31-m
     if((t = e.target.closest('[data-chq]'))){
       if(t.__swiped){ t.__swiped = 0; return; }
       var id = t.getAttribute('data-chq'); M8.closeSheet(ov);
-      setTimeout(function(){ if(typeof openChequeModal === 'function') openChequeModal(id); }, 160);
+      requestAnimationFrame(function(){ if(typeof openChequeModal === 'function') openChequeModal(id); });
     }
   }
   /* swipe left to clear: the row follows the finger; past a third of its width (or a quick flick) it goes */
@@ -37013,6 +37018,9 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
     return ov.querySelector('.m8-sheet .m8-sb, .m8-sheet .m8-body, .modal .modal-body, .am-set-sheet .am-set-body, .m8-sheet, .modal, .am-set-sheet') || ov;
   }
   function opened(ov){
+    /* (Dec 16, M64) off: the rows coming in one by one out of a blur made the sheet slide up empty and
+       fill in late — it felt like a lag. The content now simply moves with its sheet. */
+    return;
     if(RM.matches || ov.__m53t) return;
     ov.__m53t = setTimeout(function(){ ov.__m53t = 0; }, 400);
     setTimeout(function(){ var b = bodyOf(ov); blurIn(pick(b, 8, true), { delay:40, rise:8, step:30, dur:320 }); }, 30);
@@ -38045,6 +38053,72 @@ html:not(#_) body:not(#_) .m63-cb{ display:block; width:100%; }
       for(var j = 0; j < m.addedNodes.length; j++){ var n = m.addedNodes[j]; if(n.nodeType === 1){ if(n.matches('input[list]')) adopt(n); else scan(n); } }
     }
   }).observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:['list'] });
+})();
+</script>
+<style id="m64-css">
+/* M64 (Dec 16) · popups open without a pause
+   One popup opening straight from another (Create new → Add cheque, search → cheque, …):
+   the screen stays dimmed the whole time — the new one comes up over the old one as it leaves,
+   instead of the dim going off, a blank moment, then the dim coming back. */
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m5-create, #am-set-ov).m64-chain{ animation:none !important; opacity:1 !important; }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m5-create, #am-set-ov).m64-under{ background:transparent !important; animation:none !important; z-index:8500 !important; pointer-events:none !important; }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m5-create, #am-set-ov).m64-under::before,
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m5-create, #am-set-ov).m64-under::after{ opacity:0 !important; }
+</style>
+<script id="m64-js">
+/* M64 (Dec 16) · POPUPS OPEN WITHOUT A PAUSE
+   From Ziad's video, three things made every popup feel a little late:
+   1 · a popup opened from another one (Create new → Cheque / Receipt / Payment, search → cheque,
+       cheque list → cheque) waited 80–160 ms with nothing on screen, and the dim went off and on.
+       Now the next one starts on the very next frame and the dim stays (m64.css).
+   2 · its content came in late: each row faded in out of a blur, one after another, up to half a
+       second after the sheet — an empty white sheet slid up first. That is switched off in m53:
+       the content is part of the sheet and moves with it.
+   3 · the sheet's own slide is unchanged (same speed and softness as before). */
+(function(){
+  'use strict';
+  if(window.__m64) return; window.__m64 = 1;
+  var D = document;
+  var SEL = '.modal-overlay, .m8-ov, #m5-create, #am-set-ov';
+  function isOpen(o){
+    if(o.id === 'm5-create') return o.classList.contains('open');
+    if(o.id === 'am-set-ov') return o.classList.contains('on');
+    if(o.classList.contains('m8-ov')) return o.classList.contains('open');
+    return /display:\s*flex/.test(o.getAttribute('style') || '');
+  }
+  var lastClose = 0, lastCloser = null, openSet = new Set();
+  function opened(o){
+    /* the popup that just started closing is still on screen.
+       (Only class / style flags are read here — nothing that makes the browser re-measure the page.) */
+    /* (a popup opened ON TOP of one that stays open — e.g. "add party" over a payment — is left alone) */
+    var others = [];
+    if(lastCloser && lastCloser !== o && !lastCloser.contains(o) && performance.now() - lastClose < 450) others.push(lastCloser);
+    if(!others.length) return;
+    o.classList.add('m64-chain');
+    others.forEach(function(x){ x.classList.add('m64-under'); setTimeout(function(){ x.classList.remove('m64-under'); }, 600); });
+    /* m64-chain stays until this popup closes: taking it off while open would replay the dim */
+  }
+  var state = new WeakMap();
+  var mo = new MutationObserver(function(list){
+    list.forEach(function(m){
+      var o = m.target; if(!o.matches || !o.matches(SEL)) return;
+      var was = state.get(o) || false, now = isOpen(o);
+      if(now === was) return; state.set(o, now);
+      if(now){ opened(o); openSet.add(o); } else { openSet.delete(o); lastClose = performance.now(); lastCloser = o; o.classList.remove('m64-chain'); }
+    });
+  });
+  function watch(o){ if(o.__m64) return; o.__m64 = 1; state.set(o, isOpen(o)); if(isOpen(o)) openSet.add(o); mo.observe(o, { attributes:true, attributeFilter:['class', 'style'] }); }
+  function scan(){ D.querySelectorAll(SEL).forEach(watch); }
+  scan();
+  new MutationObserver(function(list){
+    for(var i = 0; i < list.length; i++) for(var j = 0; j < list[i].addedNodes.length; j++){
+      var n = list[i].addedNodes[j];
+      if(n.nodeType === 1){ if(n.matches(SEL)) watch(n); else if(n.querySelector) n.querySelectorAll(SEL).forEach(watch); }
+    }
+  }).observe(D.body, { childList:true });
+
+  /* the next popup starts on the next frame — the 130 ms wait was for the old page fade, which is gone */
+  window.zsbAfterNav = function(fn){ requestAnimationFrame(function(){ fn(); }); };
 })();
 </script>
 </body>
