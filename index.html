@@ -38196,6 +38196,12 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
 .m66-ds i{ display:block; height:16px; border-radius:8px; background:rgba(120,120,128,.18); }
 .m66-ds i:last-child{ width:60%; background:var(--k-acc); opacity:.85; }
 .m66-off .m66-speed{ opacity:.45; pointer-events:none; }
+/* (Dec 18) the press shape is the rounded ripple now: a pressed Settings row no longer also turns
+   a flat grey box (on a phone the card's round corners didn't clip it while the row shrank) */
+@media (hover:none), (pointer:coarse){
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-row:active,
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m22-row:hover{ background:transparent !important; }
+}
 </style>
 <script id="m66-js">
 /* M66 (Dec 18) · MOTION, made the snookr way — but for am. nexus (styles: m66-css)
@@ -38327,6 +38333,18 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
   /* ── 5 · a soft ripple from the finger on buttons ── */
   var RIP = 'button, [role="button"], .m8-chip';
   var NORIP = '#m10-dock, .m22-glide, #m41, #lock-overlay, .m10-sw, [role="switch"], .m8-switch, #m12-plist, #m59-list, #desc-combo-list, #edit-desc-combo-list, .m23-lens, #m23-lens';
+  /* does it sit in a corner of a rounder box around it (a card's first or last row, a list row's header)? */
+  function hugsRoundCorner(t, r, own){
+    for(var a = t.parentElement, d = 0; a && d < 4 && a !== D.body; a = a.parentElement, d++){
+      var ac = getComputedStyle(a), ar = a.getBoundingClientRect();
+      var R = Math.min(Math.max(parseFloat(ac.borderTopLeftRadius) || 0, parseFloat(ac.borderBottomLeftRadius) || 0, parseFloat(ac.borderTopRightRadius) || 0, parseFloat(ac.borderBottomRightRadius) || 0), ar.height / 2);
+      if(R < 6) continue;
+      if(R <= own + .5) return false;
+      var near = function(x, y){ return Math.abs(x - y) < 3; };
+      return (near(r.top, ar.top) || near(r.bottom, ar.bottom)) && (near(r.left, ar.left) || near(r.right, ar.right));
+    }
+    return false;
+  }
   D.addEventListener('pointerdown', function(e){
     var kk = k(); if(!kk || e.button > 0) return;
     var t = e.target && e.target.closest ? e.target.closest(RIP) : null;
@@ -38336,6 +38354,14 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
     var cs = getComputedStyle(t); if(cs.display === 'contents' || cs.display === 'inline') return;
     var stat = cs.position === 'static'; if(stat) t.style.position = 'relative';
     var box = D.createElement('span'); box.className = 'm66-rip'; box.setAttribute('aria-hidden', 'true');
+    /* (Dec 18) a flat row (no round corners of its own — Settings rows, list rows, menu rows) gets a rounded
+       press shape inside it, so the grey never shows as a square box poking past the rounded card around it */
+    var own = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderBottomRightRadius) || 0, r.height / 2);
+    if(own < 6 || hugsRoundCorner(t, r, own)){
+      var ix = r.width > 160 ? 6 : 2, iy = r.height > 36 ? 3 : 1;
+      box.style.inset = iy + 'px ' + ix + 'px';
+      box.style.borderRadius = Math.max(8, Math.min(16, (r.height - iy * 2) / 2)) + 'px';
+    }
     var dot = D.createElement('i'); box.appendChild(dot); t.appendChild(box);
     var x = e.clientX - r.left, y = e.clientY - r.top;
     var R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
