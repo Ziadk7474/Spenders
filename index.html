@@ -32546,6 +32546,9 @@ AMCViewport.onSettle(function(){
         if(t.classList.contains('m8-ov') && m.attributeName === 'class'){
           if(/\bopen\b/.test(was) && !t.classList.contains('open')) closing(t);
           else if(t.classList.contains('open') && t.__m23c){ clearTimeout(t.__m23c); t.__m23c = 0; t.classList.remove('m23-closing'); }
+          /* (Dec 18) opened again after a close: the close hid it with display:none (inline), and that stayed —
+             so Haptics, Motion & speed and other sheets opened only once per visit */
+          if(t.classList.contains('open') && t.style.display === 'none') t.style.display = '';
           if(t.classList.contains('open') && !/\bopen\b/.test(was)){ var pn = t.querySelector('.m8-sheet'); if(pn && !(SD && SD.panel === pn)) clearPanel(pn, t); }
         } else if(t.classList.contains('modal-overlay') && m.attributeName === 'style'){
           var nowShown = /display:\s*flex/.test(t.getAttribute('style') || '');
@@ -38163,7 +38166,10 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #app-scroll{ background-color:#EFEFEF; }
   html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #app-scroll{ background-color:#0C0C0D; }
   /* the shade the card casts on the menu, like snookr (it moves with the card on the graphics chip) */
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-shade{ display:block !important; box-shadow:-22px 0 56px -6px rgba(0,0,0,.42) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-shade{ display:block !important; box-shadow:-22px 0 56px -6px rgba(0,0,0,.42) !important;
+    /* (Dec 18) the shade's resting place uses the card's distance, but that value was only set on the card:
+       once the slide ended the shade fell back to the left edge, off screen — it showed only while moving */
+    --m24-x:min(68vw, 340px); --m24-dx:0px; }
   html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #m24-shade{ box-shadow:-22px 0 56px -6px rgba(0,0,0,.7) !important; }
 }
 
