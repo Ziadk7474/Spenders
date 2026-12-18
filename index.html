@@ -38608,62 +38608,50 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #pay-count{ display:no
 html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbox.m8-open{ animation:m68-fopen calc(.46s * var(--amk, 1)) cubic-bezier(.32,.72,0,1) both; transform-origin:top center; }
 @keyframes m68-fopen{ from{ opacity:0; transform:translateY(-10px) scale(.975); } to{ opacity:1; transform:none; } }
 
-/* 3 · Fold 7 open screen: a side rail instead of the bottom bar, and the app as a floating card */
-html.m68-fold:not(#_#_#_#_#_#_#_#_#_), html.m68-fold body:not(#_#_#_#_#_#_#_#_#_){ background:#F3F1EE radial-gradient(120% 60% at 0% 0%, rgba(232,97,58,.09), transparent 60%) fixed !important; }
-html.m68-fold.m68-dk:not(#_#_#_#_#_#_#_#_#_), html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_){ background:#08080a radial-gradient(120% 60% at 0% 0%, rgba(232,97,58,.10), transparent 60%) fixed !important; }
+/* 3 · Fold 7 open screen (v2, Dec 18): the orange of the header runs down the left side as one slim rail.
+   Few buttons, only the app's own icons, no words. The page card sits flush beside it (no gaps, no second logo). */
+html.m68-fold:not(#_#_#_#_#_#_#_#_#_), html.m68-fold body:not(#_#_#_#_#_#_#_#_#_){ background:#EFEFEF !important; }
+html.m68-fold.m68-dk:not(#_#_#_#_#_#_#_#_#_), html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_){ background:#0C0C0D !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m10-dock{ display:none !important; }
-html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-screen{
-  inset:8px 8px 8px 84px !important; border-radius:28px !important;
-  box-shadow:0 1px 0 rgba(0,0,0,.03), 0 18px 50px -18px rgba(0,0,0,.28) !important; }
-html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_) #m24-screen{ box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 18px 50px -18px rgba(0,0,0,.8) !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-screen,
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-shade{ inset:0 0 0 76px !important; }
+/* at rest the card meets the rail with no corner: the header's orange runs straight into the rail's orange
+   (a round corner there left a small grey notch between the two) */
+html.m68-fold body:not(.m24-peek):not(.mobile-sidebar-open):not(#_#_#_#_#_#_#_#_#_) #m24-screen{ border-radius:0 !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #app-scroll{ padding-bottom:24px !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m8-hud{ bottom:24px !important; }
 
 #m68-rail{ display:none; }
 html.m68-fold #m68-rail{
-  display:flex; flex-direction:column; align-items:center; position:fixed; z-index:6; left:0; top:0; bottom:0; width:84px;
-  padding:calc(14px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom)); box-sizing:border-box;
-  color:#2a2a2e; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
-html.m68-fold.m68-dk #m68-rail{ color:#d4d4d8; }
+  display:flex; flex-direction:column; align-items:center; position:fixed; z-index:4; left:0; top:0; bottom:0; width:76px;
+  padding:calc(16px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box;
+  background:linear-gradient(180deg, #E9613B 0%, #E35A34 55%, #D24C27 100%);
+  color:#fff; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; contain:layout paint; }
 #m68-rail button{ all:unset; box-sizing:border-box; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 html #m68-rail svg{ width:23px !important; height:23px !important; display:block; flex:none; }
-#m68-rail .m68-r-top, #m68-rail .m68-r-nav, #m68-rail .m68-r-end{ position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
-#m68-rail .m68-r-nav{ margin-top:26px; }
-#m68-rail .m68-r-end{ margin-top:auto; }
-/* every button is a circle */
-#m68-rail .m68-r-c{ position:relative; z-index:1; width:54px; height:54px; border-radius:50%; display:grid; place-items:center;
-  transition:transform .35s cubic-bezier(.32,.72,0,1), background-color .3s, color .3s, box-shadow .3s; }
+#m68-rail .m68-r-nav{ position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; margin-top:22px; }
+#m68-rail .m68-r-c{ position:relative; z-index:1; width:50px; height:50px; border-radius:50%; display:grid; place-items:center;
+  transition:transform .3s cubic-bezier(.32,.72,0,1), background-color .25s, color .25s; }
 #m68-rail .m68-r-c:active{ transform:scale(.88); }
-#m68-rail .m68-r-menu{ background:transparent; }
-#m68-rail .m68-r-new{ width:58px; height:58px; background:#151517; color:#fff;
-  box-shadow:0 12px 24px -10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
-html #m68-rail .m68-r-new svg{ width:25px !important; height:25px !important; stroke-width:2.2; }
-html.m68-dk #m68-rail .m68-r-new{ background:#f2f2f3; color:#121212; box-shadow:0 12px 26px -10px rgba(0,0,0,.9); }
-#m68-rail .m68-r-find, #m68-rail .m68-r-i, #m68-rail .m68-r-theme{
-  background:#FFFFFF; box-shadow:0 1px 2px rgba(60,40,30,.06), 0 8px 18px -10px rgba(60,40,30,.22), inset 0 0 0 1px rgba(0,0,0,.035); }
-html.m68-dk #m68-rail .m68-r-find, html.m68-dk #m68-rail .m68-r-i, html.m68-dk #m68-rail .m68-r-theme{
-  background:#1b1b1e; box-shadow:0 10px 20px -12px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.06); }
-/* the open page: an orange circle that glides from button to button */
-#m68-rail .m68-r-i.on{ color:#fff; background:transparent; box-shadow:none; }
-#m68-rail .m68-r-ind{ position:absolute; z-index:0; left:50%; top:0; width:54px; height:54px; margin-left:-27px; border-radius:50%;
-  background:linear-gradient(150deg, #f4855d 0%, var(--k-acc, #E8613A) 55%, #d9532c 100%);
-  box-shadow:0 12px 24px -10px rgba(232,97,58,.75), inset 0 1px 0 rgba(255,255,255,.28); opacity:0; pointer-events:none; will-change:transform; }
+/* "+": the app's black button */
+#m68-rail .m68-r-new{ width:52px; height:52px; background:#141416; color:#fff; box-shadow:0 10px 22px -10px rgba(60,10,0,.75), inset 0 1px 0 rgba(255,255,255,.12); }
+html #m68-rail .m68-r-new svg{ width:24px !important; height:24px !important; }
+/* pages: white icons; the open one sits in a white circle that glides between them */
+#m68-rail .m68-r-i{ color:rgba(255,255,255,.86); }
+#m68-rail .m68-r-i:active{ background:rgba(255,255,255,.16); }
+#m68-rail .m68-r-i.on{ color:#E2572F; background:transparent; }
+#m68-rail .m68-r-ind{ position:absolute; z-index:0; left:50%; top:0; width:50px; height:50px; margin-left:-25px; border-radius:50%;
+  background:#fff; box-shadow:0 8px 18px -8px rgba(90,20,0,.55); opacity:0; pointer-events:none; will-change:transform; }
 #m68-rail .m68-r-ind.on{ opacity:1; }
-#m68-rail .m68-r-me{ width:50px; height:50px; border-radius:50%; display:grid; place-items:center; overflow:hidden; margin-top:4px;
-  background:linear-gradient(150deg, #f4855d, var(--k-acc, #E8613A)); color:#fff; box-shadow:0 0 0 3px #fff, 0 0 0 4px rgba(232,97,58,.35), 0 10px 22px -10px rgba(232,97,58,.8);
-  transition:transform .35s cubic-bezier(.32,.72,0,1); }
-html.m68-dk #m68-rail .m68-r-me{ box-shadow:0 0 0 3px #0b0b0c, 0 0 0 4px rgba(232,97,58,.45); }
-#m68-rail .m68-r-me:active{ transform:scale(.9); }
-html #m68-rail .m68-r-me svg{ width:30px !important; height:auto !important; }
+/* dark mode switch at the bottom, quiet */
+#m68-rail .m68-r-theme{ margin-top:auto; width:44px; height:44px; color:rgba(255,255,255,.9); background:rgba(255,255,255,.14); }
+html #m68-rail .m68-r-theme svg{ width:20px !important; height:20px !important; }
+html.m68-dk #m68-rail{ background:linear-gradient(180deg, #E9613B 0%, #D9532E 45%, #B9431F 100%); }
 
 /* 4 · the menu on the Fold is the app's own coloured side menu: the page card slides aside as on the phone.
-   Its shade follows the card's new place, and the rail steps out of the way while the menu is open */
-html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-shade{ inset:8px 8px 8px 84px !important; border-radius:28px !important; }
-html.m68-fold #m68-rail{ transition:opacity .28s ease, transform .4s cubic-bezier(.32,.72,0,1); }
-html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; transform:translateX(-24px); pointer-events:none; }
-html.m68-dk #m68-rail .m68-r-i.on{ background:transparent; box-shadow:none; }
-/* the app logo fills its circle (no square inside a circle) */
-html #m68-rail .m68-r-me svg{ width:100% !important; height:100% !important; display:block; }
+   The rail steps out of the way while it is open (same orange underneath, so nothing flashes) */
+html.m68-fold #m68-rail{ transition:opacity .22s ease, transform .36s cubic-bezier(.32,.72,0,1); }
+html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; transform:translateX(-18px); pointer-events:none; }
 </style>
 <script id="m68-js">
 /* m68 (Dec 18) — the Fold 7 open-screen layout: a side rail in place of the bottom bar (like WhatsApp and
@@ -38697,30 +38685,23 @@ html #m68-rail .m68-r-me svg{ width:100% !important; height:100% !important; dis
   /* ── the rail ── */
   var RAIL = null, IND = null, LASTON = null;
   var TABS = [['dashboard','Home'], ['records','Bills'], ['payments','Paid'], ['parties','Vendors']];
-  var MORE = [['any:cheques','Cheques'], ['any:reports','Reports']];
+  var MORE = [['any:cheques','Cheques']];
   function mi(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
   function buildRail(){
     if(RAIL || !$('m10-dock') || !$('sidebar')) return;
     RAIL = D.createElement('nav'); RAIL.id = 'm68-rail'; RAIL.setAttribute('aria-label', 'Main');
-    /* (only the app's own icons, no words under them — clean, like Claude) */
+    /* few buttons, only the app's own icons, no words (the header's logo already opens the menu) */
     var plusIc = $('m10-plus') && $('m10-plus').querySelector('svg');
-    var logo = $('m5-logo') && $('m5-logo').querySelector('svg');
-    var h = '<div class="m68-r-top"><button type="button" class="m68-r-c m68-r-menu" aria-label="Open menu" title="Menu">' + (function(){ var c = D.querySelector('[onclick*="toggleSidebar"] svg'); return c ? c.outerHTML : IC.menu; })() + '</button>' +
-      '<button type="button" class="m68-r-c m68-r-new" aria-label="New" title="New">' + (plusIc ? plusIc.outerHTML : IC.plus) + '</button>' +
-      '<button type="button" class="m68-r-c m68-r-find" aria-label="Search" title="Search">' + mi('search') + '</button></div>' +
+    var h = '<button type="button" class="m68-r-c m68-r-new" aria-label="New" title="New">' + (plusIc ? plusIc.outerHTML : IC.plus) + '</button>' +
       '<div class="m68-r-nav"><i class="m68-r-ind"></i>';
     TABS.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-tab="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + dockIcon(t[0]) + '</button>'; });
     MORE.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-nav="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + sbIcon(t[0]) + '</button>'; });
-    h += '</div><div class="m68-r-end"><button type="button" class="m68-r-c m68-r-i" data-nav="any:settings" aria-label="Settings" title="Settings">' + sbIcon('any:settings') + '</button>' +
-      '<button type="button" class="m68-r-c m68-r-theme" aria-label="Dark mode" title="Dark mode"></button>' +
-      '<button type="button" class="m68-r-me" aria-label="Open menu" title="am. nexus">' + (logo ? logo.outerHTML : 'am.') + '</button></div>';
+    h += '</div><button type="button" class="m68-r-c m68-r-theme" aria-label="Dark mode" title="Dark mode"></button>';
     RAIL.innerHTML = h; D.body.appendChild(RAIL); IND = RAIL.querySelector('.m68-r-ind');
     themeIcon();
     RAIL.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return;
-      if(b.classList.contains('m68-r-menu') || b.classList.contains('m68-r-me')) return openMenu();
       if(b.classList.contains('m68-r-new')){ var p = $('m10-plus'); if(p) p.click(); return; }
-      if(b.classList.contains('m68-r-find')){ if(typeof window.openGlobalSearch === 'function') window.openGlobalSearch(); return; }
       if(b.classList.contains('m68-r-theme')){ if(typeof window.toggleThemeQuick === 'function') window.toggleThemeQuick(); return; }
       if(b.dataset.tab){ var d = D.querySelector('#m10-dock .m10-t[data-tab="' + b.dataset.tab + '"]'); if(d) d.click(); }
       else if(b.dataset.nav) navTo(b.dataset.nav);
