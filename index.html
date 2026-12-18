@@ -38608,50 +38608,56 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #pay-count{ display:no
 html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbox.m8-open{ animation:m68-fopen calc(.46s * var(--amk, 1)) cubic-bezier(.32,.72,0,1) both; transform-origin:top center; }
 @keyframes m68-fopen{ from{ opacity:0; transform:translateY(-10px) scale(.975); } to{ opacity:1; transform:none; } }
 
-/* 3 · Fold 7 open screen (v2, Dec 18): the orange of the header runs down the left side as one slim rail.
-   Few buttons, only the app's own icons, no words. The page card sits flush beside it (no gaps, no second logo). */
+/* 0 · no square blue/grey flash on Android when a card or button is touched (the browser's own tap box) */
+html *, html *::before, html *::after{ -webkit-tap-highlight-color:rgba(0,0,0,0) !important; }
+
+/* 3 · Fold 7 open screen (v3, Dec 18): the rail is the SHORT version of the app's own side menu — same orange,
+   same icons, each icon at the exact height of the same icon in the open menu. The page card has round corners. */
 html.m68-fold:not(#_#_#_#_#_#_#_#_#_), html.m68-fold body:not(#_#_#_#_#_#_#_#_#_){ background:#EFEFEF !important; }
 html.m68-fold.m68-dk:not(#_#_#_#_#_#_#_#_#_), html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_){ background:#0C0C0D !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m10-dock{ display:none !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-screen,
-html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-shade{ inset:0 0 0 76px !important; }
-/* at rest the card meets the rail with no corner: the header's orange runs straight into the rail's orange
-   (a round corner there left a small grey notch between the two) */
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-shade{ inset:0 0 0 90px !important; }
 html.m68-fold body:not(.m24-peek):not(.mobile-sidebar-open):not(#_#_#_#_#_#_#_#_#_) #m24-screen{ border-radius:0 !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #app-scroll{ padding-bottom:24px !important; }
 html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m8-hud{ bottom:24px !important; }
 
 #m68-rail{ display:none; }
 html.m68-fold #m68-rail{
-  display:flex; flex-direction:column; align-items:center; position:fixed; z-index:4; left:0; top:0; bottom:0; width:76px;
-  padding:calc(16px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box;
-  background:linear-gradient(180deg, #E9613B 0%, #E35A34 55%, #D24C27 100%);
-  color:#fff; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; contain:layout paint; }
-#m68-rail button{ all:unset; box-sizing:border-box; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-html #m68-rail svg{ width:23px !important; height:23px !important; display:block; flex:none; }
-#m68-rail .m68-r-nav{ position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; margin-top:22px; }
-#m68-rail .m68-r-c{ position:relative; z-index:1; width:50px; height:50px; border-radius:50%; display:grid; place-items:center;
+  --g:radial-gradient(120% 70% at 0% 0%, #F47A4E 0%, #ED532D 55%, #DE4623 100%);
+  display:block; position:fixed; z-index:6; left:0; top:0; bottom:0; width:90px;
+  background:var(--g); background-size:100vw var(--m68-h, 100vh); background-position:0 0; background-repeat:no-repeat;
+  color:#fff; user-select:none; -webkit-user-select:none; }
+html.m68-fold.m68-dk #m68-rail{ --g:radial-gradient(120% 70% at 0% 0%, #E2643A 0%, #C9441F 60%, #B23A1A 100%); }
+/* the page card's two left corners are round: the rail's own orange curves over them (exact same colours) */
+html.m68-fold #m68-rail::before, html.m68-fold #m68-rail::after{ content:""; position:absolute; left:90px; width:28px; height:28px; pointer-events:none;
+  background:var(--g); background-size:100vw var(--m68-h, 100vh); background-repeat:no-repeat; }
+html.m68-fold #m68-rail::before{ top:0; background-position:-90px 0;
+  -webkit-mask:radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px); mask:radial-gradient(circle at 100% 100%, transparent 27.5px, #000 28px); }
+html.m68-fold #m68-rail::after{ bottom:0; background-position:-90px calc(28px - var(--m68-h, 100vh));
+  -webkit-mask:radial-gradient(circle at 100% 0, transparent 27.5px, #000 28px); mask:radial-gradient(circle at 100% 0, transparent 27.5px, #000 28px); }
+#m68-rail button{ all:unset; box-sizing:border-box; cursor:pointer; }
+#m68-rail .m68-r-c{ position:absolute; left:22px; top:0; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; z-index:1;
   transition:transform .3s cubic-bezier(.32,.72,0,1), background-color .25s, color .25s; }
-#m68-rail .m68-r-c:active{ transform:scale(.88); }
-/* "+": the app's black button */
-#m68-rail .m68-r-new{ width:52px; height:52px; background:#141416; color:#fff; box-shadow:0 10px 22px -10px rgba(60,10,0,.75), inset 0 1px 0 rgba(255,255,255,.12); }
-html #m68-rail .m68-r-new svg{ width:24px !important; height:24px !important; }
-/* pages: white icons; the open one sits in a white circle that glides between them */
-#m68-rail .m68-r-i{ color:rgba(255,255,255,.86); }
-#m68-rail .m68-r-i:active{ background:rgba(255,255,255,.16); }
-#m68-rail .m68-r-i.on{ color:#E2572F; background:transparent; }
-#m68-rail .m68-r-ind{ position:absolute; z-index:0; left:50%; top:0; width:50px; height:50px; margin-left:-25px; border-radius:50%;
-  background:#fff; box-shadow:0 8px 18px -8px rgba(90,20,0,.55); opacity:0; pointer-events:none; will-change:transform; }
+html #m68-rail .m68-r-c svg{ width:22px !important; height:22px !important; display:block; }
+#m68-rail .m68-r-i{ color:#fff; }
+#m68-rail .m68-r-i:active{ transform:scale(.86); background:rgba(255,255,255,.16); }
+#m68-rail .m68-r-i.on{ color:var(--k-acc, #E8613A); }
+/* the open page: the menu's white pill, as a circle, gliding from icon to icon */
+#m68-rail .m68-r-ind{ position:absolute; z-index:0; left:22px; top:0; width:46px; height:46px; border-radius:50%; background:#fff;
+  box-shadow:0 8px 18px -8px rgba(110,25,0,.55); opacity:0; pointer-events:none; will-change:transform; }
 #m68-rail .m68-r-ind.on{ opacity:1; }
-/* dark mode switch at the bottom, quiet */
-#m68-rail .m68-r-theme{ margin-top:auto; width:44px; height:44px; color:rgba(255,255,255,.9); background:rgba(255,255,255,.14); }
-html #m68-rail .m68-r-theme svg{ width:20px !important; height:20px !important; }
-html.m68-dk #m68-rail{ background:linear-gradient(180deg, #E9613B 0%, #D9532E 45%, #B9431F 100%); }
+#m68-rail .m68-r-line{ position:absolute; left:27px; width:36px; height:1.5px; border-radius:1px; background:rgba(255,255,255,.55); top:-10px; }
+#m68-rail .m68-r-theme{ left:25px; width:40px; height:40px; background:rgba(255,255,255,.2); top:auto; bottom:60px; }
+html #m68-rail .m68-r-theme svg{ width:19px !important; height:19px !important; }
+#m68-rail .m68-r-open{ left:25px; width:40px; height:40px; top:auto; bottom:14px; opacity:.92; transform:scaleX(-1); }
+html #m68-rail .m68-r-open svg{ width:16px !important; height:16px !important; }
+#m68-rail .m68-r-theme:active, #m68-rail .m68-r-open:active{ background:rgba(255,255,255,.26); }
 
-/* 4 · the menu on the Fold is the app's own coloured side menu: the page card slides aside as on the phone.
-   The rail steps out of the way while it is open (same orange underneath, so nothing flashes) */
-html.m68-fold #m68-rail{ transition:opacity .22s ease, transform .36s cubic-bezier(.32,.72,0,1); }
-html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; transform:translateX(-18px); pointer-events:none; }
+/* 4 · the menu on the Fold is the app's own side menu: the page card slides aside as on the phone.
+   The rail's icons sit where the menu's icons appear, so the rail just fades into the open menu */
+html.m68-fold #m68-rail{ transition:opacity .24s ease; }
+html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; pointer-events:none; }
 </style>
 <script id="m68-js">
 /* m68 (Dec 18) — the Fold 7 open-screen layout: a side rail in place of the bottom bar (like WhatsApp and
@@ -38682,62 +38688,97 @@ html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m
   /* ── dark mode follows the app ── */
   function dk(){ H.classList.toggle('m68-dk', D.body.classList.contains('dark-mode')); }
 
-  /* ── the rail ── */
+  /* ── the rail: the short version of the app's own side menu ──
+     Same orange, same icons, each icon at exactly the spot of the same icon in the open menu, so opening the
+     menu just lets the words grow out beside them. Sales / Purchases open the menu with that group showing. */
   var RAIL = null, IND = null, LASTON = null;
-  var TABS = [['dashboard','Home'], ['records','Bills'], ['payments','Paid'], ['parties','Vendors']];
-  var MORE = [['any:cheques','Cheques']];
   function mi(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
+  function rows(){
+    var out = [], menu = D.querySelector('#sidebar .zmenu'); if(!menu) return out;
+    [].forEach.call(menu.children, function(el){
+      var head = el.classList.contains('zm-item') ? el : (el.classList.contains('zm-group') ? el.querySelector('.zm-ghead') : null);
+      if(!head) return;
+      var ic = head.querySelector('.zm-ic'); if(!ic) return;
+      if(el.classList.contains('m22-gone') || getComputedStyle(el).display === 'none') return;   /* "More" and other hidden rows stay out */
+      var lb = head.querySelector('.zm-lbl');
+      out.push({ el:el, head:head, ic:ic, group:el.classList.contains('zm-group'), name:(el.dataset.zlabel || (lb && lb.textContent) || '').trim(), nav:el.dataset.nav || '' });
+    });
+    return out;
+  }
+  var ROWS = [];
+  var SIG = '';
   function buildRail(){
-    if(RAIL || !$('m10-dock') || !$('sidebar')) return;
+    if(RAIL || !$('sidebar')) return;
     RAIL = D.createElement('nav'); RAIL.id = 'm68-rail'; RAIL.setAttribute('aria-label', 'Main');
-    /* few buttons, only the app's own icons, no words (the header's logo already opens the menu) */
-    var plusIc = $('m10-plus') && $('m10-plus').querySelector('svg');
-    var h = '<button type="button" class="m68-r-c m68-r-new" aria-label="New" title="New">' + (plusIc ? plusIc.outerHTML : IC.plus) + '</button>' +
-      '<div class="m68-r-nav"><i class="m68-r-ind"></i>';
-    TABS.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-tab="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + dockIcon(t[0]) + '</button>'; });
-    MORE.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-nav="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + sbIcon(t[0]) + '</button>'; });
-    h += '</div><button type="button" class="m68-r-c m68-r-theme" aria-label="Dark mode" title="Dark mode"></button>';
-    RAIL.innerHTML = h; D.body.appendChild(RAIL); IND = RAIL.querySelector('.m68-r-ind');
-    themeIcon();
+    D.body.appendChild(RAIL); render();
     RAIL.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return;
-      if(b.classList.contains('m68-r-new')){ var p = $('m10-plus'); if(p) p.click(); return; }
+      if(b.classList.contains('m68-r-open')) return openMenu();
       if(b.classList.contains('m68-r-theme')){ if(typeof window.toggleThemeQuick === 'function') window.toggleThemeQuick(); return; }
-      if(b.dataset.tab){ var d = D.querySelector('#m10-dock .m10-t[data-tab="' + b.dataset.tab + '"]'); if(d) d.click(); }
-      else if(b.dataset.nav) navTo(b.dataset.nav);
-      mark(b);
+      var r = ROWS[+b.dataset.i]; if(!r) return;
+      if(r.group){
+        /* a group: open the menu with this group showing (the others close) */
+        if(!r.el.classList.contains('open') && typeof window.toggleMenuGroup === 'function'){ try{ window.toggleMenuGroup(r.head); }catch(err){} }
+        return openMenu();
+      }
+      run(r.el.getAttribute('onclick') || '', r.el); mark(b);
     });
-    sync();
+  }
+  /* the buttons follow the menu's own rows (a row the menu hides is not shown here either) */
+  function render(){
+    if(!RAIL) return false;
+    var rs = rows(), sig = rs.map(function(r){ return r.name; }).join('|');
+    if(sig === SIG && RAIL.firstChild) return false;
+    SIG = sig; ROWS = rs;
+    var h = '<i class="m68-r-ind"></i>';
+    ROWS.forEach(function(r, i){ h += '<button type="button" class="m68-r-c m68-r-i" data-i="' + i + '" aria-label="' + r.name + '" title="' + r.name + '">' + r.ic.outerHTML + '</button>'; });
+    var ft = D.querySelector('#sidebar .sb-foot button:last-child svg');
+    h += '<i class="m68-r-line"></i><button type="button" class="m68-r-c m68-r-theme" aria-label="Dark mode" title="Dark mode"></button>' +
+      '<button type="button" class="m68-r-c m68-r-open" aria-label="Open menu" title="Open menu">' + (ft ? ft.outerHTML : IC.menu) + '</button>';
+    RAIL.innerHTML = h; IND = RAIL.querySelector('.m68-r-ind'); LASTON = null;
+    themeIcon(); return true;
+  }
+  /* put every rail icon at the height of the same icon in the menu (measured, so it always lines up) */
+  function place(){
+    if(!RAIL || !fold()) return;
+    render();
+    /* (an open group in the menu pushes the rows below it down: measure as if every group were closed) */
+    var shift = 0;
+    ROWS.forEach(function(r, i){
+      var q = r.ic.getBoundingClientRect(), b = RAIL.querySelector('.m68-r-i[data-i="' + i + '"]');
+      if(b && q.height) b.style.top = Math.round(q.top - shift + q.height / 2 - 23) + 'px';
+      if(r.group){ var sub = r.el.querySelector('.zm-sub'); if(sub) shift += sub.getBoundingClientRect().height; }
+    });
+    var dv = D.querySelector('#sidebar .zm-divider'), ln = RAIL.querySelector('.m68-r-line');
+    if(dv && ln){ var dq = dv.getBoundingClientRect(); if(dq.height || dq.width) ln.style.top = Math.round(dq.top - shift) + 'px'; }
+    var ti = D.querySelector('#m24-theme .m24-ti'), tb = RAIL.querySelector('.m68-r-theme');
+    if(ti && tb){ var tq = ti.getBoundingClientRect(); if(tq.height) tb.style.top = Math.round(tq.top + tq.height / 2 - 20) + 'px'; }
+    var fo = D.querySelector('#sidebar .sb-foot button:last-child svg'), ob = RAIL.querySelector('.m68-r-open');
+    if(fo && ob){ var fq = fo.getBoundingClientRect(); if(fq.height) ob.style.top = Math.round(fq.top + fq.height / 2 - 20) + 'px'; }
+    LASTON = null; sync();
   }
   function themeIcon(){ var s = RAIL && RAIL.querySelector('.m68-r-theme'); if(!s) return; var dkm = D.body.classList.contains('dark-mode'); s.innerHTML = (dkm ? mi('sun') : mi('moon')) || (dkm ? IC.sun : IC.moon); }
-  /* which rail item is open: the bottom bar's lit tab, else the menu's lit item */
+  /* which rail icon is lit: the menu's lit row, or the group that holds the lit row */
   function current(){
-    var on = D.querySelector('#m10-dock .m10-t.on');
-    if(on) return RAIL.querySelector('.m68-r-i[data-tab="' + on.dataset.tab + '"]');
-    var a = D.querySelector('#sidebar [data-nav].active');
-    if(a){
-      var n = a.dataset.nav; if(n === 'any:dashboard') return RAIL.querySelector('[data-tab="dashboard"]');
-      return RAIL.querySelector('.m68-r-i[data-nav="' + n + '"]');
-    }
+    var a = D.querySelector('#sidebar .zmenu [data-nav].active'); if(!a) return null;
+    for(var i = 0; i < ROWS.length; i++){ if(ROWS[i].el === a || ROWS[i].el.contains(a)) return RAIL.querySelector('.m68-r-i[data-i="' + i + '"]'); }
     return null;
   }
   function sync(){ if(RAIL) mark(current()); }
   function mark(b){
     if(!RAIL) return;
     RAIL.querySelectorAll('.m68-r-i.on').forEach(function(x){ if(x !== b) x.classList.remove('on'); });
-    if(b && b.classList.contains('m68-r-theme')) return;
-    var inNav = b && IND.parentNode.contains(b);
-    if(b) b.classList.add('on');
-    if(!inNav){ IND.classList.remove('on'); LASTON = null; return; }
-    var y = b.offsetTop;
-    if(LASTON === b) return;
-    var from = LASTON ? LASTON.offsetTop : y;
+    if(!b){ IND.classList.remove('on'); LASTON = null; return; }
+    b.classList.add('on');
+    var y = parseFloat(b.style.top) || b.offsetTop;
+    if(LASTON === b && IND.classList.contains('on')) return;
+    var from = LASTON ? (parseFloat(LASTON.style.top) || LASTON.offsetTop) : y;
     LASTON = b; IND.style.transform = 'translateY(' + y + 'px)';
     var was = IND.classList.contains('on'); IND.classList.add('on');
     if(!fold()) return;
     try{
       if(was && from !== y){
-        IND.animate([{ transform:'translateY(' + from + 'px) scaleY(1)' }, { offset:.45, transform:'translateY(' + (from + (y - from) * .6) + 'px) scale(.9, 1.22)' }, { transform:'translateY(' + y + 'px) scale(1)' }],
+        IND.animate([{ transform:'translateY(' + from + 'px) scale(1)' }, { offset:.45, transform:'translateY(' + (from + (y - from) * .6) + 'px) scale(.9, 1.16)' }, { transform:'translateY(' + y + 'px) scale(1)' }],
           { duration:560 * k(), easing:EASE });
       } else IND.animate([{ transform:'translateY(' + y + 'px) scale(.6)', opacity:0 }, { transform:'translateY(' + y + 'px) scale(1)', opacity:1 }], { duration:420 * k(), easing:EASE });
     }catch(e){}
@@ -38751,19 +38792,148 @@ html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m
   function apply(){
     var on = fold();
     H.classList.toggle('m68-fold', on);
-    if(on){ buildRail(); sync(); }
+    H.style.setProperty('--m68-h', innerHeight + 'px');
+    if(on){ buildRail(); place(); }
   }
   function start(){
     dk(); apply();
     if(FOLD.addEventListener) FOLD.addEventListener('change', apply); else FOLD.addListener(apply);
     new MutationObserver(function(){ dk(); themeIcon(); })
       .observe(D.body, { attributes:true, attributeFilter:['class'] });
+    addEventListener('resize', function(){ H.style.setProperty('--m68-h', innerHeight + 'px'); if(RAIL) requestAnimationFrame(place); });
     var obs = new MutationObserver(function(){ if(RAIL) requestAnimationFrame(sync); });
     var tryObs = function(){ var d = $('m10-dock'), s = $('sidebar'); if(d) obs.observe(d, { attributes:true, subtree:true, attributeFilter:['class'] }); if(s) obs.observe(s, { attributes:true, subtree:true, attributeFilter:['class'] }); };
     tryObs();
+    setTimeout(function(){ if(RAIL) place(); }, 2500); setTimeout(function(){ if(RAIL) place(); }, 6000);
     if(!$('m10-dock')){ var n = 0, iv = setInterval(function(){ if($('m10-dock') || ++n > 40){ clearInterval(iv); tryObs(); apply(); } }, 250); }
   }
   if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<style id="m69-css">
+/* m69 — the gliding pill for chip rows: while it moves, the chips lend it their place (no fill of their own) */
+.m69-pill{ position:absolute; z-index:0; pointer-events:none; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > :not(.m69-pill){ position:relative; z-index:1; background-color:transparent !important; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ background:transparent !important; background-image:none !important; box-shadow:none !important; border-color:transparent !important; }
+</style>
+<script id="m69-js">
+/* m69 (Dec 18) — one animation per kind of thing, the same everywhere:
+   · every row of chips / filter tabs: the lit pill glides from the old choice to the new one
+     (the segmented switches already glide their thumb the same way — m22)
+   · every chart: line charts wipe in from left to right, round (donut) charts sweep round, bars grow
+     from their start — each time a chart is drawn or first scrolled into view
+   Speed follows Settings → Motion & speed; off when animations are off. */
+(function(){
+  'use strict';
+  if(window.__m69) return; window.__m69 = 1;
+  var D = document, EASE = 'cubic-bezier(.32,.72,0,1)';
+  function k(){ return window.AMMotion ? AMMotion.k() : 1; }
+  var SEL = /(^|\s)(on|active|sel|selected|is-active|current|checked|picked)(\s|$)/;
+  function isOn(el){ return SEL.test(el.className && el.className.baseVal == null ? el.className : '') || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true'; }
+
+  /* ── 1 · chip rows: the lit pill glides ── */
+  var SKIP = '#m10-dock, #m10-bar, #m68-rail, #sidebar, .m22-glide, #m8-switch, #m13-tabs, .zmenu, .m8-seg, .m16-seg, .m5-seg, [role="switch"], .m16-wv-x';
+  function group(t){
+    var p = t.parentElement; if(!p || p.closest(SKIP)) return null;
+    var sib = [].filter.call(p.children, function(c){ return c.tagName === t.tagName; });
+    if(sib.length < 2 || sib.length > 24) return null;
+    /* a row that already has its own sliding thumb is left alone */
+    for(var i = 0; i < p.children.length; i++){ var c = p.children[i]; if(sib.indexOf(c) < 0 && c.nodeType === 1 && !c.classList.contains('m66-rip') && getComputedStyle(c).position === 'absolute') return null; }
+    return { p:p, sib:sib };
+  }
+  var PEND = null;
+  D.addEventListener('click', function(e){
+    PEND = null; var kk = k(); if(!kk) return;
+    var t = e.target && e.target.closest ? e.target.closest('button, [role="tab"], .m8-chip, .m5-chip, .m15-chip') : null;
+    if(!t || t.disabled) return;
+    var g = group(t); if(!g) return;
+    var old = g.sib.filter(isOn); if(old.length !== 1 || old[0] === t) return;
+    var o = old[0], cs = getComputedStyle(o);
+    if(cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none') return;   /* nothing to glide */
+    PEND = { p:g.p, idx:g.sib.indexOf(t), oldR:o.getBoundingClientRect(), oldIdx:g.sib.indexOf(o), tag:t.tagName, x:e.clientX, y:e.clientY,
+      bg:cs.backgroundColor, img:cs.backgroundImage, rad:cs.borderRadius, sh:cs.boxShadow, onC:cs.color, offC:getComputedStyle(t).color };
+    var pend = PEND;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ glide(pend); }); });
+  }, true);
+  function glide(P){
+    if(!P || P !== PEND) return; PEND = null;
+    var p = P.p;
+    if(!p.isConnected){
+      /* the row was drawn again: find the new one where the finger was */
+      var hit = D.elementFromPoint(P.x, P.y), t2 = hit && hit.closest ? hit.closest(P.tag) : null;
+      p = t2 && t2.parentElement; if(!p) return;
+    }
+    var sib = [].filter.call(p.children, function(c){ return c.tagName === P.tag; });
+    var now = sib.filter(isOn); if(now.length !== 1) return;
+    var n = now[0], o = sib[P.oldIdx]; if(n === o) return;
+    var nR = n.getBoundingClientRect(), pR = p.getBoundingClientRect(), oR = P.oldR;
+    if(!nR.width || Math.abs(nR.top - oR.top) > 4 && Math.abs(nR.left - oR.left) < 4) { /* moved rows: still glide */ }
+    var pcs = getComputedStyle(p); if(pcs.position === 'static') p.style.position = 'relative';
+    var bx = pR.left + p.clientLeft - p.scrollLeft, by = pR.top + p.clientTop - p.scrollTop;
+    var pill = D.createElement('i'); pill.className = 'm69-pill'; pill.setAttribute('aria-hidden', 'true');
+    var ncs = getComputedStyle(n);
+    pill.style.cssText = 'left:' + (nR.left - bx) + 'px;top:' + (nR.top - by) + 'px;width:' + nR.width + 'px;height:' + nR.height + 'px;border-radius:' + ncs.borderRadius + ';background:' + (ncs.backgroundImage !== 'none' ? ncs.backgroundImage + ',' : '') + ncs.backgroundColor + ';box-shadow:' + ncs.boxShadow;
+    p.insertBefore(pill, p.firstChild); p.classList.add('m69-gl'); n.classList.add('m69-to');
+    var kk = k() || 0.001, d = 440 * kk;
+    /* (size and place, not a stretch: the round ends stay perfectly round while it moves) */
+    var a = pill.animate([{ left:(oR.left - bx) + 'px', top:(oR.top - by) + 'px', width:oR.width + 'px', height:oR.height + 'px' },
+                          { left:(nR.left - bx) + 'px', top:(nR.top - by) + 'px', width:nR.width + 'px', height:nR.height + 'px' }], { duration:d, easing:EASE });
+    try{
+      n.animate([{ color:P.offC }, { color:ncs.color }], { duration:d * .8, easing:'ease-out' });
+      if(o && o.isConnected) o.animate([{ color:P.onC }, { color:getComputedStyle(o).color }], { duration:d * .6, easing:'ease-out' });
+    }catch(e){}
+    var end = function(){ if(pill.parentNode) pill.parentNode.removeChild(pill); p.classList.remove('m69-gl'); n.classList.remove('m69-to'); if(pcs.position === 'static') p.style.position = ''; };
+    a.onfinish = end; a.oncancel = end;
+  }
+
+  /* ── 2 · charts and bars ── */
+  var DONE = new WeakSet();
+  function isChart(s){ var r = s.getBoundingClientRect(); return r.width > 80 && r.height > 40 && !s.closest('#m68-rail, #sidebar, button'); }
+  function play(el){
+    if(DONE.has(el)) return; DONE.add(el);
+    var kk = k(); if(!kk) return;
+    if(el.tagName.toLowerCase() === 'svg'){
+      var segs = el.querySelectorAll('circle[stroke-dasharray]');
+      if(segs.length){
+        /* round chart: the pieces sweep round one after another */
+        var T = 900 * kk;
+        [].forEach.call(segs, function(c){
+          var da = (c.getAttribute('stroke-dasharray') || '').split(/[ ,]+/).map(parseFloat), off = Math.abs(parseFloat(c.getAttribute('stroke-dashoffset')) || 0);
+          if(!(da[0] >= 0)) return; var L = da[0] + (da[1] || 0) || 100;
+          try{ c.animate([{ strokeDasharray:'0 ' + L }, { strokeDasharray:da[0] + ' ' + (da[1] || 0) }], { duration:Math.max(160, T * da[0] / L), delay:T * off / L, easing:'cubic-bezier(.4,0,.2,1)', fill:'backwards' }); }catch(e){}
+        });
+        return;
+      }
+      if(el.querySelector('path, polyline, line')){
+        /* line / area chart: drawn from left to right */
+        try{ el.animate([{ clipPath:'inset(-12px 100% -12px -12px)' }, { clipPath:'inset(-12px -12px -12px -12px)' }], { duration:1000 * kk, easing:'cubic-bezier(.45,.05,.25,1)' }); }catch(e){}
+      }
+      return;
+    }
+    /* a bar (its length set in %): grows from its start */
+    try{ el.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:720 * kk, delay:Math.random() * 90 * kk, easing:EASE, fill:'backwards' }); el.style.transformOrigin = 'left center'; }catch(e){}
+  }
+  var IO = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting && en.intersectionRatio > .25){ IO.unobserve(en.target); play(en.target); } });
+  }, { threshold:[0, .3] }) : null;
+  function scan(root){
+    if(!root || root.nodeType !== 1) return;
+    var list = root.matches && root.matches('svg') ? [root] : root.querySelectorAll('svg');
+    [].forEach.call(list, function(s){ if(!DONE.has(s) && isChart(s)){ if(IO) IO.observe(s); else play(s); } });
+    var bars = root.querySelectorAll('i[style*="width"], span[style*="width"], div[style*="width"]');
+    [].forEach.call(bars, function(b){
+      if(DONE.has(b) || !/width:\s*[\d.]+%/.test(b.getAttribute('style') || '')) return;
+      var r = b.getBoundingClientRect(); if(!r.width || r.height > 14 || r.height < 2 || b.closest('#m68-rail, #sidebar, input, button')) return;
+      if(IO) IO.observe(b); else play(b);
+    });
+  }
+  var Q = [], RAF = 0;
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){ for(var i = 0; i < m.addedNodes.length; i++){ var n = m.addedNodes[i]; if(n.nodeType === 1 && !n.classList.contains('m66-rip') && !n.classList.contains('m69-pill')) Q.push(n); } });
+    if(!RAF && Q.length) RAF = requestAnimationFrame(function(){ RAF = 0; var q = Q; Q = []; q.forEach(function(n){ if(n.isConnected) scan(n); }); });
+  }).observe(D.documentElement, { childList:true, subtree:true });
+  function first(){ scan(D.body); }
+  if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ setTimeout(first, 1200); }); else setTimeout(first, 1200);
 })();
 </script>
 </body>
