@@ -32436,7 +32436,18 @@ AMCViewport.onSettle(function(){
   }
   /* every page changes the way the App Store does (studied frame by frame on iOS 27): the new
      page is simply there, complete, in one frame — no fade, no slide, no blink. */
-  function kindOf(){ return null; }
+  /* (Dec 18, M65) Ziad now wants pages to change smoothly: one calm cross-fade with a small rise,
+     the same for every page (tabs, opening a page, going back). It stays instant while the side menu
+     is open (its slide is never touched) and while a popup is open or just handing over. */
+  function kindOf(from, id){
+    if(document.startViewTransition) return null;   /* M65 does it with the browser's view transition */
+    if(reduce.matches || document.hidden) return null;
+    var b = document.body;
+    if(b.classList.contains('mobile-sidebar-open') || b.classList.contains('m24-open') || b.classList.contains('m24-drag')) return null;
+    if(document.querySelector('.m8-ov.open, #m5-create.open, #am-set-ov.on, .modal-overlay[style*="flex"], #lock-overlay:not([hidden]):not(.hidden)[style*="flex"]')) return null;
+    if(window.__m64last && performance.now() - window.__m64last < 450) return null;
+    return 'tab';
+  }
   /* before the switch: keep the old page exactly where it is, as a picture that can move */
   function holdOld(from){
     finishLeave();
@@ -32483,6 +32494,8 @@ AMCViewport.onSettle(function(){
     w.__m23 = true; w.__orig = orig; window.showPage = w;
   }
   function arrive(id){
+    /* (Dec 18) off: the whole page settles in as one piece now — rows never arrive one by one */
+    return;
     var p = $('page-' + id); if(!p || reduce.matches) return;
     if(!p.classList.contains('m23-in-tab')) return;
     /* on a tab change the first rows settle in, one after another, once the page has drawn */
@@ -38104,7 +38117,7 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m
       var o = m.target; if(!o.matches || !o.matches(SEL)) return;
       var was = state.get(o) || false, now = isOpen(o);
       if(now === was) return; state.set(o, now);
-      if(now){ opened(o); openSet.add(o); } else { openSet.delete(o); lastClose = performance.now(); lastCloser = o; o.classList.remove('m64-chain'); }
+      if(now){ opened(o); openSet.add(o); } else { openSet.delete(o); lastClose = window.__m64last = performance.now(); lastCloser = o; o.classList.remove('m64-chain'); }
     });
   });
   function watch(o){ if(o.__m64) return; o.__m64 = 1; state.set(o, isOpen(o)); if(isOpen(o)) openSet.add(o); mo.observe(o, { attributes:true, attributeFilter:['class', 'style'] }); }
@@ -38119,6 +38132,175 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m
 
   /* the next popup starts on the next frame — the 130 ms wait was for the old page fade, which is gone */
   window.zsbAfterNav = function(fn){ requestAnimationFrame(function(){ fn(); }); };
+})();
+</script>
+<style id="m65-css">
+/* M65 (Dec 18) · SMOOTH MOTION, one style everywhere, about 0.4 s (browser view transitions)
+   · Pages (bottom bar, side menu items, cards, Back): the old page fades away quickly and the new one
+     fades in and settles up 14 px (on Back it settles down 8 px). The screen behind is a picture of
+     the screen itself, so nothing behind ever shows through (no blink).
+   · The top bar, the bottom bar with its glass drop, and the island stay in place and stay live.
+   · Date chips and tabs inside a page (Items / Units…): the content cross-fades in place.
+     The glass sliders (Purchase / Sales, Pending / Cleared) keep their own sliding drop.
+   · Lists, menus and dropdowns open with one soft drop.
+   A tap during a change finishes it at once and goes to what is under the finger. */
+@keyframes m65-in{ 0%{ opacity:0; translate:0 14px; } 55%{ opacity:1; } 100%{ opacity:1; translate:0 0; } }
+@keyframes m65-back{ 0%{ opacity:0; translate:0 -8px; } 55%{ opacity:1; } 100%{ opacity:1; translate:0 0; } }
+@keyframes m65-fade{ 0%{ opacity:0; } 100%{ opacity:1; } }
+html.m65-vt::view-transition{ pointer-events:none; }
+/* the whole screen (top bar, bottom bar, background) blends in place — nothing there moves */
+html.m65-vt::view-transition-old(root){ animation:none !important; z-index:1; }
+html.m65-vt::view-transition-new(root){ animation:m65-fade .3s cubic-bezier(.4,0,.2,1) both !important; z-index:2; mix-blend-mode:normal; }
+/* page changes: only the page area itself fades away and the new page settles up 14 px */
+html.m65-vt:is(.m65-page, .m65-back) #app-scroll{ view-transition-name:m65-main; }
+html.m65-vt::view-transition-group(m65-main){ animation:none; z-index:3; }
+html.m65-vt::view-transition-image-pair(m65-main){ isolation:auto; }
+html.m65-vt::view-transition-old(m65-main){ animation:m65-out .17s cubic-bezier(.2,0,.4,1) both; mix-blend-mode:normal; }
+html.m65-vt::view-transition-new(m65-main){ animation:m65-in .42s cubic-bezier(.22,1,.36,1) both; mix-blend-mode:normal; }
+html.m65-vt.m65-back::view-transition-new(m65-main){ animation-name:m65-back; }
+/* the top bar, the bottom bar and the island stay on top of the moving page, in place */
+html.m65-vt:is(.m65-page, .m65-back) #topbar{ view-transition-name:m65-top; }
+html.m65-vt:is(.m65-page, .m65-back) #m10-dock{ view-transition-name:m65-dock; }
+html.m65-vt:is(.m65-page, .m65-back) #m41{ view-transition-name:m65-isl; }
+html.m65-vt #m35-lens{ view-transition-name:m65-lens; }
+html.m65-vt #m60-gl{ view-transition-name:m65-gl; }
+html.m65-vt::view-transition-group(m65-top), html.m65-vt::view-transition-group(m65-dock), html.m65-vt::view-transition-group(m65-isl){ animation:none; z-index:5; }
+html.m65-vt::view-transition-group(m65-lens), html.m65-vt::view-transition-group(m65-gl){ animation:none; z-index:6; }
+html.m65-vt::view-transition-old(m65-top){ animation:m65-out .3s cubic-bezier(.4,0,.2,1) both; mix-blend-mode:normal; }
+html.m65-vt::view-transition-new(m65-top){ animation:m65-fade .3s cubic-bezier(.4,0,.2,1) both; mix-blend-mode:normal; }
+html.m65-vt::view-transition-old(m65-dock), html.m65-vt::view-transition-old(m65-isl), html.m65-vt::view-transition-old(m65-lens), html.m65-vt::view-transition-old(m65-gl){ display:none; }
+html.m65-vt::view-transition-new(m65-dock), html.m65-vt::view-transition-new(m65-isl), html.m65-vt::view-transition-new(m65-lens), html.m65-vt::view-transition-new(m65-gl){ animation:none; }
+/* a bar lifted out like this can't frost what is behind it for that moment: it gets a fuller tint instead */
+html.m65-vt:is(.m65-page, .m65-back) #m10-dock .m10-bar{ background-color:rgba(255,255,255,.9) !important; }
+html.m65-vt.am-dark:is(.m65-page, .m65-back) #m10-dock .m10-bar, html.m65-vt:is(.m65-page, .m65-back) body.dark-mode #m10-dock .m10-bar{ background-color:rgba(28,28,32,.9) !important; }
+/* tabs inside a page: the sliding pill keeps moving live */
+html.m65-vt::view-transition-group(m65-seg){ animation:none; z-index:4; }
+html.m65-vt::view-transition-old(m65-seg){ display:none; }
+html.m65-vt::view-transition-new(m65-seg){ animation:none; }
+@media (prefers-reduced-motion:reduce){ html.m65-vt::view-transition-new(root), html.m65-vt::view-transition-new(m65-main), html.m65-vt::view-transition-old(m65-main){ animation:none !important; } }
+
+/* old fallback (browsers without view transitions): fade away first, then the new page settles in */
+@keyframes m65-out{ from{ opacity:1; } to{ opacity:0; } }
+@keyframes m65-rise{ from{ opacity:0; translate:0 14px; } to{ opacity:1; translate:0 0; } }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .page.m23-leave.m23-out-tab{ animation:m65-out .18s cubic-bezier(.4,0,1,1) both !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .page.active.m23-in-tab{ animation:m65-rise .42s cubic-bezier(.22,1,.36,1) .07s both !important; }
+
+/* lists, menus, dropdowns: one soft drop (individual translate/scale, so it never fights their own positioning) */
+@keyframes m65-drop{ from{ opacity:0; translate:0 -6px; scale:.985; } to{ opacity:1; translate:0 0; scale:1; } }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-list.open, #desc-combo-list, #edit-desc-combo-list, .m8-menu.open, .row-menu-panel.open, #m10-mp.open){
+  transform-origin:top center; animation:m65-drop .34s cubic-bezier(.22,1,.36,1) both !important; }
+@media (prefers-reduced-motion:reduce){ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-list.open, #desc-combo-list, #edit-desc-combo-list, .m8-menu.open, .row-menu-panel.open, #m10-mp.open){ animation:none !important; } }
+</style>
+<script id="m65-js">
+/* M65 (Dec 18) · SMOOTH PAGE AND TAB CHANGES (see m65-css)
+   Uses the browser's own "view transition": it takes a picture of the screen, makes the change,
+   and blends the picture into the new screen on the graphics chip — the app does no extra work
+   while it moves, so it stays smooth.
+   Only changes you make with a tap / Back get it. It is skipped (instant, as before) while the side
+   menu is open — its slide is never touched — while a popup is open or just handing over, with
+   "reduce motion" on, and when a popup opens as part of the same tap. */
+(function(){
+  'use strict';
+  if(window.__m65) return; window.__m65 = 1;
+  var D = document, H = D.documentElement;
+  if(!D.startViewTransition) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)');
+  var gesture = false, tapT = -1e9, backT = 0, vt = null, pass = false, segEl = null;
+
+  /* is this change happening because of a tap, a key or Back? (the bottom bar opens its page a
+     moment after the finger lifts, once its drop has landed — so "just now" counts too) */
+  function mark(){ tapT = performance.now(); }
+  function byUser(){ return gesture || performance.now() - tapT < 900; }
+  ['click', 'pointerup', 'keydown'].forEach(function(ev){ D.addEventListener(ev, mark, true); });
+  function wrapBack(){
+    var op = window.__m12pop; if(typeof op !== 'function' || op.__m65) return;
+    var w = function(){ backT = performance.now(); gesture = true; try{ return op.apply(this, arguments); } finally { gesture = false; } };
+    w.__m65 = 1; window.__m12pop = w;
+  }
+
+  function popupOpen(){
+    return !!D.querySelector('.m8-ov.open, #m5-create.open, #am-set-ov.on, .modal-overlay[style*="flex"], #m12-hist.open, #m8-pv.open, #gsearch-modal.open, #m24-lock.on');
+  }
+  function canRun(){
+    if(RM.matches || D.hidden) return false;
+    var b = D.body;
+    if(b.classList.contains('mobile-sidebar-open') || b.classList.contains('m24-open') || b.classList.contains('m24-drag')) return false;
+    if(H.classList.contains('m24-vt')) return false;                     /* the dark / light wave is running */
+    if(window.__m64last && performance.now() - window.__m64last < 450) return false;
+    var lk = D.getElementById('lock-overlay'); if(lk && lk.offsetParent !== null && getComputedStyle(lk).display !== 'none') return false;
+    return !popupOpen();
+  }
+  function clean(){ H.classList.remove('m65-vt', 'm65-page', 'm65-back', 'm65-tab'); if(segEl){ segEl.style.viewTransitionName = ''; segEl = null; } }
+  function run(update, kind){
+    if(vt){ try{ vt.skipTransition(); }catch(e){} vt = null; clean(); }
+    H.classList.add('m65-vt', 'm65-' + kind);
+    var t;
+    try{
+      t = D.startViewTransition(function(){
+        update();
+        /* the change opened a popup (a date picker, a sheet…): show it at once, no blend */
+        if(popupOpen()) Promise.resolve().then(function(){ try{ t.skipTransition(); }catch(e){} });
+      });
+    }catch(e){ clean(); update(); return; }
+    vt = t;
+    try{ t.ready.catch(function(){}); t.updateCallbackDone.catch(function(){}); }catch(e){}
+    var done = function(){ if(vt === t){ vt = null; clean(); } };
+    t.finished.then(done, done);
+    /* something opened a popup right after asking for the page (same tap): no blend either */
+    Promise.resolve().then(function(){ if(popupOpen() && vt === t){ try{ t.skipTransition(); }catch(e){} } });
+  }
+
+  /* while a change is still blending, the browser sends taps to the page itself, not to what you
+     touched: so a touch finishes the blend at once, and the tap is passed on to what is under the finger */
+  var retarget = 0;
+  D.addEventListener('pointerdown', function(e){
+    if(!vt || (e.target !== H && e.target !== D.body)) return;
+    retarget = performance.now();
+    try{ vt.skipTransition(); }catch(_){}
+  }, true);
+  D.addEventListener('click', function(e){
+    if(!e.isTrusted || (e.target !== H && e.target !== D.body) || performance.now() - retarget > 1500) return;
+    retarget = 0;
+    var el = D.elementFromPoint(e.clientX, e.clientY);
+    if(!el || el === H || el === D.body) return;
+    e.stopImmediatePropagation();
+    try{ el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:window, clientX:e.clientX, clientY:e.clientY, screenX:e.screenX, screenY:e.screenY, detail:1 })); }catch(_){}
+  }, true);
+
+  /* ── pages ── */
+  var NO = { 'entry':1, 'edit-invoice':1 };   /* the entry pages focus a box the moment they open: kept instant */
+  function wrap(){
+    wrapBack();
+    var cur = window.showPage; if(typeof cur !== 'function' || cur.__m65) return;
+    var w = function(id){
+      var self = this, args = arguments;
+      var from = window.M8 && M8.page ? M8.page() : '';
+      if(!byUser() || !id || id === from || NO[id] || NO[from] || !D.getElementById('page-' + id) || !canRun()) return cur.apply(self, args);
+      gesture = false; tapT = -1e9;    /* inner calls made while it switches go straight through */
+      run(function(){ cur.apply(self, args); }, performance.now() - backT < 600 ? 'back' : 'page');
+    };
+    w.__m65 = 1; w.__orig = cur; window.showPage = w;
+  }
+  wrap(); setTimeout(wrap, 0);
+  window.addEventListener('load', function(){ setTimeout(wrap, 800); setTimeout(wrap, 3000); });
+  /* stay the outermost wrapper: check again at each tap (cheap) */
+  D.addEventListener('pointerdown', function(){ if(!(window.showPage && window.showPage.__m65) || !(window.__m12pop && window.__m12pop.__m65)) wrap(); }, true);
+
+  /* ── tabs inside a page ── */
+  /* (the glass sliders — Purchase / Sales, Pending / Cleared… — are left alone: their sliding glass drop
+     is already the motion, and holding their tap back for a frame upset the drop) */
+  var TAB = '.m5-chips > button, .m8-chips > button, .m15-chips > button, .m9-tabs > button, [role="tablist"]:not(.m22-glide) > [role="tab"]';
+  function isOn(t){ return /\b(active|on|sel|selected|is-active|m22-on)\b/.test(t.className) || t.getAttribute('aria-selected') === 'true' || t.getAttribute('aria-pressed') === 'true' || t.getAttribute('aria-checked') === 'true'; }
+  D.addEventListener('click', function(e){
+    if(pass) return;
+    var t = e.target && e.target.closest ? e.target.closest(TAB) : null;
+    if(!t || t.closest('.m22-glide') || isOn(t) || t.disabled || !t.closest('.page.active') || !canRun()) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    run(function(){
+      pass = true;
+      try{ t.click(); } finally { pass = false; }
+    }, 'tab');
+  }, true);
 })();
 </script>
 </body>
