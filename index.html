@@ -11672,7 +11672,6 @@ _syncSbControls();
   <div class="page-header">
     <div><h1 id="records-h1">All Purchase Records</h1><p id="records-subtitle">All transactions</p></div>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-ghost" onclick="printAllRecordsPDF()" title="Print every invoice matching the current filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print Invoices</button>
       <button class="btn btn-success" onclick="showPage('entry')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> New Entry</button>
     </div>
   </div>
@@ -38345,32 +38344,61 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
     }
     return false;
   }
+  /* (Dec 18) the same soft press on EVERY tappable thing — cards, tiles, tabs, rows, menu items — not only
+     real buttons: the thing that was tapped is the element that turns the hand cursor on (or has a tap action) */
+  var TAP = 'button, [role="button"], [role="tab"], [role="option"], .m8-chip, a[href], [onclick], [data-act], [data-nav], .zm-ghead';
+  var NOKIDS = /^(INPUT|SELECT|TEXTAREA|IMG|TR|TD|TH|TBODY|THEAD|TFOOT|TABLE|VIDEO|CANVAS|IFRAME|OPTION|HR|BR)$/;
+  function tapOf(n){
+    for(var d = 0; n && n !== D.body && n !== H && d < 8; n = n.parentElement, d++){
+      if(!(n instanceof HTMLElement)) continue;
+      if(n.matches(TAP)) return n;
+      if(d < 5){
+        var p = n.parentElement;
+        if(getComputedStyle(n).cursor === 'pointer' && !(p && p !== D.body && getComputedStyle(p).cursor === 'pointer')) return n;
+      }
+    }
+    return null;
+  }
   D.addEventListener('pointerdown', function(e){
     var kk = k(); if(!kk || e.button > 0) return;
-    var t = e.target && e.target.closest ? e.target.closest(RIP) : null;
-    if(!t || t.disabled || t.closest(NORIP)) return;
+    var t = tapOf(e.target);
+    if(!t || t.disabled || NOKIDS.test(t.tagName) || t.closest(NORIP) || t.closest('[contenteditable="true"]')) return;
     var r = t.getBoundingClientRect();
-    if(r.width < 28 || r.height < 24 || r.width > innerWidth * 1.02 || r.height > 220) return;
-    var cs = getComputedStyle(t); if(cs.display === 'contents' || cs.display === 'inline') return;
-    var stat = cs.position === 'static'; if(stat) t.style.position = 'relative';
-    var box = D.createElement('span'); box.className = 'm66-rip'; box.setAttribute('aria-hidden', 'true');
-    /* (Dec 18) a flat row (no round corners of its own — Settings rows, list rows, menu rows) gets a rounded
-       press shape inside it, so the grey never shows as a square box poking past the rounded card around it */
-    var own = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderBottomRightRadius) || 0, r.height / 2);
-    if(own < 6 || hugsRoundCorner(t, r, own)){
-      var ix = r.width > 160 ? 6 : 2, iy = r.height > 36 ? 3 : 1;
-      box.style.inset = iy + 'px ' + ix + 'px';
-      box.style.borderRadius = Math.max(8, Math.min(16, (r.height - iy * 2) / 2)) + 'px';
-    }
-    var dot = D.createElement('i'); box.appendChild(dot); t.appendChild(box);
-    var x = e.clientX - r.left, y = e.clientY - r.top;
-    var R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
-    dot.style.left = x + 'px'; dot.style.top = y + 'px';
-    var s = (R / 5).toFixed(2);
-    var a = dot.animate([{ transform:'scale(0)', opacity:.2 }, { offset:.55, transform:'scale(' + s + ')', opacity:.12 }, { transform:'scale(' + s + ')', opacity:0 }],
-      { duration:720 * kk, easing:'cubic-bezier(.2,.7,.3,1)' });
-    var end = function(){ if(box.parentNode) box.parentNode.removeChild(box); if(stat && t.style.position === 'relative') t.style.position = ''; };
-    a.onfinish = end; a.oncancel = end;
+    if(r.width < 28 || r.height < 24 || r.width > innerWidth * 1.02 || r.height > 480) return;
+    var cs = getComputedStyle(t); if(cs.display === 'contents' || cs.display === 'inline' || cs.display.indexOf('table') === 0) return;
+    var touch = e.pointerType === 'touch', x = e.clientX - r.left, y = e.clientY - r.top, go = 0, gone = 0;
+    var start = function(){
+      if(gone || !t.isConnected) return; go = 1;
+      var stat = cs.position === 'static'; if(stat) t.style.position = 'relative';
+      var box = D.createElement('span'); box.className = 'm66-rip'; box.setAttribute('aria-hidden', 'true');
+      /* a flat row (no round corners of its own) or one sitting in a rounder card's corner gets a rounded
+         press shape inside it, so the grey never shows as a square box poking past the rounded card */
+      var own = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, parseFloat(cs.borderBottomRightRadius) || 0, r.height / 2);
+      if(own < 6 || hugsRoundCorner(t, r, own)){
+        var ix = r.width > 160 ? 6 : 2, iy = r.height > 36 ? 3 : 1;
+        box.style.inset = iy + 'px ' + ix + 'px';
+        box.style.borderRadius = Math.max(8, Math.min(16, (r.height - iy * 2) / 2)) + 'px';
+      }
+      var dot = D.createElement('i'); box.appendChild(dot); t.appendChild(box);
+      var R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+      dot.style.left = x + 'px'; dot.style.top = y + 'px';
+      var s = (R / 5).toFixed(2);
+      var a = dot.animate([{ transform:'scale(0)', opacity:.2 }, { offset:.55, transform:'scale(' + s + ')', opacity:.12 }, { transform:'scale(' + s + ')', opacity:0 }],
+        { duration:720 * kk, easing:'cubic-bezier(.2,.7,.3,1)' });
+      var end = function(){ if(box.parentNode) box.parentNode.removeChild(box); if(stat && t.style.position === 'relative') t.style.position = ''; };
+      a.onfinish = end; a.oncancel = end;
+      t.__m66a = a;
+    };
+    /* on a touch screen wait a moment: a finger that starts a scroll on a card shows no grey flash */
+    if(!touch){ start(); return; }
+    var tm = setTimeout(start, 70);
+    var off = function(ev){
+      D.removeEventListener('pointercancel', off, true); D.removeEventListener('pointerup', up, true);
+      if(!go){ gone = 1; clearTimeout(tm); return; }
+      var a = t.__m66a; if(a && a.playState === 'running'){ try{ a.updatePlaybackRate(3); }catch(err){} }
+    };
+    var up = function(){ D.removeEventListener('pointercancel', off, true); D.removeEventListener('pointerup', up, true); if(!go){ clearTimeout(tm); start(); } };
+    D.addEventListener('pointercancel', off, true); D.addEventListener('pointerup', up, true);
   }, { capture:true, passive:true });
 
   /* ── Settings → Motion & speed ── */
@@ -38475,7 +38503,7 @@ body.dark-mode .m67-hero{ color:#f2f2f4; background:var(--surface, #1a1a1c); bor
     return '<div class="m67-top"><span class="m67-lbl">' + lbl + '</span><span class="m67-n">' + n + '</span></div>' +
       '<div class="m67-amt">' + AED + money(amt) + '</div>' +
       '<div class="m67-split">' + [a, b].map(function(x){
-        return '<div><div class="m67-k"><i style="--c:' + x.c + '"></i>' + x.k + '</div><div class="m67-v">' + AED + money(x.v) + '</div><div class="m67-s">' + x.s + '</div></div>';
+        return '<div><div class="m67-k">' + x.k + '</div><div class="m67-v">' + AED + money(x.v) + '</div><div class="m67-s">' + x.s + '</div></div>';
       }).join('') + '</div>';
   }
   function host(page){
@@ -38553,6 +38581,208 @@ body.dark-mode .m67-hero{ color:#f2f2f4; background:var(--surface, #1a1a1c); bor
   }
   if(!hook()) window.addEventListener('load', hook);
   setTimeout(all, 0); window.addEventListener('load', function(){ setTimeout(all, 600); });
+})();
+</script>
+<style id="m68-css">
+/* m68 (Dec 18) — Bills / Paid tidy-up on every screen + the Fold 7 open-screen layout (side rail + its own menu) */
+
+/* 1 · Bills / Paid: the main button fills the whole row on phone and Fold (Print Invoices is gone) */
+@media (max-width:900px){
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #page-records .page-header > div:last-child,
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #page-payments .page-header > div:last-child{
+    display:flex !important; width:100% !important; max-width:none !important; flex:1 1 100% !important; grid-template-columns:none !important; }
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #page-records .page-header > div:last-child > .btn-success,
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #page-payments .page-header > div:last-child > .btn-success{
+    flex:1 1 100% !important; width:100% !important; max-width:none !important; grid-column:1 / -1 !important; justify-content:center !important; }
+}
+
+/* 2 · search + Filters button on every screen size, like the phone; the extra "N records | Total" box is gone
+   (the card at the top already shows the totals) */
+@media (min-width:600px){
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbar .m8-ftog{ display:inline-flex !important; }
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbar[data-for="payments"]{ display:flex !important; }
+  html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbox:not(.m8-open){ display:none !important; }
+}
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #rec-count,
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) #pay-count{ display:none !important; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m8-fbox.m8-open{ animation:m68-fopen calc(.46s * var(--amk, 1)) cubic-bezier(.32,.72,0,1) both; transform-origin:top center; }
+@keyframes m68-fopen{ from{ opacity:0; transform:translateY(-10px) scale(.975); } to{ opacity:1; transform:none; } }
+
+/* 3 · Fold 7 open screen: a side rail instead of the bottom bar, and the app as a floating card */
+html.m68-fold:not(#_#_#_#_#_#_#_#_#_), html.m68-fold body:not(#_#_#_#_#_#_#_#_#_){ background:#F3F1EE radial-gradient(120% 60% at 0% 0%, rgba(232,97,58,.09), transparent 60%) fixed !important; }
+html.m68-fold.m68-dk:not(#_#_#_#_#_#_#_#_#_), html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_){ background:#08080a radial-gradient(120% 60% at 0% 0%, rgba(232,97,58,.10), transparent 60%) fixed !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m10-dock{ display:none !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-screen{
+  inset:8px 8px 8px 84px !important; border-radius:28px !important;
+  box-shadow:0 1px 0 rgba(0,0,0,.03), 0 18px 50px -18px rgba(0,0,0,.28) !important; }
+html.m68-fold.m68-dk body:not(#_#_#_#_#_#_#_#_#_) #m24-screen{ box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 18px 50px -18px rgba(0,0,0,.8) !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #app-scroll{ padding-bottom:24px !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m8-hud{ bottom:24px !important; }
+
+#m68-rail{ display:none; }
+html.m68-fold #m68-rail{
+  display:flex; flex-direction:column; align-items:center; position:fixed; z-index:6; left:0; top:0; bottom:0; width:84px;
+  padding:calc(14px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom)); box-sizing:border-box;
+  color:#2a2a2e; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+html.m68-fold.m68-dk #m68-rail{ color:#d4d4d8; }
+#m68-rail button{ all:unset; box-sizing:border-box; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+html #m68-rail svg{ width:23px !important; height:23px !important; display:block; flex:none; }
+#m68-rail .m68-r-top, #m68-rail .m68-r-nav, #m68-rail .m68-r-end{ position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
+#m68-rail .m68-r-nav{ margin-top:26px; }
+#m68-rail .m68-r-end{ margin-top:auto; }
+/* every button is a circle */
+#m68-rail .m68-r-c{ position:relative; z-index:1; width:54px; height:54px; border-radius:50%; display:grid; place-items:center;
+  transition:transform .35s cubic-bezier(.32,.72,0,1), background-color .3s, color .3s, box-shadow .3s; }
+#m68-rail .m68-r-c:active{ transform:scale(.88); }
+#m68-rail .m68-r-menu{ background:transparent; }
+#m68-rail .m68-r-new{ width:58px; height:58px; background:#151517; color:#fff;
+  box-shadow:0 12px 24px -10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); }
+html #m68-rail .m68-r-new svg{ width:25px !important; height:25px !important; stroke-width:2.2; }
+html.m68-dk #m68-rail .m68-r-new{ background:#f2f2f3; color:#121212; box-shadow:0 12px 26px -10px rgba(0,0,0,.9); }
+#m68-rail .m68-r-find, #m68-rail .m68-r-i, #m68-rail .m68-r-theme{
+  background:#FFFFFF; box-shadow:0 1px 2px rgba(60,40,30,.06), 0 8px 18px -10px rgba(60,40,30,.22), inset 0 0 0 1px rgba(0,0,0,.035); }
+html.m68-dk #m68-rail .m68-r-find, html.m68-dk #m68-rail .m68-r-i, html.m68-dk #m68-rail .m68-r-theme{
+  background:#1b1b1e; box-shadow:0 10px 20px -12px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.06); }
+/* the open page: an orange circle that glides from button to button */
+#m68-rail .m68-r-i.on{ color:#fff; background:transparent; box-shadow:none; }
+#m68-rail .m68-r-ind{ position:absolute; z-index:0; left:50%; top:0; width:54px; height:54px; margin-left:-27px; border-radius:50%;
+  background:linear-gradient(150deg, #f4855d 0%, var(--k-acc, #E8613A) 55%, #d9532c 100%);
+  box-shadow:0 12px 24px -10px rgba(232,97,58,.75), inset 0 1px 0 rgba(255,255,255,.28); opacity:0; pointer-events:none; will-change:transform; }
+#m68-rail .m68-r-ind.on{ opacity:1; }
+#m68-rail .m68-r-me{ width:50px; height:50px; border-radius:50%; display:grid; place-items:center; overflow:hidden; margin-top:4px;
+  background:linear-gradient(150deg, #f4855d, var(--k-acc, #E8613A)); color:#fff; box-shadow:0 0 0 3px #fff, 0 0 0 4px rgba(232,97,58,.35), 0 10px 22px -10px rgba(232,97,58,.8);
+  transition:transform .35s cubic-bezier(.32,.72,0,1); }
+html.m68-dk #m68-rail .m68-r-me{ box-shadow:0 0 0 3px #0b0b0c, 0 0 0 4px rgba(232,97,58,.45); }
+#m68-rail .m68-r-me:active{ transform:scale(.9); }
+html #m68-rail .m68-r-me svg{ width:30px !important; height:auto !important; }
+
+/* 4 · the menu on the Fold is the app's own coloured side menu: the page card slides aside as on the phone.
+   Its shade follows the card's new place, and the rail steps out of the way while the menu is open */
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-shade{ inset:8px 8px 8px 84px !important; border-radius:28px !important; }
+html.m68-fold #m68-rail{ transition:opacity .28s ease, transform .4s cubic-bezier(.32,.72,0,1); }
+html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; transform:translateX(-24px); pointer-events:none; }
+html.m68-dk #m68-rail .m68-r-i.on{ background:transparent; box-shadow:none; }
+/* the app logo fills its circle (no square inside a circle) */
+html #m68-rail .m68-r-me svg{ width:100% !important; height:100% !important; display:block; }
+</style>
+<script id="m68-js">
+/* m68 (Dec 18) — the Fold 7 open-screen layout: a side rail in place of the bottom bar (like WhatsApp and
+   Claude on big phones) and its own menu that grows out of the rail. Phone and PC are not touched. */
+(function(){
+  'use strict';
+  if(window.__m68) return; window.__m68 = 1;
+  var D = document, H = D.documentElement;
+  var FOLD = matchMedia('(min-width:600px) and (max-width:900px) and (min-height:500px)');
+  var EASE = 'cubic-bezier(.32,.72,0,1)';
+  function k(){ return window.AMMotion ? (AMMotion.k() || 0.001) : 1; }
+  function $(id){ return D.getElementById(id); }
+  function fold(){ return FOLD.matches; }
+  var SV = function(p, w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  var IC = {
+    menu: SV('<rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M9.5 4.5v15"/>'),
+    plus: SV('<path d="M12 5v14M5 12h14"/>', 2.2),
+    x: SV('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+    chev: SV('<path d="m9 6 6 6-6 6"/>', 2.2),
+    moon: SV('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>')
+  };
+  function sbIcon(nav){ var e = D.querySelector('#sidebar [data-nav="' + nav + '"] .zm-ic'); return e ? e.outerHTML : ''; }
+  function dockIcon(tab){ var b = D.querySelector('#m10-dock .m10-t[data-tab="' + tab + '"] svg'); return b ? b.outerHTML : ''; }
+  function run(oc, el, ev){ try{ (new Function('event', oc)).call(el, ev || { stopPropagation:function(){}, preventDefault:function(){} }); }catch(e){ console.error(e); } }
+  function navTo(nav){ var e = D.querySelector('#sidebar [data-nav="' + nav + '"]'); if(e) run(e.getAttribute('onclick') || '', e); }
+
+  /* ── dark mode follows the app ── */
+  function dk(){ H.classList.toggle('m68-dk', D.body.classList.contains('dark-mode')); }
+
+  /* ── the rail ── */
+  var RAIL = null, IND = null, LASTON = null;
+  var TABS = [['dashboard','Home'], ['records','Bills'], ['payments','Paid'], ['parties','Vendors']];
+  var MORE = [['any:cheques','Cheques'], ['any:reports','Reports']];
+  function mi(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
+  function buildRail(){
+    if(RAIL || !$('m10-dock') || !$('sidebar')) return;
+    RAIL = D.createElement('nav'); RAIL.id = 'm68-rail'; RAIL.setAttribute('aria-label', 'Main');
+    /* (only the app's own icons, no words under them — clean, like Claude) */
+    var plusIc = $('m10-plus') && $('m10-plus').querySelector('svg');
+    var logo = $('m5-logo') && $('m5-logo').querySelector('svg');
+    var h = '<div class="m68-r-top"><button type="button" class="m68-r-c m68-r-menu" aria-label="Open menu" title="Menu">' + (function(){ var c = D.querySelector('[onclick*="toggleSidebar"] svg'); return c ? c.outerHTML : IC.menu; })() + '</button>' +
+      '<button type="button" class="m68-r-c m68-r-new" aria-label="New" title="New">' + (plusIc ? plusIc.outerHTML : IC.plus) + '</button>' +
+      '<button type="button" class="m68-r-c m68-r-find" aria-label="Search" title="Search">' + mi('search') + '</button></div>' +
+      '<div class="m68-r-nav"><i class="m68-r-ind"></i>';
+    TABS.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-tab="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + dockIcon(t[0]) + '</button>'; });
+    MORE.forEach(function(t){ h += '<button type="button" class="m68-r-c m68-r-i" data-nav="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + sbIcon(t[0]) + '</button>'; });
+    h += '</div><div class="m68-r-end"><button type="button" class="m68-r-c m68-r-i" data-nav="any:settings" aria-label="Settings" title="Settings">' + sbIcon('any:settings') + '</button>' +
+      '<button type="button" class="m68-r-c m68-r-theme" aria-label="Dark mode" title="Dark mode"></button>' +
+      '<button type="button" class="m68-r-me" aria-label="Open menu" title="am. nexus">' + (logo ? logo.outerHTML : 'am.') + '</button></div>';
+    RAIL.innerHTML = h; D.body.appendChild(RAIL); IND = RAIL.querySelector('.m68-r-ind');
+    themeIcon();
+    RAIL.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      if(b.classList.contains('m68-r-menu') || b.classList.contains('m68-r-me')) return openMenu();
+      if(b.classList.contains('m68-r-new')){ var p = $('m10-plus'); if(p) p.click(); return; }
+      if(b.classList.contains('m68-r-find')){ if(typeof window.openGlobalSearch === 'function') window.openGlobalSearch(); return; }
+      if(b.classList.contains('m68-r-theme')){ if(typeof window.toggleThemeQuick === 'function') window.toggleThemeQuick(); return; }
+      if(b.dataset.tab){ var d = D.querySelector('#m10-dock .m10-t[data-tab="' + b.dataset.tab + '"]'); if(d) d.click(); }
+      else if(b.dataset.nav) navTo(b.dataset.nav);
+      mark(b);
+    });
+    sync();
+  }
+  function themeIcon(){ var s = RAIL && RAIL.querySelector('.m68-r-theme'); if(!s) return; var dkm = D.body.classList.contains('dark-mode'); s.innerHTML = (dkm ? mi('sun') : mi('moon')) || (dkm ? IC.sun : IC.moon); }
+  /* which rail item is open: the bottom bar's lit tab, else the menu's lit item */
+  function current(){
+    var on = D.querySelector('#m10-dock .m10-t.on');
+    if(on) return RAIL.querySelector('.m68-r-i[data-tab="' + on.dataset.tab + '"]');
+    var a = D.querySelector('#sidebar [data-nav].active');
+    if(a){
+      var n = a.dataset.nav; if(n === 'any:dashboard') return RAIL.querySelector('[data-tab="dashboard"]');
+      return RAIL.querySelector('.m68-r-i[data-nav="' + n + '"]');
+    }
+    return null;
+  }
+  function sync(){ if(RAIL) mark(current()); }
+  function mark(b){
+    if(!RAIL) return;
+    RAIL.querySelectorAll('.m68-r-i.on').forEach(function(x){ if(x !== b) x.classList.remove('on'); });
+    if(b && b.classList.contains('m68-r-theme')) return;
+    var inNav = b && IND.parentNode.contains(b);
+    if(b) b.classList.add('on');
+    if(!inNav){ IND.classList.remove('on'); LASTON = null; return; }
+    var y = b.offsetTop;
+    if(LASTON === b) return;
+    var from = LASTON ? LASTON.offsetTop : y;
+    LASTON = b; IND.style.transform = 'translateY(' + y + 'px)';
+    var was = IND.classList.contains('on'); IND.classList.add('on');
+    if(!fold()) return;
+    try{
+      if(was && from !== y){
+        IND.animate([{ transform:'translateY(' + from + 'px) scaleY(1)' }, { offset:.45, transform:'translateY(' + (from + (y - from) * .6) + 'px) scale(.9, 1.22)' }, { transform:'translateY(' + y + 'px) scale(1)' }],
+          { duration:560 * k(), easing:EASE });
+      } else IND.animate([{ transform:'translateY(' + y + 'px) scale(.6)', opacity:0 }, { transform:'translateY(' + y + 'px) scale(1)', opacity:1 }], { duration:420 * k(), easing:EASE });
+    }catch(e){}
+  }
+
+  /* the menu button opens the app's own side menu (the coloured one that slides the page aside) */
+  function openMenu(){ if(typeof window.openDrawer === 'function') window.openDrawer(); }
+  window.M68 = { fold:fold };
+
+  /* ── switch on / off with the screen size (unfolding the phone) ── */
+  function apply(){
+    var on = fold();
+    H.classList.toggle('m68-fold', on);
+    if(on){ buildRail(); sync(); }
+  }
+  function start(){
+    dk(); apply();
+    if(FOLD.addEventListener) FOLD.addEventListener('change', apply); else FOLD.addListener(apply);
+    new MutationObserver(function(){ dk(); themeIcon(); })
+      .observe(D.body, { attributes:true, attributeFilter:['class'] });
+    var obs = new MutationObserver(function(){ if(RAIL) requestAnimationFrame(sync); });
+    var tryObs = function(){ var d = $('m10-dock'), s = $('sidebar'); if(d) obs.observe(d, { attributes:true, subtree:true, attributeFilter:['class'] }); if(s) obs.observe(s, { attributes:true, subtree:true, attributeFilter:['class'] }); };
+    tryObs();
+    if(!$('m10-dock')){ var n = 0, iv = setInterval(function(){ if($('m10-dock') || ++n > 40){ clearInterval(iv); tryObs(); apply(); } }, 250); }
+  }
+  if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 </body>
