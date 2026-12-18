@@ -38654,10 +38654,41 @@ html #m68-rail .m68-r-theme svg{ width:19px !important; height:19px !important; 
 html #m68-rail .m68-r-open svg{ width:16px !important; height:16px !important; }
 #m68-rail .m68-r-theme:active, #m68-rail .m68-r-open:active{ background:rgba(255,255,255,.26); }
 
-/* 4 · the menu on the Fold is the app's own side menu: the page card slides aside as on the phone.
-   The rail's icons sit where the menu's icons appear, so the rail just fades into the open menu */
-html.m68-fold #m68-rail{ transition:opacity .24s ease; }
-html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m68-rail{ opacity:0; pointer-events:none; }
+/* 4 · the menu on the Fold is the app's own side menu, and it grows out of the rail with the finger.
+   The open menu and the rail are the same picture at q = 0 (same colour, same icons in the same spots), so the
+   rail can step aside in one frame without anything changing on screen. Then, with the card's movement:
+   words fade and slide in, the open group's rows unfold, the open page's circle stretches into the white pill —
+   and all of it runs backwards when the menu closes. */
+html.m68-fold body.m24-peek #m68-rail, html.m68-fold body.mobile-sidebar-open #m68-rail{ background:transparent; }
+html.m68-fold body.m24-peek #m68-rail > .m68-r-c, html.m68-fold body.mobile-sidebar-open #m68-rail > .m68-r-c,
+html.m68-fold body.m24-peek #m68-rail > .m68-r-line, html.m68-fold body.mobile-sidebar-open #m68-rail > .m68-r-line{ visibility:hidden; }
+html.m68-fold body.m24-peek #m68-rail > .m68-r-ind, html.m68-fold body.mobile-sidebar-open #m68-rail > .m68-r-ind{ visibility:hidden; }
+/* when the open page is a row inside a group, the rail's circle on the group fades out as the row's pill fades in */
+html.m68-fold body.m24-peek #m68-rail.m68-q.m68-subon > .m68-r-ind{ visibility:visible; opacity:calc(1 - var(--q, 0)); }
+html.m68-fold #m68-rail .m68-r-line{ left:34px; width:56px; height:1px; border-radius:0; background:#E8E8E8; }
+html.m68-fold #m68-rail .m68-r-theme{ left:27px; width:36px; height:36px; background:rgba(255,255,255,.18); }
+html #m68-rail .m68-r-open{ left:38px; width:14px; height:14px; transform:none; opacity:1; border-radius:0; }
+html #m68-rail .m68-r-open svg{ width:14px !important; height:14px !important; }
+/* the menu's dark mode circle and "Close menu" icon sit on the rail's line of icons (x = 45) */
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #m24-theme .m24-ti{ margin-left:9px !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar .sb-foot button:last-child svg{ margin-left:21px !important; }
+
+/* while the card moves (q between 0 and 1) */
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zmenu :is(.zm-lbl, .zm-chev, .zsb-plus),
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q #m24-theme .m24-tl,
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .sb-foot button:last-child span{
+  opacity:var(--q, 0) !important; transform:translateX(calc((1 - var(--q, 0)) * -14px)) !important; transition:none !important; will-change:opacity, transform; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zm-group.open > .zm-sub{
+  max-height:calc(var(--m68-sh, 0px) * var(--q, 0)) !important; opacity:var(--q, 0); transition:none !important; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zm-divider{ opacity:1; }
+/* the open page: its white pill starts as the rail's circle and stretches with the slide */
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zmenu .zm-item.active{ background:transparent !important; box-shadow:none !important; isolation:isolate; position:relative; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zmenu .zm-item.active::before{
+  content:"" !important; display:block !important; position:absolute; z-index:-1; left:0; border-radius:999px; background:#fff;
+  top:calc((1 - var(--q, 0)) * 5px); bottom:calc((1 - var(--q, 0)) * 5px); width:calc(46px + (100% - 46px) * var(--q, 0));
+  box-shadow:0 10px 24px -12px rgba(var(--am-sh-rgb, 90,20,0), .5); pointer-events:none; }
+html.m68-fold body:not(#_#_#_#_#_#_#_#_#_) #sidebar.m68-q .zmenu .zm-subitem.active{ opacity:var(--q, 0); }
+html.m68-fold body.m24-peek #m68-rail.m68-q.m68-subon > .m68-r-i.on{ visibility:visible; opacity:calc(1 - var(--q, 0)); }
 </style>
 <script id="m68-js">
 /* m68 (Dec 18) — the Fold 7 open-screen layout: a side rail in place of the bottom bar (like WhatsApp and
@@ -38784,6 +38815,50 @@ html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m
     }catch(e){}
   }
 
+  /* ── the menu follows the finger: as the page card slides, the words, the open group's rows and the white pill
+     of the open page grow out of the rail's icons (q = 0 closed … 1 open), and shrink back the same way.
+     q is read from the card itself each frame, so it is always exactly where the card is. */
+  var QON = false, QRAF = 0, QLAST = -1, QSTILL = 0;
+  function qRead(){
+    var scr = $('m24-screen'); if(!scr) return 0;
+    var m = getComputedStyle(scr).transform; if(!m || m === 'none') return 0;
+    var a = parseFloat(m.slice(m.indexOf('(') + 1)); if(!(a > 0)) return 0;
+    return Math.max(0, Math.min(1, (1 - a) / 0.14));
+  }
+  function subs(){
+    D.querySelectorAll('#sidebar .zm-group.open > .zm-sub').forEach(function(sb){
+      var inner = 0; [].forEach.call(sb.children, function(c){ inner += c.offsetHeight; });
+      sb.style.setProperty('--m68-sh', (sb.scrollHeight || inner) + 'px');
+    });
+    var a = D.querySelector('#sidebar .zmenu .zm-subitem.active');
+    if(RAIL) RAIL.classList.toggle('m68-subon', !!a);
+  }
+  function qTick(){
+    QRAF = 0; if(!QON) return;
+    var q = qRead();
+    if(Math.abs(q - QLAST) > 0.0005){ setQ(q); QLAST = q; QSTILL = 0; }
+    else QSTILL++;
+    var b = D.body, moving = b.classList.contains('m24-peek') || !b.classList.contains('mobile-sidebar-open');
+    /* fully open and still: hand the menu back to its normal self (groups can open and close as usual) */
+    if(!moving && q > 0.999 && QSTILL > 6){ qStop(); return; }
+    if(!b.classList.contains('m24-peek') && !b.classList.contains('mobile-sidebar-open')){ qStop(); return; }
+    QRAF = requestAnimationFrame(qTick);
+  }
+  /* (the value is set only on the menu and the rail: set on the whole page it made every part of the app
+     re-style on each frame of the slide) */
+  function setQ(q){ var v = q.toFixed(4), sb = $('sidebar'); if(sb) sb.style.setProperty('--q', v); if(RAIL) RAIL.style.setProperty('--q', v); }
+  function qStart(){
+    if(!fold() || QON) return;
+    QON = true; QLAST = -1; QSTILL = 0; subs();
+    setQ(qRead()); qCls(true);
+    QRAF = requestAnimationFrame(qTick);
+  }
+  function qCls(on){ var sb = $('sidebar'); if(sb) sb.classList.toggle('m68-q', on); if(RAIL) RAIL.classList.toggle('m68-q', on); }
+  function qStop(){ QON = false; if(QRAF) cancelAnimationFrame(QRAF); QRAF = 0; qCls(false); }
+  /* a finger or a tap on the open menu may start a close: follow it again */
+  D.addEventListener('touchstart', function(){ if(fold() && D.body.classList.contains('mobile-sidebar-open')) qStart(); }, { capture:true, passive:true });
+  D.addEventListener('pointerdown', function(){ if(fold() && D.body.classList.contains('mobile-sidebar-open')) qStart(); }, { capture:true, passive:true });
+
   /* the menu button opens the app's own side menu (the coloured one that slides the page aside) */
   function openMenu(){ if(typeof window.openDrawer === 'function') window.openDrawer(); }
   window.M68 = { fold:fold };
@@ -38798,7 +38873,7 @@ html.m68-fold body.mobile-sidebar-open #m68-rail, html.m68-fold body.m24-peek #m
   function start(){
     dk(); apply();
     if(FOLD.addEventListener) FOLD.addEventListener('change', apply); else FOLD.addListener(apply);
-    new MutationObserver(function(){ dk(); themeIcon(); })
+    new MutationObserver(function(){ dk(); themeIcon(); var b = D.body; if(fold() && (b.classList.contains('m24-peek') || b.classList.contains('mobile-sidebar-open'))) qStart(); })
       .observe(D.body, { attributes:true, attributeFilter:['class'] });
     addEventListener('resize', function(){ H.style.setProperty('--m68-h', innerHeight + 'px'); if(RAIL) requestAnimationFrame(place); });
     var obs = new MutationObserver(function(){ if(RAIL) requestAnimationFrame(sync); });
