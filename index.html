@@ -30905,7 +30905,7 @@ AMCViewport.onSettle(function(){
   var IC = { company:['building','#e8613a'], invset:['invoice','#f59e0b'], vat:['percent','#10b981'], vatreport:['report','#0ea5e9'],
     backup:['download','#3b82f6'], backups:['clock','#6366f1'], restore:['restore','#14b8a6'], xlsx:['excel','#16a34a'], trash:['trash','#ef4444'], health:['check','#8b5cf6'],
     lockset:['lock','#2563eb'], reminders:['bell','#f97316'], locknow:['lock','#64748b'],
-    theme:['moon','#6d28d9'], themecol:['palette','#ec4899'], haptics:['phone','#0891b2'], keys:['keyboard','#64748b'], install:['download','#2563eb'] };
+    theme:['moon','#6d28d9'], themecol:['palette','#ec4899'], motion:['clock','#a855f7'], haptics:['phone','#0891b2'], keys:['keyboard','#64748b'], install:['download','#2563eb'] };
   function ic(act){ var x = IC[act]; return x ? '<span class="m46-ic" style="--c:' + x[1] + '">' + icon(x[0]) + '</span>' : ''; }
   function r2(title, sub, act, right){
     return '<button type="button" class="m22-row m46-row" data-act="' + act + '">' + ic(act) + '<span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
@@ -30959,6 +30959,7 @@ AMCViewport.onSettle(function(){
       grp('Appearance', [
         swr('Dark mode', '', 'theme', isDark()),
         r2('Theme colour', 'Buttons, pages and prints', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
+        r2('Motion &amp; speed', 'How fast pages, popups and lists move', 'motion', v2(window.AMMotion && AMMotion.label ? AMMotion.label() : 'Normal')),
         touch ? r2('Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
       ]) +
       grp('Help', [
@@ -30973,6 +30974,7 @@ AMCViewport.onSettle(function(){
     theme:function(){ if(typeof toggleThemeQuick === 'function') toggleThemeQuick(); setTimeout(paintSettings, 60); },
     company:function(){ if(window.AMSet) AMSet.open('company'); },
     themecol:function(){ if(window.AMSet) AMSet.open('theme'); },
+    motion:function(){ if(window.AMMotion) AMMotion.open(); },
     vat:function(){ if(window.AMSet) AMSet.open('vat'); },
     invset:function(){ if(window.AMSet) AMSet.open('invoice'); },
     vatreport:function(){ if(window.AMSet) AMSet.open('vatreport'); },
@@ -32522,7 +32524,7 @@ AMCViewport.onSettle(function(){
       /* (Nov 30) hide it in the same moment the closing class goes: the shared close hid it 20ms later,
          and for one frame the sheet stood back in its open place (the blink when closing a popup) */
       if(ov.classList.contains('m8-ov') && !ov.classList.contains('open')) ov.style.display = 'none';
-      ov.classList.remove('m23-closing'); ov.__m23c = 0; }, CLOSE_MS);
+      ov.classList.remove('m23-closing'); ov.__m23c = 0; }, window.AMMotion ? AMMotion.closeMs() : CLOSE_MS);   /* (Dec 18) as long as the close animation (Motion & speed) */
     var pn = ov.querySelector(':scope > .m8-sheet, :scope > .modal');
     if(pn && !(SD && SD.panel === pn)){ pn.style.removeProperty('animation'); pn.style.removeProperty('transform'); }
     ov.classList.add('m23-closing');
@@ -33028,7 +33030,7 @@ AMCViewport.onSettle(function(){
   /* (Nov 26) the corners turn round over the first ~12% of the slide and stay round after that: a corner
      that changes on every frame makes the browser rebuild the screen's layers each frame, which was the
      stutter on big pages (Statement). Still gradual, never a snap. */
-  var CUTR = 0.12;
+  var CUTR = 1;   /* (Dec 18) corners follow the card all the way: square when closed, 34px when open */
   function rad(q){ return (34 * Math.max(0, Math.min(1, q / CUTR))).toFixed(2) + 'px'; }
   /* the card's keyframes from one place to another, with a stop where the corners finish turning */
   function scrKF(from, to){
@@ -33080,8 +33082,7 @@ AMCViewport.onSettle(function(){
       stopRun();
       try{
         var o = { duration:1000, fill:'both' };
-        roundOn();
-        HOLD = [ SCREEN.animate(scrT(0, 1), o),
+        HOLD = [ SCREEN.animate(scrT(0, 1), o), SCREEN.animate(scrR(0, 1), o),
                  SB.animate([{ opacity:1 }, { opacity:1 }], o),
                  SHADE.animate([{ transform:tf(0), opacity:0 }, { offset:1 / 3, opacity:1 }, { transform:tf(1), opacity:1 }], o) ];
         HOLD.forEach(function(a){ a.pause(); });
@@ -33125,8 +33126,7 @@ AMCViewport.onSettle(function(){
     var id = ++RUNID, o = { duration:T, easing:cv.e, fill:'forwards' };
     var next = [];
     try{
-      roundOn();
-      next = [ SCREEN.animate(scrT(from, to), o),
+      next = [ SCREEN.animate(scrT(from, to), o), SCREEN.animate(scrR(from, to), o),
                SB.animate(sbKF(from, to), o),
                SHADE.animate([{ transform:tf(from), opacity:so(from) }, { transform:tf(to), opacity:so(to) }], o) ];
     }catch(e){ next = []; }
@@ -33134,7 +33134,7 @@ AMCViewport.onSettle(function(){
        position twice, which read as a short stop) */
     next.forEach(function(a){ try{ a.currentTime = Math.min(8, T - 1); }catch(e){} });
     unhold(); stopRun(); RUN = next;
-    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to){ peek(false); roundOff(); } };
+    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to){ peek(false); } roundOff(); };
     if(next[0]) next[0].finished.then(fin, function(){}); else fin();
   }
   function buildScreen(){
@@ -37005,7 +37005,7 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:0 6px 18px r
     try{ pg.getAnimations().forEach(function(a){ var k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : []; if(k.length && k.every(function(f){ return Object.keys(f).every(function(x){ return /^(offset|easing|composite|computedOffset|opacity)$/.test(x); }); })) a.cancel(); }); }catch(e){}
     /* (Dec 8, evening) like Apple Music: the new page is simply there — no fade, no rise, no blink.
        (Any fade still running on its content from before is stopped.) */
-    try{ [].forEach.call(pg.children, function(k){ k.getAnimations && k.getAnimations().forEach(function(a){ if(a instanceof CSSAnimation || a.id === 'm61') return; try{ a.cancel(); }catch(_){} }); }); }catch(e){}
+    try{ [].forEach.call(pg.children, function(k){ k.getAnimations && k.getAnimations().forEach(function(a){ if(a instanceof CSSAnimation || a.id === 'm61' || a.id === 'm66') return; try{ a.cancel(); }catch(_){} }); }); }catch(e){}
   }
   var pmo = new MutationObserver(function(list){
     for(var i = 0; i < list.length; i++){
@@ -38134,173 +38134,373 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m
   window.zsbAfterNav = function(fn){ requestAnimationFrame(function(){ fn(); }); };
 })();
 </script>
-<style id="m65-css">
-/* M65 (Dec 18) · SMOOTH MOTION, one style everywhere, about 0.4 s (browser view transitions)
-   · Pages (bottom bar, side menu items, cards, Back): the old page fades away quickly and the new one
-     fades in and settles up 14 px (on Back it settles down 8 px). The screen behind is a picture of
-     the screen itself, so nothing behind ever shows through (no blink).
-   · The top bar, the bottom bar with its glass drop, and the island stay in place and stay live.
-   · Date chips and tabs inside a page (Items / Units…): the content cross-fades in place.
-     The glass sliders (Purchase / Sales, Pending / Cleared) keep their own sliding drop.
-   · Lists, menus and dropdowns open with one soft drop.
-   A tap during a change finishes it at once and goes to what is under the finger. */
-@keyframes m65-in{ 0%{ opacity:0; translate:0 14px; } 55%{ opacity:1; } 100%{ opacity:1; translate:0 0; } }
-@keyframes m65-back{ 0%{ opacity:0; translate:0 -8px; } 55%{ opacity:1; } 100%{ opacity:1; translate:0 0; } }
-@keyframes m65-fade{ 0%{ opacity:0; } 100%{ opacity:1; } }
-html.m65-vt::view-transition{ pointer-events:none; }
-/* the whole screen (top bar, bottom bar, background) blends in place — nothing there moves */
-html.m65-vt::view-transition-old(root){ animation:none !important; z-index:1; }
-html.m65-vt::view-transition-new(root){ animation:m65-fade .3s cubic-bezier(.4,0,.2,1) both !important; z-index:2; mix-blend-mode:normal; }
-/* page changes: only the page area itself fades away and the new page settles up 14 px */
-html.m65-vt:is(.m65-page, .m65-back) #app-scroll{ view-transition-name:m65-main; }
-html.m65-vt::view-transition-group(m65-main){ animation:none; z-index:3; }
-html.m65-vt::view-transition-image-pair(m65-main){ isolation:auto; }
-html.m65-vt::view-transition-old(m65-main){ animation:m65-out .17s cubic-bezier(.2,0,.4,1) both; mix-blend-mode:normal; }
-html.m65-vt::view-transition-new(m65-main){ animation:m65-in .42s cubic-bezier(.22,1,.36,1) both; mix-blend-mode:normal; }
-html.m65-vt.m65-back::view-transition-new(m65-main){ animation-name:m65-back; }
-/* the top bar, the bottom bar and the island stay on top of the moving page, in place */
-html.m65-vt:is(.m65-page, .m65-back) #topbar{ view-transition-name:m65-top; }
-html.m65-vt:is(.m65-page, .m65-back) #m10-dock{ view-transition-name:m65-dock; }
-html.m65-vt:is(.m65-page, .m65-back) #m41{ view-transition-name:m65-isl; }
-html.m65-vt #m35-lens{ view-transition-name:m65-lens; }
-html.m65-vt #m60-gl{ view-transition-name:m65-gl; }
-html.m65-vt::view-transition-group(m65-top), html.m65-vt::view-transition-group(m65-dock), html.m65-vt::view-transition-group(m65-isl){ animation:none; z-index:5; }
-html.m65-vt::view-transition-group(m65-lens), html.m65-vt::view-transition-group(m65-gl){ animation:none; z-index:6; }
-html.m65-vt::view-transition-old(m65-top){ animation:m65-out .3s cubic-bezier(.4,0,.2,1) both; mix-blend-mode:normal; }
-html.m65-vt::view-transition-new(m65-top){ animation:m65-fade .3s cubic-bezier(.4,0,.2,1) both; mix-blend-mode:normal; }
-html.m65-vt::view-transition-old(m65-dock), html.m65-vt::view-transition-old(m65-isl), html.m65-vt::view-transition-old(m65-lens), html.m65-vt::view-transition-old(m65-gl){ display:none; }
-html.m65-vt::view-transition-new(m65-dock), html.m65-vt::view-transition-new(m65-isl), html.m65-vt::view-transition-new(m65-lens), html.m65-vt::view-transition-new(m65-gl){ animation:none; }
-/* a bar lifted out like this can't frost what is behind it for that moment: it gets a fuller tint instead */
-html.m65-vt:is(.m65-page, .m65-back) #m10-dock .m10-bar{ background-color:rgba(255,255,255,.9) !important; }
-html.m65-vt.am-dark:is(.m65-page, .m65-back) #m10-dock .m10-bar, html.m65-vt:is(.m65-page, .m65-back) body.dark-mode #m10-dock .m10-bar{ background-color:rgba(28,28,32,.9) !important; }
-/* tabs inside a page: the sliding pill keeps moving live */
-html.m65-vt::view-transition-group(m65-seg){ animation:none; z-index:4; }
-html.m65-vt::view-transition-old(m65-seg){ display:none; }
-html.m65-vt::view-transition-new(m65-seg){ animation:none; }
-@media (prefers-reduced-motion:reduce){ html.m65-vt::view-transition-new(root), html.m65-vt::view-transition-new(m65-main), html.m65-vt::view-transition-old(m65-main){ animation:none !important; } }
+<style id="m66-css">
+/* M66 (Dec 18) · MOTION, made the snookr way — but for am. nexus
+   Every timing here is multiplied by --amk (Settings → Motion & speed).
+   1 · pages: the blocks of the new page glide in from the side one after another (from the right
+       going forward / to a tab on the right, from the left going back)
+   2 · tabs and filters inside a page: the new content rises in softly
+   3 · popups open slowly and now also CLOSE slowly (they used to vanish in 0.2 s)
+   4 · lists, menus, dropdowns: one soft drop
+   5 · buttons: a soft ripple from the finger
+   6 · side menu: a dark shade falls from the card onto the menu, and the card's corners follow the slide */
+:root{ --amk:1; }
 
-/* old fallback (browsers without view transitions): fade away first, then the new page settles in */
-@keyframes m65-out{ from{ opacity:1; } to{ opacity:0; } }
-@keyframes m65-rise{ from{ opacity:0; translate:0 14px; } to{ opacity:1; translate:0 0; } }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .page.m23-leave.m23-out-tab{ animation:m65-out .18s cubic-bezier(.4,0,1,1) both !important; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .page.active.m23-in-tab{ animation:m65-rise .42s cubic-bezier(.22,1,.36,1) .07s both !important; }
-
-/* lists, menus, dropdowns: one soft drop (individual translate/scale, so it never fights their own positioning) */
-@keyframes m65-drop{ from{ opacity:0; translate:0 -6px; scale:.985; } to{ opacity:1; translate:0 0; scale:1; } }
+/* 4 · lists, menus, dropdowns */
+@keyframes m66-drop{ from{ opacity:0; translate:0 -8px; scale:.975; } to{ opacity:1; translate:0 0; scale:1; } }
 html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-list.open, #desc-combo-list, #edit-desc-combo-list, .m8-menu.open, .row-menu-panel.open, #m10-mp.open){
-  transform-origin:top center; animation:m65-drop .34s cubic-bezier(.22,1,.36,1) both !important; }
-@media (prefers-reduced-motion:reduce){ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-list.open, #desc-combo-list, #edit-desc-combo-list, .m8-menu.open, .row-menu-panel.open, #m10-mp.open){ animation:none !important; } }
+  transform-origin:top center; animation:m66-drop calc(.36s * var(--amk)) cubic-bezier(.32,.72,0,1) both !important; }
+
+/* 5 · ripple */
+.m66-rip{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; z-index:0; contain:strict; }
+.m66-rip > i{ position:absolute; left:0; top:0; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:currentColor; opacity:0; will-change:transform, opacity; }
+
+/* 6 · side menu (phone and Fold): the card's own colour now sits on the page area inside it, so its
+   corners can turn round / square with the slide without the browser re-drawing the whole card
+   (that re-draw was what made thin lines and the card's edge flicker white) */
+@media (max-width:900px){
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-screen{ background-color:transparent !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #app-scroll{ background-color:#EFEFEF; }
+  html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #app-scroll{ background-color:#0C0C0D; }
+  /* the shade the card casts on the menu, like snookr (it moves with the card on the graphics chip) */
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-shade{ display:block !important; box-shadow:-22px 0 56px -6px rgba(0,0,0,.42) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #m24-shade{ box-shadow:-22px 0 56px -6px rgba(0,0,0,.7) !important; }
+}
+
+/* Settings → Motion & speed */
+.m66-speed{ padding:16px 16px 12px; border-radius:20px; background:var(--k-card); margin-bottom:8px; }
+.m66-speed b{ display:block; font-size:15px; }
+.m66-speed small{ display:block; color:var(--k-muted, #8a8a8e); font-size:12.5px; margin-top:2px; }
+.m66-speed .m66-val{ float:right; font-weight:700; color:var(--k-acc); font-size:14px; }
+.m66-range{ -webkit-appearance:none; appearance:none; width:100%; height:30px; margin:14px 0 4px; background:transparent; touch-action:none; }
+.m66-range::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:linear-gradient(90deg, var(--k-acc) var(--p, 50%), rgba(120,120,128,.22) var(--p, 50%)); }
+.m66-range::-webkit-slider-thumb{ -webkit-appearance:none; width:28px; height:28px; margin-top:-11px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.08); transition:transform .2s; }
+.m66-range:active::-webkit-slider-thumb{ transform:scale(1.12); }
+.m66-ticks{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--k-muted, #8a8a8e); padding:0 2px; }
+.m66-ticks span.on{ color:var(--k-acc); font-weight:700; }
+.m66-demo{ margin-top:14px; display:grid; gap:8px; padding:12px; border-radius:16px; background:rgba(120,120,128,.08); }
+.m66-demo i{ display:block; height:14px; border-radius:7px; background:rgba(120,120,128,.25); }
+.m66-demo i:nth-child(1){ width:55%; background:var(--k-acc); opacity:.85; }
+.m66-demo i:nth-child(2){ width:90%; } .m66-demo i:nth-child(3){ width:72%; }
+.m66-off .m66-speed{ opacity:.45; pointer-events:none; }
 </style>
-<script id="m65-js">
-/* M65 (Dec 18) · SMOOTH PAGE AND TAB CHANGES (see m65-css)
-   Uses the browser's own "view transition": it takes a picture of the screen, makes the change,
-   and blends the picture into the new screen on the graphics chip — the app does no extra work
-   while it moves, so it stays smooth.
-   Only changes you make with a tap / Back get it. It is skipped (instant, as before) while the side
-   menu is open — its slide is never touched — while a popup is open or just handing over, with
-   "reduce motion" on, and when a popup opens as part of the same tap. */
+<script id="m66-js">
+/* M66 (Dec 18) · MOTION, made the snookr way — but for am. nexus (styles: m66-css)
+   One speed for everything, set in Settings → Motion & speed (Quick · Brisk · Normal · Smooth · Slow, or off).
+   Only the graphics chip moves things (opacity and position), nothing is re-measured while it moves. */
 (function(){
   'use strict';
-  if(window.__m65) return; window.__m65 = 1;
-  var D = document, H = D.documentElement;
-  if(!D.startViewTransition) return;
+  if(window.__m66) return; window.__m66 = 1;
+  var D = document, H = D.documentElement, KEY = 'am_motion_v1';
+  var EASE = 'cubic-bezier(.32,.72,0,1)';
+  var LV = [ { k:.6, n:'Quick' }, { k:.8, n:'Brisk' }, { k:1, n:'Normal' }, { k:1.3, n:'Smooth' }, { k:1.7, n:'Slow' } ];
+  var S = { on:true, lv:2 };
+  try{ var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if(sv && typeof sv === 'object'){ S.on = sv.on !== false; if(sv.lv >= 0 && sv.lv < LV.length) S.lv = sv.lv | 0; } }catch(e){}
   var RM = matchMedia('(prefers-reduced-motion: reduce)');
-  var gesture = false, tapT = -1e9, backT = 0, vt = null, pass = false, segEl = null;
+  function k(){ return S.on && !RM.matches ? LV[S.lv].k : 0; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
-  /* is this change happening because of a tap, a key or Back? (the bottom bar opens its page a
-     moment after the finger lifts, once its drop has landed — so "just now" counts too) */
-  function mark(){ tapT = performance.now(); }
-  function byUser(){ return gesture || performance.now() - tapT < 900; }
-  ['click', 'pointerup', 'keydown'].forEach(function(ev){ D.addEventListener(ev, mark, true); });
-  function wrapBack(){
-    var op = window.__m12pop; if(typeof op !== 'function' || op.__m65) return;
-    var w = function(){ backT = performance.now(); gesture = true; try{ return op.apply(this, arguments); } finally { gesture = false; } };
-    w.__m65 = 1; window.__m12pop = w;
+  /* ── speed → every popup, list and page ── */
+  function apply(){
+    var kk = k(), b = D.body; if(!b) return;
+    H.style.setProperty('--amk', String(kk || 0.001));
+    var set = function(n, ms){ b.style.setProperty(n, Math.max(1, Math.round(ms * kk)) + 'ms', 'important'); };
+    set('--m31-sheet', 520); set('--m31-modal', 380); set('--m31-pop', 280);
+    set('--m31-sheet-x', 400); set('--m31-modal-x', 280); set('--m31-pop-x', 180);
+    /* popups leave on a soft curve (not one that only speeds up) */
+    b.style.setProperty('--m31-in', 'cubic-bezier(.4,0,.2,1)', 'important');
+    H.classList.toggle('m66-still', !kk);
   }
+  window.AMMotion = {
+    k:k, levels:LV, state:S,
+    /* how long a closing popup stays on screen (m23 waits this long before it hides it) */
+    closeMs:function(){ var kk = k(); return kk ? Math.round(400 * kk) + 30 : 20; },
+    open:function(){ openSheet(); }
+  };
+  apply();
+  try{ RM.addEventListener('change', apply); }catch(e){}
 
-  function popupOpen(){
-    return !!D.querySelector('.m8-ov.open, #m5-create.open, #am-set-ov.on, .modal-overlay[style*="flex"], #m12-hist.open, #m8-pv.open, #gsearch-modal.open, #m24-lock.on');
-  }
-  function canRun(){
-    if(RM.matches || D.hidden) return false;
-    var b = D.body;
-    if(b.classList.contains('mobile-sidebar-open') || b.classList.contains('m24-open') || b.classList.contains('m24-drag')) return false;
-    if(H.classList.contains('m24-vt')) return false;                     /* the dark / light wave is running */
-    if(window.__m64last && performance.now() - window.__m64last < 450) return false;
-    var lk = D.getElementById('lock-overlay'); if(lk && lk.offsetParent !== null && getComputedStyle(lk).display !== 'none') return false;
-    return !popupOpen();
-  }
-  function clean(){ H.classList.remove('m65-vt', 'm65-page', 'm65-back', 'm65-tab'); if(segEl){ segEl.style.viewTransitionName = ''; segEl = null; } }
-  function run(update, kind){
-    if(vt){ try{ vt.skipTransition(); }catch(e){} vt = null; clean(); }
-    H.classList.add('m65-vt', 'm65-' + kind);
-    var t;
+  function anim(el, kf, dur, delay){
     try{
-      t = D.startViewTransition(function(){
-        update();
-        /* the change opened a popup (a date picker, a sheet…): show it at once, no blend */
-        if(popupOpen()) Promise.resolve().then(function(){ try{ t.skipTransition(); }catch(e){} });
-      });
-    }catch(e){ clean(); update(); return; }
-    vt = t;
-    try{ t.ready.catch(function(){}); t.updateCallbackDone.catch(function(){}); }catch(e){}
-    var done = function(){ if(vt === t){ vt = null; clean(); } };
-    t.finished.then(done, done);
-    /* something opened a popup right after asking for the page (same tap): no blend either */
-    Promise.resolve().then(function(){ if(popupOpen() && vt === t){ try{ t.skipTransition(); }catch(e){} } });
+      el.getAnimations().forEach(function(a){ if(a.id === 'm66') a.cancel(); });
+      var a = el.animate(kf, { duration:dur, delay:delay || 0, easing:EASE, fill:'backwards' }); a.id = 'm66'; return a;
+    }catch(e){ return null; }
   }
 
-  /* while a change is still blending, the browser sends taps to the page itself, not to what you
-     touched: so a touch finishes the blend at once, and the tap is passed on to what is under the finger */
-  var retarget = 0;
+  /* ── 1 · pages: the blocks glide in from the side, one after another ── */
+  var TABS = ['dashboard', 'records', 'payments', 'parties'];
+  /* never moved: the Payments / Receipts / Bills top cards stay still (Ziad, Nov 9) */
+  var SKIP = '#pay-kpis, .m67-hero, script, style, template, link, #m10-dock';
+  var WRAP = '#m5-home, #m8-chq, .m5-body, .m46, .m46-cols';
+  function blocks(pg){
+    var out = [], VH = innerHeight;
+    (function walk(list, depth){
+      for(var i = 0; i < list.length && out.length < 10; i++){
+        var c = list[i];
+        if(c.nodeType !== 1 || c.matches(SKIP)) continue;
+        var r = c.getBoundingClientRect();
+        if(r.width < 4 || r.height < 4 || r.bottom < 0) continue;
+        if(r.top > VH) return;
+        if(depth < 3 && c.children.length > 1 && (c.matches(WRAP) || (r.height > VH * 0.7 && !c.matches('.tbl-wrap, table, ul, ol')))){ walk(c.children, depth + 1); continue; }
+        out.push(c);
+      }
+    })(pg.children, 0);
+    return out;
+  }
+  function enter(pg, dir){
+    var kk = k(); if(!kk || !pg) return;
+    var list = blocks(pg), dx = (dir < 0 ? -26 : 26) + 'px 0';
+    list.forEach(function(el, i){
+      anim(el, [{ opacity:0, translate:dx }, { opacity:1, translate:'0 0' }], 540 * kk, Math.min(i, 5) * 42 * kk);
+    });
+  }
+  var lastPage = null, backT = 0;
+  function wrapBack(){
+    var op = window.__m12pop; if(typeof op !== 'function' || op.__m66) return;
+    var w = function(){ backT = performance.now(); return op.apply(this, arguments); };
+    w.__m66 = 1; window.__m12pop = w;
+  }
+  wrapBack(); setTimeout(wrapBack, 0); window.addEventListener('load', function(){ setTimeout(wrapBack, 900); });
+  window.addEventListener('popstate', function(){ backT = performance.now(); }, true);
+  function hook(){
+    if(!(window.M8 && M8.after && M8.page)) return false;
+    lastPage = M8.page();
+    M8.after('showPage', function(id){
+      var from = lastPage; lastPage = id;
+      if(!id || id === from) return;
+      var pg = D.getElementById('page-' + id); if(!pg) return;
+      var dir = 1;
+      if(performance.now() - backT < 700) dir = -1;
+      else { var a = TABS.indexOf(from), b = TABS.indexOf(id); if(a >= 0 && b >= 0) dir = b > a ? 1 : -1; }
+      enter(pg, dir);
+    });
+    return true;
+  }
+  if(!hook()) window.addEventListener('load', hook);
+
+  /* ── 2 · tabs and filters inside a page: what changed rises in softly ── */
+  var TABSEL = '.m22-glide > *, .m5-chips > *, .m8-chips > *, .m15-chips > *, .m9-tabs > *, [role="tablist"] > *';
+  var tabT = 0, tabPg = null, tabCtl = null, tabY = 0;
+  D.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest(TABSEL) : null; if(!t) return;
+    var pg = t.closest('.page.active'); if(!pg) return;
+    tabT = performance.now(); tabPg = pg; tabCtl = t.parentElement;
+    /* only what sits below the tabs moves: the page title, buttons and totals above them stay put */
+    tabY = tabCtl.getBoundingClientRect().bottom - 2;
+  }, true);
+  new MutationObserver(function(list){
+    if(!tabPg || performance.now() - tabT > 700) return;
+    var kk = k(); if(!kk) return;
+    var add = [];
+    for(var i = 0; i < list.length; i++){
+      var nodes = list[i].addedNodes;
+      for(var j = 0; j < nodes.length; j++){
+        var n = nodes[j];
+        if(n.nodeType === 1 && tabPg.contains(n) && !(tabCtl && tabCtl.contains(n)) && !n.closest(SKIP) && !n.matches('.m66-rip')) add.push(n);
+      }
+    }
+    if(!add.length) return;
+    add = add.filter(function(n){ return !add.some(function(o){ return o !== n && o.contains(n); }); });
+    var vis = [];
+    for(var x = 0; x < add.length && vis.length < 10; x++){
+      var r = add[x].getBoundingClientRect();
+      if(r.height < 6 || r.bottom < 0 || r.top > innerHeight) continue;
+      if(r.top < tabY){ if(r.bottom > tabY + 40 && add[x].children.length && add.length < 4){ [].push.apply(add, [].slice.call(add[x].children)); } continue; }
+      vis.push(add[x]);
+    }
+    vis.forEach(function(el, i){ anim(el, [{ opacity:0, translate:'0 14px' }, { opacity:1, translate:'0 0' }], 460 * kk, Math.min(i, 6) * 36 * kk); });
+  }).observe(D.body, { childList:true, subtree:true });
+
+  /* ── 5 · a soft ripple from the finger on buttons ── */
+  var RIP = 'button, [role="button"], .m8-chip';
+  var NORIP = '#m10-dock, .m22-glide, #m41, #lock-overlay, .m10-sw, [role="switch"], .m8-switch, #m12-plist, #m59-list, #desc-combo-list, #edit-desc-combo-list, .m23-lens, #m23-lens';
   D.addEventListener('pointerdown', function(e){
-    if(!vt || (e.target !== H && e.target !== D.body)) return;
-    retarget = performance.now();
-    try{ vt.skipTransition(); }catch(_){}
-  }, true);
-  D.addEventListener('click', function(e){
-    if(!e.isTrusted || (e.target !== H && e.target !== D.body) || performance.now() - retarget > 1500) return;
-    retarget = 0;
-    var el = D.elementFromPoint(e.clientX, e.clientY);
-    if(!el || el === H || el === D.body) return;
-    e.stopImmediatePropagation();
-    try{ el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:window, clientX:e.clientX, clientY:e.clientY, screenX:e.screenX, screenY:e.screenY, detail:1 })); }catch(_){}
-  }, true);
+    var kk = k(); if(!kk || e.button > 0) return;
+    var t = e.target && e.target.closest ? e.target.closest(RIP) : null;
+    if(!t || t.disabled || t.closest(NORIP)) return;
+    var r = t.getBoundingClientRect();
+    if(r.width < 28 || r.height < 24 || r.width > innerWidth * 1.02 || r.height > 220) return;
+    var cs = getComputedStyle(t); if(cs.display === 'contents' || cs.display === 'inline') return;
+    var stat = cs.position === 'static'; if(stat) t.style.position = 'relative';
+    var box = D.createElement('span'); box.className = 'm66-rip'; box.setAttribute('aria-hidden', 'true');
+    var dot = D.createElement('i'); box.appendChild(dot); t.appendChild(box);
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    var R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    dot.style.left = x + 'px'; dot.style.top = y + 'px';
+    var s = (R / 5).toFixed(2);
+    var a = dot.animate([{ transform:'scale(0)', opacity:.2 }, { offset:.55, transform:'scale(' + s + ')', opacity:.12 }, { transform:'scale(' + s + ')', opacity:0 }],
+      { duration:720 * kk, easing:'cubic-bezier(.2,.7,.3,1)' });
+    var end = function(){ if(box.parentNode) box.parentNode.removeChild(box); if(stat && t.style.position === 'relative') t.style.position = ''; };
+    a.onfinish = end; a.oncancel = end;
+  }, { capture:true, passive:true });
 
-  /* ── pages ── */
-  var NO = { 'entry':1, 'edit-invoice':1 };   /* the entry pages focus a box the moment they open: kept instant */
-  function wrap(){
-    wrapBack();
-    var cur = window.showPage; if(typeof cur !== 'function' || cur.__m65) return;
-    var w = function(id){
-      var self = this, args = arguments;
-      var from = window.M8 && M8.page ? M8.page() : '';
-      if(!byUser() || !id || id === from || NO[id] || NO[from] || !D.getElementById('page-' + id) || !canRun()) return cur.apply(self, args);
-      gesture = false; tapT = -1e9;    /* inner calls made while it switches go straight through */
-      run(function(){ cur.apply(self, args); }, performance.now() - backT < 600 ? 'back' : 'page');
-    };
-    w.__m65 = 1; w.__orig = cur; window.showPage = w;
+  /* ── Settings → Motion & speed ── */
+  function icon(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
+  function paint(){
+    var b = D.getElementById('m66-ms-b'); if(!b) return;
+    var lv = S.lv, p = (lv / (LV.length - 1) * 100).toFixed(1) + '%';
+    b.className = 'm8-sheet-b' + (S.on ? '' : ' m66-off');
+    b.innerHTML =
+      '<div class="m10-row"><div><b>Animations</b><small>Pages, tabs, popups, lists and buttons move smoothly.</small></div>' +
+        '<button type="button" class="m10-sw" role="switch" data-m66="on" aria-checked="' + (S.on ? 'true' : 'false') + '"></button></div>' +
+      '<div class="m66-speed"><span class="m66-val">' + LV[lv].n + '</span><b>Speed</b><small>Slide to make every animation quicker or slower.</small>' +
+        '<input class="m66-range" type="range" min="0" max="' + (LV.length - 1) + '" step="1" value="' + lv + '" style="--p:' + p + '" aria-label="Animation speed">' +
+        '<div class="m66-ticks">' + LV.map(function(l, i){ return '<span class="' + (i === lv ? 'on' : '') + '">' + l.n + '</span>'; }).join('') + '</div>' +
+        '<div class="m66-demo" aria-hidden="true"><i></i><i></i><i></i></div></div>' +
+      '<p class="m10-note">Saved on this device. Phones with "Remove animations" turned on in their own settings stay still.</p>';
   }
-  wrap(); setTimeout(wrap, 0);
-  window.addEventListener('load', function(){ setTimeout(wrap, 800); setTimeout(wrap, 3000); });
-  /* stay the outermost wrapper: check again at each tap (cheap) */
-  D.addEventListener('pointerdown', function(){ if(!(window.showPage && window.showPage.__m65) || !(window.__m12pop && window.__m12pop.__m65)) wrap(); }, true);
+  function demo(){
+    var d = D.querySelector('#m66-ms .m66-demo'); if(!d) return;
+    var kk = k(); if(!kk) return;
+    [].forEach.call(d.children, function(el, i){ anim(el, [{ opacity:0, translate:'26px 0' }, { opacity:1, translate:'0 0' }], 540 * kk, i * 42 * kk); });
+  }
+  function build(){
+    if(D.getElementById('m66-ms')) return;
+    var ov = D.createElement('div'); ov.id = 'm66-ms'; ov.className = 'm8-ov';
+    ov.innerHTML = '<div class="m8-sheet" role="dialog" aria-modal="true" aria-labelledby="m66-ms-t">' +
+      '<div class="m8-sheet-h"><div><b id="m66-ms-t">Motion &amp; speed</b><small>How the app moves</small></div><button type="button" class="m8-ib" data-x aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="m8-sheet-b" id="m66-ms-b"></div></div>';
+    D.body.appendChild(ov);
+    ov.addEventListener('click', function(e){
+      if(e.target === ov || e.target.closest('[data-x]')){ closeSheet(); return; }
+      if(e.target.closest('[data-m66="on"]')){ S.on = !S.on; save(); apply(); paint(); refreshRow(); if(window.M8 && M8.haptic) M8.haptic('select'); demo(); }
+    });
+    ov.addEventListener('input', function(e){
+      if(!e.target.classList.contains('m66-range')) return;
+      var v = +e.target.value; if(v === S.lv) return;
+      S.lv = v; save(); apply();
+      e.target.style.setProperty('--p', (v / (LV.length - 1) * 100).toFixed(1) + '%');
+      var val = ov.querySelector('.m66-val'); if(val) val.textContent = LV[v].n;
+      ov.querySelectorAll('.m66-ticks span').forEach(function(s, i){ s.classList.toggle('on', i === v); });
+      if(window.M8 && M8.haptic) M8.haptic('tap');
+      refreshRow(); demo();
+    });
+  }
+  function openSheet(){ build(); paint(); D.getElementById('m66-ms').classList.add('open'); D.body.classList.add('m8-lock'); setTimeout(demo, 120); }
+  function closeSheet(){ var o = D.getElementById('m66-ms'); if(o) o.classList.remove('open'); D.body.classList.remove('m8-lock'); }
+  D.addEventListener('keydown', function(e){ var o = D.getElementById('m66-ms'); if(e.key === 'Escape' && o && o.classList.contains('open')) closeSheet(); });
+  function label(){ return S.on && !RM.matches ? LV[S.lv].n : 'Off'; }
+  AMMotion.label = label;
+  function refreshRow(){ D.querySelectorAll('[data-act="motion"] .m46-val').forEach(function(v){ v.textContent = label(); }); }
+})();
+</script>
+<style id="m67-css">
+/* M67 (Dec 18) · Bills and Paid: one small summary card each, same design, same place
+   (under the title and buttons, above search + Filters). The old big Payments card is gone,
+   and Paid gets a search box beside Filters like Bills — no more empty row. */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #pay-kpis{ display:none !important; }
+.m67-hero{ margin:2px 0 14px; padding:15px 16px 13px; border-radius:22px; background:var(--k-card, #fff); color:var(--text, #111);
+  box-shadow:0 1px 0 rgba(0,0,0,.03), 0 10px 26px -18px rgba(0,0,0,.28); border:1px solid rgba(0,0,0,.045); }
+body.dark-mode .m67-hero{ color:#f2f2f4; background:var(--surface, #1a1a1c); border-color:rgba(255,255,255,.06); box-shadow:none; }
+.m67-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.m67-lbl{ font-size:12.5px; font-weight:600; color:var(--k-muted, #8a8a8e); letter-spacing:.01em; }
+.m67-n{ font-size:12px; font-weight:600; color:var(--k-muted, #8a8a8e); background:rgba(120,120,128,.1); padding:4px 10px; border-radius:999px; white-space:nowrap; }
+.m67-amt{ margin:4px 0 12px; font-size:27px; line-height:1.15; font-weight:700; letter-spacing:-.6px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+.m67-amt .aed-sym{ color:var(--k-acc, #e8613a); height:.74em !important; margin-right:4px; }
+.m67-split{ display:grid; grid-template-columns:1fr 1fr; gap:0; border-top:1px solid rgba(120,120,128,.16); padding-top:11px; }
+.m67-split > div{ min-width:0; }
+.m67-split > div + div{ border-left:1px solid rgba(120,120,128,.16); padding-left:14px; }
+.m67-k{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--k-muted, #8a8a8e); font-weight:600; }
+.m67-k i{ width:7px; height:7px; border-radius:50%; background:var(--c); flex:none; }
+.m67-v{ margin-top:3px; font-size:15.5px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m67-v .aed-sym{ height:.72em !important; opacity:.75; margin-right:2px; }
+.m67-s{ margin-top:1px; font-size:11.5px; color:var(--k-muted, #8a8a8e); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (min-width:900px){ .m67-hero{ padding:18px 22px 16px; } .m67-amt{ font-size:30px; } .m67-split{ grid-template-columns:1fr 1fr; max-width:640px; } }
+/* Paid: the search box in the empty space beside Filters */
+#page-payments .m8-fbar .m67-search{ flex:1; min-width:0; }
+</style>
+<script id="m67-js">
+/* M67 (Dec 18) · the same small summary card on Bills and on Paid (see m67-css) */
+(function(){
+  'use strict';
+  if(window.__m67) return; window.__m67 = 1;
+  var D = document;
+  function $(id){ return D.getElementById(id); }
+  function sales(){ return typeof DB !== 'undefined' && DB.mode === 'sales'; }
+  function money(n){ return (typeof fmt === 'function') ? fmt(n) : (+n || 0).toFixed(2); }
+  var AED = '<svg class="aed-sym" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 870" style="height:0.78em;width:auto;vertical-align:middle;position:relative;top:-0.04em;display:inline-block;fill:currentColor"><use href="#aed-glyph"/></svg>';
+  function card(lbl, n, amt, a, b){
+    return '<div class="m67-top"><span class="m67-lbl">' + lbl + '</span><span class="m67-n">' + n + '</span></div>' +
+      '<div class="m67-amt">' + AED + money(amt) + '</div>' +
+      '<div class="m67-split">' + [a, b].map(function(x){
+        return '<div><div class="m67-k"><i style="--c:' + x.c + '"></i>' + x.k + '</div><div class="m67-v">' + AED + money(x.v) + '</div><div class="m67-s">' + x.s + '</div></div>';
+      }).join('') + '</div>';
+  }
+  function host(page){
+    var pg = $('page-' + page); if(!pg) return null;
+    var h = pg.querySelector(':scope > .m67-hero');
+    if(!h){
+      h = D.createElement('div'); h.className = 'm67-hero';
+      var head = pg.querySelector(':scope > .page-header');
+      if(head && head.nextSibling) pg.insertBefore(h, head.nextSibling); else pg.insertBefore(h, pg.firstChild);
+    }
+    return h;
+  }
+  function plural(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
 
-  /* ── tabs inside a page ── */
-  /* (the glass sliders — Purchase / Sales, Pending / Cleared… — are left alone: their sliding glass drop
-     is already the motion, and holding their tap back for a frame upset the drop) */
-  var TAB = '.m5-chips > button, .m8-chips > button, .m15-chips > button, .m9-tabs > button, [role="tablist"]:not(.m22-glide) > [role="tab"]';
-  function isOn(t){ return /\b(active|on|sel|selected|is-active|m22-on)\b/.test(t.className) || t.getAttribute('aria-selected') === 'true' || t.getAttribute('aria-pressed') === 'true' || t.getAttribute('aria-checked') === 'true'; }
-  D.addEventListener('click', function(e){
-    if(pass) return;
-    var t = e.target && e.target.closest ? e.target.closest(TAB) : null;
-    if(!t || t.closest('.m22-glide') || isOn(t) || t.disabled || !t.closest('.page.active') || !canRun()) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    run(function(){
-      pass = true;
-      try{ t.click(); } finally { pass = false; }
-    }, 'tab');
-  }, true);
+  /* Bills: the bills in the list (follows search and Filters) */
+  function bills(){
+    var h = host('records'); if(!h || typeof AD !== 'function') return;
+    var list = window._recFiltered || AD().records || [], s = sales();
+    var tot = 0, out = 0, nOut = 0;
+    list.forEach(function(r){
+      var amt = +r.amount || 0; tot += amt;
+      var o = amt;
+      try{ if(typeof invoiceRow === 'function') o = invoiceRow(r).outstanding; }catch(e){}
+      if(o > 0.005){ out += o; nOut++; }
+    });
+    h.innerHTML = card(s ? 'Total sales' : 'Total purchases', plural(list.length, 'bill', 'bills'), tot,
+      { k:s ? 'To collect' : 'To pay', v:out, c:'#ef4444', s:plural(nOut, 'bill open', 'bills open') },
+      { k:s ? 'Received' : 'Paid', v:Math.max(0, tot - out), c:'#16a34a', s:plural(list.length - nOut, 'bill settled', 'bills settled') });
+  }
+
+  /* Paid: the payments in the list (follows search and Filters) */
+  function q(){ var i = D.querySelector('#page-payments .m67-search input'); return i ? i.value.trim().toLowerCase() : ''; }
+  function payRows(){
+    var party = ($('pay-party-filter') || {}).value, from = ($('pay-from') || {}).value, to = ($('pay-to') || {}).value, k = q();
+    return (AD().payments || []).filter(function(p){
+      if(party && p.party !== party) return false;
+      if(from && p.date < from) return false;
+      if(to && p.date > to) return false;
+      if(k && ![p.party, p.method, p.note, p.paidBy, p.ref, p.chequeNo].some(function(f){ return String(f || '').toLowerCase().indexOf(k) >= 0; })) return false;
+      return true;
+    });
+  }
+  function paid(){
+    var h = host('payments'); if(!h || typeof AD !== 'function') return;
+    var l = payRows(), s = sales(), tot = 0, cash = 0, bank = 0, nc = 0, nb = 0;
+    l.forEach(function(p){ var a = +p.amount || 0; tot += a; if(/CASH/i.test(p.method || '')){ cash += a; nc++; } else { bank += a; nb++; } });
+    h.innerHTML = card(s ? 'Total received' : 'Total paid', plural(l.length, s ? 'receipt' : 'payment', s ? 'receipts' : 'payments'), tot,
+      { k:'Cash', v:cash, c:'var(--k-acc, #e8613a)', s:nc + ' in cash' },
+      { k:'Cheque / bank', v:bank, c:'#7c3aed', s:nb + ' by cheque, transfer or online' });
+  }
+
+  /* Paid: a search box in the space beside Filters (rows filter as you type, like Vendors) */
+  function search(){
+    var bar = D.querySelector('#page-payments .m8-fbar'); if(!bar || bar.querySelector('.m67-search')) return;
+    var sp = bar.querySelector('.m8-fbar-sp');
+    var lab = D.createElement('label'); lab.className = 'm8-search m67-search';
+    lab.innerHTML = (window.M8 && M8.icon ? M8.icon('search') : '') + '<input type="search" placeholder="Search party, method, note…" autocomplete="off" aria-label="Search payments">';
+    if(sp) sp.replaceWith(lab); else bar.insertBefore(lab, bar.firstChild);
+    var t = 0;
+    lab.querySelector('input').addEventListener('input', function(){ clearTimeout(t); t = setTimeout(function(){ rows(); paid(); }, 120); });
+  }
+  function rows(){
+    var k = q(), tb = D.querySelector('#pay-table tbody'); if(!tb) return;
+    tb.querySelectorAll('tr').forEach(function(tr){ if(tr.classList.contains('m5-empty-row')) return; if(!k || tr.textContent.toLowerCase().indexOf(k) >= 0) tr.style.removeProperty('display'); else tr.style.setProperty('display', 'none', 'important'); });
+  }
+
+  function all(){ try{ bills(); }catch(e){} try{ search(); rows(); paid(); }catch(e){} }
+  function hook(){
+    if(!(window.M8 && M8.after)) return false;
+    ['filterRecords', 'renderRecords', 'renderPayments', 'filterPayments', 'clearPayFilters', 'clearRecordFilters', 'setAppMode'].forEach(function(n){
+      if(typeof window[n] === 'function') M8.after(n, function(){ setTimeout(all, 0); });
+    });
+    M8.after('showPage', function(id){ if(id === 'records' || id === 'payments') all(); });
+    return true;
+  }
+  if(!hook()) window.addEventListener('load', hook);
+  setTimeout(all, 0); window.addEventListener('load', function(){ setTimeout(all, 600); });
 })();
 </script>
 </body>
