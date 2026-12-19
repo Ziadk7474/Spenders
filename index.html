@@ -38326,12 +38326,13 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
       if(r.top < tabY){ if(r.bottom > tabY + 40 && add[x].children.length && add.length < 4){ [].push.apply(add, [].slice.call(add[x].children)); } continue; }
       vis.push(add[x]);
     }
-    vis.forEach(function(el, i){ anim(el, [{ opacity:0, translate:'0 14px' }, { opacity:1, translate:'0 0' }], 460 * kk, Math.min(i, 6) * 36 * kk); });
+    /* (Dec 19) a soft change, never a blank: the new rows start half seen and settle up into place */
+    vis.forEach(function(el, i){ if(el.getAnimations && el.getAnimations().length) return; anim(el, [{ opacity:.4, translate:'0 10px' }, { opacity:1, translate:'0 0' }], 380 * kk, Math.min(i, 6) * 28 * kk); });
   }).observe(D.body, { childList:true, subtree:true });
 
   /* ── 5 · a soft ripple from the finger on buttons ── */
   var RIP = 'button, [role="button"], .m8-chip';
-  var NORIP = '#m10-dock, .m22-glide, #m41, #lock-overlay, .m10-sw, [role="switch"], .m8-switch, #m12-plist, #m59-list, #desc-combo-list, #edit-desc-combo-list, .m23-lens, #m23-lens';
+  var NORIP = '#m10-dock, .m22-glide, .m5-chips > *, .m8-chips > *, .m15-chips > *, .m16-chips > *, .m9-tabs > *, .m16-bc > *, #m41, #lock-overlay, .m10-sw, [role="switch"], .m8-switch, #m12-plist, #m59-list, #desc-combo-list, #edit-desc-combo-list, .m23-lens, #m23-lens';
   /* does it sit in a corner of a rounder box around it (a card's first or last row, a list row's header)? */
   function hugsRoundCorner(t, r, own){
     for(var a = t.parentElement, d = 0; a && d < 4 && a !== D.body; a = a.parentElement, d++){
@@ -38888,8 +38889,10 @@ html.m68-fold body.m24-peek #m68-rail.m68-q.m68-subon > .m68-r-i.on{ visibility:
 <style id="m69-css">
 /* m69 — the gliding pill for chip rows: while it moves, the chips lend it their place (no fill of their own) */
 .m69-pill{ position:absolute; z-index:0; pointer-events:none; }
-html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > :not(.m69-pill){ position:relative; z-index:1; background-color:transparent !important; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > :not(.m69-pill){ position:relative; z-index:1; background-color:transparent !important; transition:none !important; }
 html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ background:transparent !important; background-image:none !important; box-shadow:none !important; border-color:transparent !important; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-pass{ box-shadow:none !important; border-color:transparent !important; }
+html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-nt > *{ transition:none !important; }
 </style>
 <script id="m69-js">
 /* m69 (Dec 18) — one animation per kind of thing, the same everywhere:
@@ -38930,6 +38933,8 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ bac
     var pend = PEND;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ glide(pend); }); });
   }, true);
+  /* only the outer shadow: an inner ring showed as a white circle at the moving pill's end */
+  function outer(sh){ if(!sh || sh === 'none') return 'none'; var parts = sh.split(/,(?![^(]*\))/).filter(function(x){ return x.indexOf('inset') < 0; }); return parts.length ? parts.join(',') : 'none'; }
   function glide(P){
     if(!P || P !== PEND) return; PEND = null;
     var p = P.p;
@@ -38947,8 +38952,11 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ bac
     var bx = pR.left + p.clientLeft - p.scrollLeft, by = pR.top + p.clientTop - p.scrollTop;
     var pill = D.createElement('i'); pill.className = 'm69-pill'; pill.setAttribute('aria-hidden', 'true');
     var ncs = getComputedStyle(n);
-    pill.style.cssText = 'left:' + (nR.left - bx) + 'px;top:' + (nR.top - by) + 'px;width:' + nR.width + 'px;height:' + nR.height + 'px;border-radius:' + ncs.borderRadius + ';background:' + (ncs.backgroundImage !== 'none' ? ncs.backgroundImage + ',' : '') + ncs.backgroundColor + ';box-shadow:' + ncs.boxShadow;
+    pill.style.cssText = 'left:' + (nR.left - bx) + 'px;top:' + (nR.top - by) + 'px;width:' + nR.width + 'px;height:' + nR.height + 'px;border-radius:' + ncs.borderRadius + ';background:' + (ncs.backgroundImage !== 'none' ? ncs.backgroundImage + ',' : '') + ncs.backgroundColor + ';box-shadow:' + outer(ncs.boxShadow);
     p.insertBefore(pill, p.firstChild); p.classList.add('m69-gl'); n.classList.add('m69-to');
+    /* the chips the pill passes under lend it their edge (their white rim showed on top of the pill) */
+    var ni = sib.indexOf(n), oi = P.oldIdx, pass = sib.slice(Math.min(ni, oi), Math.max(ni, oi) + 1);
+    pass.forEach(function(c){ c.classList.add('m69-pass'); });
     var kk = k() || 0.001, d = 440 * kk;
     /* (size and place, not a stretch: the round ends stay perfectly round while it moves) */
     var a = pill.animate([{ left:(oR.left - bx) + 'px', top:(oR.top - by) + 'px', width:oR.width + 'px', height:oR.height + 'px' },
@@ -38957,7 +38965,13 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ bac
       n.animate([{ color:P.offC }, { color:ncs.color }], { duration:d * .8, easing:'ease-out' });
       if(o && o.isConnected) o.animate([{ color:P.onC }, { color:getComputedStyle(o).color }], { duration:d * .6, easing:'ease-out' });
     }catch(e){}
-    var end = function(){ if(pill.parentNode) pill.parentNode.removeChild(pill); p.classList.remove('m69-gl'); n.classList.remove('m69-to'); if(pcs.position === 'static') p.style.position = ''; };
+    var end = function(){
+      /* hand back to the chip with no fade (its own colour fade showed an empty chip for a moment) */
+      p.classList.add('m69-nt'); p.classList.remove('m69-gl'); n.classList.remove('m69-to'); pass.forEach(function(c){ c.classList.remove('m69-pass'); });
+      if(pill.parentNode) pill.parentNode.removeChild(pill);
+      void p.offsetWidth; requestAnimationFrame(function(){ p.classList.remove('m69-nt'); });
+      if(pcs.position === 'static') p.style.position = '';
+    };
     a.onfinish = end; a.oncancel = end;
   }
 
@@ -39009,6 +39023,148 @@ html:not(#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_) .m69-gl > .m69-to{ bac
   }).observe(D.documentElement, { childList:true, subtree:true });
   function first(){ scan(D.body); }
   if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ setTimeout(first, 1200); }); else setTimeout(first, 1200);
+})();
+</script>
+<style id="m70-css">
+/* m70 (Dec 19) — ONE real on/off switch for the whole app (Settings, Haptics & screen, statements, forms).
+   No glass: a white knob on a coloured track. Press: the knob stretches toward where it will go.
+   Let go: it springs across and the colour fills in behind it. Drag: it follows the finger, the colour
+   follows it, and it lands on the side you leave it nearest. (m70.js drives the finger part.) */
+@property --m70p{ syntax:'<number>'; inherits:true; initial-value:0; }
+@property --m70s{ syntax:'<number>'; inherits:true; initial-value:0; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70{
+  --m70p:0; --m70s:0; --m70-on:var(--k-acc, #E8613A); --m70-off:#E3E3E8;
+  position:relative !important; display:inline-block !important; flex:0 0 52px !important; box-sizing:border-box !important;
+  width:52px !important; height:32px !important; min-width:52px !important; padding:0 !important; border:0 !important; border-radius:999px !important;
+  background:color-mix(in srgb, var(--m70-on) clamp(0%, calc(var(--m70p) * 100%), 100%), var(--m70-off)) !important; background-image:none !important;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.04) !important; overflow:visible !important; vertical-align:middle;
+  transition:--m70p .46s cubic-bezier(.34,1.36,.64,1), --m70s .26s cubic-bezier(.32,.72,0,1) !important;
+  touch-action:pan-y; -webkit-tap-highlight-color:transparent; cursor:pointer; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  scale:none !important; translate:none !important; transform:none !important; filter:none !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_).dark-mode .m70{ --m70-off:#3A3A3E; box-shadow:inset 0 0 0 .5px rgba(255,255,255,.05) !important; }
+/* on */
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) :is(.m22-sw.on, .m22-sw[aria-checked="true"], .m10-sw[aria-checked="true"], .ios-tgl input:checked ~ .ios-tgl-track).m70{ --m70p:1; }
+/* pressed: the knob stretches (and an off track darkens a touch) */
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-press{ --m70s:7; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-press:not(.m70-drag){ --m70-off:#D6D6DC; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_).dark-mode .m70.m70-press:not(.m70-drag){ --m70-off:#48484D; }
+/* while the finger drags it, it follows exactly (no delay) */
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-drag{ transition:--m70s .26s cubic-bezier(.32,.72,0,1) !important; }
+/* the knob */
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70 > .m70-k{
+  position:absolute !important; display:block !important; top:2px !important; bottom:auto !important; right:auto !important; margin:0 !important;
+  height:28px !important; width:calc(28px + var(--m70s) * 1px) !important; max-width:none !important; min-width:0 !important;
+  left:calc(2px + var(--m70p) * (100% - 4px - 28px - var(--m70s) * 1px)) !important;
+  border-radius:999px !important; background:#fff !important; background-image:none !important; border:0 !important; padding:0 !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16), 0 3px 1px rgba(0,0,0,.05) !important;
+  transform:none !important; scale:none !important; translate:none !important; transition:none !important; opacity:1 !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important; filter:none !important; pointer-events:none; will-change:left, width; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70 > .m70-k::before, html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70 > .m70-k::after,
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70::before, html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70::after{ display:none !important; content:none !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .ios-tgl input:focus-visible ~ .ios-tgl-track.m70{ box-shadow:0 0 0 3px color-mix(in srgb, var(--k-acc, #E8613A) 30%, transparent) !important; }
+/* the old glass drop never shows on a switch */
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m45-lens.m70-hide{ display:none !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-nt{ transition:none !important; }
+</style>
+<script id="m70-js">
+/* m70 (Dec 19) — real on/off switches everywhere: press stretches the knob, tap springs it across, drag moves
+   it with the finger. Also keeps the slide when a screen redraws its switches right after a tap
+   (Settings and the Haptics sheet draw them again, which made them jump like a button). */
+(function(){
+  'use strict';
+  if(window.__m70) return; window.__m70 = 1;
+  var D = document, SW = '.m22-sw, .m10-sw, .ios-tgl-track', ROW = '.m22-row, .m10-row, label.ios-tgl, .m46-row';
+  function knob(s){
+    var k = s.querySelector(':scope > .m70-k');
+    if(k) return k;
+    k = s.classList.contains('m22-sw') ? s.querySelector(':scope > i') : s.classList.contains('ios-tgl-track') ? s.querySelector(':scope > .ios-tgl-knob') : null;
+    if(!k){ k = D.createElement('i'); s.appendChild(k); }
+    k.classList.add('m70-k'); k.setAttribute('aria-hidden', 'true'); return k;
+  }
+  function isOn(s){
+    if(s.classList.contains('ios-tgl-track')){ var inp = s.parentNode && s.parentNode.querySelector('input'); return !!(inp && inp.checked); }
+    return s.classList.contains('on') || s.getAttribute('aria-checked') === 'true';
+  }
+  var LAST = null;   /* the switch the finger just used: where it was and which way it was */
+  function init(s){
+    if(s.__m70) return; s.__m70 = 1; knob(s); s.classList.add('m70');
+    /* drawn again right after a tap, in the same place: start from the old side so it still slides */
+    if(LAST && performance.now() - LAST.t < 900){
+      var r = s.getBoundingClientRect();
+      if(r.width && Math.abs(r.left + r.width / 2 - LAST.x) < 8 && Math.abs(r.top + r.height / 2 - LAST.y) < 8 && isOn(s) !== LAST.on){
+        /* (set the old side with no animation first: the screen may have drawn it once already) */
+        s.classList.add('m70-nt');
+        s.style.setProperty('--m70p', LAST.on ? '1' : '0'); s.style.setProperty('--m70s', LAST.s ? '7' : '0');
+        void getComputedStyle(s).getPropertyValue('--m70p');
+        s.classList.remove('m70-nt'); void getComputedStyle(s).getPropertyValue('--m70p');
+        requestAnimationFrame(function(){ s.style.removeProperty('--m70p'); s.style.removeProperty('--m70s'); });
+        LAST = null;
+      }
+    }
+  }
+  function scan(root){ if(!root || root.nodeType !== 1) return; if(root.matches && root.matches(SW)) init(root); root.querySelectorAll && root.querySelectorAll(SW).forEach(init); }
+  function remember(s, pressed){ var r = s.getBoundingClientRect(); LAST = { x:r.left + r.width / 2, y:r.top + r.height / 2, on:isOn(s), s:pressed, t:performance.now() }; }
+  function hap(k){ try{ if(window.M8 && M8.haptic) M8.haptic(k || 'select'); }catch(e){} }
+  function flip(s){
+    var inp = s.classList.contains('ios-tgl-track') && s.parentNode.querySelector('input');
+    PASS = true; try{ (inp || s).click(); } finally { PASS = false; }
+  }
+  var G = null, PASS = false, SWALLOW = 0, PRESSED = null;
+  function unpress(){ if(PRESSED){ var p = PRESSED; PRESSED = null; setTimeout(function(){ p.classList.remove('m70-press'); }, 60); } }
+  window.addEventListener('pointerdown', function(e){
+    if(e.button > 0 || !e.target.closest) return;
+    var s = e.target.closest(SW), row = !s && e.target.closest(ROW);
+    if(row) s = row.querySelector(SW);
+    if(!s) return;
+    init(s); s.classList.add('m70-press'); PRESSED = s; remember(s, true);
+    if(row) return;                        /* a tap on the row: the row switches it */
+    e.stopPropagation();                   /* the switch itself: only this script handles the finger (no glass drop) */
+    var r = s.getBoundingClientRect();
+    G = { s:s, id:e.pointerId, x0:e.clientX, y0:e.clientY, on:isOn(s), moved:false, w:r.width, p:isOn(s) ? 1 : 0, half:isOn(s) };
+  }, true);
+  window.addEventListener('pointermove', function(e){
+    if(!G || e.pointerId !== G.id) return;
+    var dx = e.clientX - G.x0, dy = e.clientY - G.y0;
+    if(!G.moved){
+      if(Math.abs(dx) < 5) return;
+      if(Math.abs(dy) > Math.abs(dx)){ G = null; unpress(); return; }   /* a scroll */
+      G.moved = true; G.s.classList.add('m70-drag');
+      try{ G.s.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    e.stopPropagation();
+    var travel = Math.max(10, G.w - 4 - 35), p = (G.on ? 1 : 0) + dx / travel;
+    p = p < 0 ? -Math.min(.08, -p * .25) : p > 1 ? 1 + Math.min(.08, (p - 1) * .25) : p;   /* a little give at the ends */
+    G.p = p; G.s.style.setProperty('--m70p', p.toFixed(3));
+    var half = p > .5; if(half !== G.half){ G.half = half; hap('tap'); }
+  }, true);
+  function end(e){
+    var g = G; G = null;
+    if(!g || (e && e.pointerId !== g.id)){ unpress(); return; }
+    e.stopPropagation();
+    if(!g.moved){ unpress(); return; }     /* a plain tap: the normal click switches it */
+    SWALLOW = performance.now() + 400;
+    var want = g.p > .5;
+    g.s.classList.remove('m70-drag');
+    remember(g.s, false); LAST.on = want;   /* (the drag already showed the new side) */
+    if(want !== g.on){
+      /* keep the knob where the finger left it until the new state is set, then let it settle */
+      flip(g.s);
+      var s2 = g.s.isConnected ? g.s : null;
+      if(s2) requestAnimationFrame(function(){ s2.style.removeProperty('--m70p'); });
+    } else g.s.style.removeProperty('--m70p');
+    unpress();
+  }
+  window.addEventListener('pointerup', end, true);
+  window.addEventListener('pointercancel', function(e){ if(G && e.pointerId === G.id){ var g = G; G = null; g.s.classList.remove('m70-drag'); g.s.style.removeProperty('--m70p'); } unpress(); }, true);
+  /* the click that the browser sends after a drag must not switch it a second time */
+  window.addEventListener('click', function(e){
+    if(PASS || performance.now() > SWALLOW || !e.isTrusted) return;
+    if(e.target.closest && (e.target.closest(SW) || e.target.closest(ROW))){ e.stopPropagation(); e.preventDefault(); SWALLOW = 0; }
+  }, true);
+  /* also catch the label's own change after a tap on a statement switch: remember where it was */
+  D.addEventListener('change', function(e){ var t = e.target; if(t && t.matches && t.matches('.ios-tgl input')){ var s = t.parentNode.querySelector('.ios-tgl-track'); if(s) init(s); } }, true);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ for(var i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]); }); }).observe(D.documentElement, { childList:true, subtree:true });
+  if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ scan(D.body); }); else scan(D.body);
 })();
 </script>
 </body>
