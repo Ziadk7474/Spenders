@@ -39248,6 +39248,28 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ back
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-home .m5-hero .m5-cta{ background:#fff !important; color:#141414 !important; border-color:#fff !important; box-shadow:0 10px 24px -14px rgba(0,0,0,.45) !important; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-home .m5-hero .m5-cta svg{ color:#141414 !important; stroke:#141414 !important; }
 }
+
+/* (Dec 22, b) PC header floats over the page exactly like the phone: no band of its own — the page scrolls
+   up under it. Once scrolled, the name and page title fade out (as on the phone) and the search, switch and
+   round buttons sit on soft frosted white so they stay clear over the cards. */
+@media screen and (min-width:901px){
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar{ position:absolute !important; top:0 !important; left:0 !important; right:0 !important; z-index:100 !important; pointer-events:none; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar *{ pointer-events:auto; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar #m5-hdr, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar #m14-crumb{ pointer-events:none; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar #m5-hdr > *:not(#m14-crumb){ pointer-events:auto; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #app-scroll{ padding-top:var(--m71-hh, 76px) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar .m5-ttl, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar #m14-crumb{ transition:opacity .22s ease, transform .22s ease !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc .m5-ttl, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m14-crumb{ opacity:0 !important; transform:translateY(-4px) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m14-search,
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-switch,
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-hdr-r .m8-ib{
+    -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 8px 22px -10px rgba(0,0,0,.28) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-hdr-r .m8-ib, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m14-search,
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-switch{ background-color:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(255,255,255,.84)) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-hdr-r .m8-ib, html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m14-search,
+  html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #topbar.m71-sc #m8-switch{ background-color:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(32,32,35,.84)) !important; box-shadow:0 8px 22px -10px rgba(0,0,0,.7) !important; }
+}
 </style>
 <script id="m71-js">
 /* m71 (Dec 22) — PC: a click on the Payment picker opens it without selecting its text
@@ -39267,11 +39289,13 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ back
    buttons fade from white back to their usual colours. The value is set on the header only (cheap). */
 (function(){
   'use strict';
-  var q = 0, last = -1;
+  var q = 0, last = -1, HH = 0;
   function upd(){
     q = 0; var sc = document.getElementById('app-scroll'), tb = document.getElementById('topbar'); if(!sc || !tb) return;
     var o = Math.max(0, Math.min(1, 1 - sc.scrollTop / 200)); o = Math.round(o * 50) / 50;
     if(o !== last){ last = o; tb.style.setProperty('--m71-o', o); }
+    tb.classList.toggle('m71-sc', sc.scrollTop > 6);
+    var h = tb.offsetHeight; if(h && h !== HH){ HH = h; document.documentElement.style.setProperty('--m71-hh', h + 'px'); }
   }
   function boot(){
     var sc = document.getElementById('app-scroll'); if(!sc){ setTimeout(boot, 300); return; }
