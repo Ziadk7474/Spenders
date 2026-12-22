@@ -39204,11 +39204,11 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type{ caret-color:tra
 html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ background:transparent !important; color:inherit !important; }
 
 /* ── (Dec 22) PC gets the coloured top like the phone and the Fold ───────────────────────────────
-   The header strip is the app's own colour; under it the colour runs on behind the top of the page
-   (and the whole greeting on Home) and fades away at its bottom edge and as you scroll, as on the phone.
-   Words and buttons on the colour turn white / see-through white. */
+   Exactly like the phone: the header itself is see-through. The colour is the layer behind the top of the
+   page (deeper on Home); it fades away as you scroll, and the words and buttons in the header go from white
+   back to their normal colours with it (--m71-o: 1 = on the colour, 0 = scrolled away). */
 @media screen and (min-width:901px){
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar{ background:var(--am-acc) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #topbar{ --m71-o:1; background:transparent !important; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m38-sky{ display:block; position:fixed; left:0; right:0; top:0; height:250px; z-index:0; pointer-events:none;
     background:var(--am-acc); -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 110px),transparent 100%); mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 110px),transparent 100%); }
   html:not(#_#_#_#_#_#_#_#_) body.m14-onhome:not(#_#_#_#_#_#_#_#_) #m38-sky{ height:340px; }
@@ -39218,22 +39218,24 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ back
 
   /* name, page title */
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl .amx,
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl svg, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl path{ color:#fff !important; fill:#fff !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl svg circle{ fill:#fff !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr #m5-logo{ box-shadow:0 0 0 2px rgba(255,255,255,.6) !important; border-radius:50% !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-c1, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-sep{ color:rgba(255,255,255,.72) !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-c2, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb{ color:#fff !important; }
-  /* search, Purchase / Sales, round buttons */
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search{ background:rgba(255,255,255,.18) !important; color:rgba(255,255,255,.88) !important; border-color:rgba(255,255,255,.28) !important; box-shadow:none !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search span, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search svg{ color:rgba(255,255,255,.88) !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search kbd{ background:rgba(255,255,255,.2) !important; color:#fff !important; border-color:transparent !important; box-shadow:none !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search:hover{ background:rgba(255,255,255,.26) !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-switch{ background:rgba(255,255,255,.2) !important; border-color:rgba(255,255,255,.28) !important; box-shadow:none !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-switch > button{ color:#fff !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl svg, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl path{
+    color:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--k-ink, #121212)) !important; fill:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--k-ink, #121212)) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr .m5-ttl svg circle{ fill:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--am-brand, #ED532D)) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-hdr #m5-logo{ box-shadow:0 0 0 2px rgba(255,255,255, calc(var(--m71-o) * .6)) !important; border-radius:50% !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-c1, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-sep{ color:color-mix(in srgb, rgba(255,255,255,.75) calc(var(--m71-o) * 100%), var(--k-ink3, #9b9ba0)) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb .m14-c2, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-crumb{ color:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--k-ink, #121212)) !important; }
+  /* search, Purchase / Sales, round buttons: see-through white on the colour, their usual look once it has gone */
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search{ background:color-mix(in srgb, rgba(255,255,255,.18) calc(var(--m71-o) * 100%), var(--k-card, #fff)) !important;
+    color:color-mix(in srgb, rgba(255,255,255,.88) calc(var(--m71-o) * 100%), var(--k-ink3, #9b9ba0)) !important; border-color:rgba(255,255,255, calc(var(--m71-o) * .28)) !important; box-shadow:none !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search span, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search svg{ color:inherit !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m14-search kbd{ background:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(120,120,128,.12)) !important; color:inherit !important; border-color:transparent !important; box-shadow:none !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-switch{ background:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(255,255,255,.34)) !important; border-color:rgba(255,255,255, calc(var(--m71-o) * .28)) !important; box-shadow:none !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-switch > button{ color:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--k-ink, #121212)) !important; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-switch > button.on{ color:#141414 !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib{ background:rgba(255,255,255,.2) !important; color:#fff !important; border-color:rgba(255,255,255,.28) !important; box-shadow:none !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib svg{ color:#fff !important; stroke:#fff !important; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib:hover{ background:rgba(255,255,255,.3) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib{ background:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(255,255,255,.56)) !important;
+    color:color-mix(in srgb, #fff calc(var(--m71-o) * 100%), var(--k-ink, #121212)) !important; border-color:rgba(255,255,255, calc(var(--m71-o) * .28)) !important; box-shadow:none !important; }
+  html:not(#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib{ background:color-mix(in srgb, rgba(255,255,255,.2) calc(var(--m71-o) * 100%), rgba(255,255,255,.08)) !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m8-hdr-r .m8-ib svg{ color:inherit !important; stroke:currentColor !important; }
 
   /* Home: the greeting, the date and New entry on the colour (same as the phone) */
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-home .m5-hero h2, html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m5-home .m5-hero .m5-dayname{ color:#fff !important; }
@@ -39260,6 +39262,24 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ back
     try{ var n = t.value.length; t.setSelectionRange(n, n); }catch(err){}
   }, true);
   document.addEventListener('dblclick', function(e){ if(e.target && e.target.id === 'm12-type'){ e.preventDefault(); try{ var n = e.target.value.length; e.target.setSelectionRange(n, n); }catch(err){} } }, true);
+})();
+/* (Dec 22) PC header like the phone's: see-through; as the colour behind it fades on scroll, its words and
+   buttons fade from white back to their usual colours. The value is set on the header only (cheap). */
+(function(){
+  'use strict';
+  var q = 0, last = -1;
+  function upd(){
+    q = 0; var sc = document.getElementById('app-scroll'), tb = document.getElementById('topbar'); if(!sc || !tb) return;
+    var o = Math.max(0, Math.min(1, 1 - sc.scrollTop / 200)); o = Math.round(o * 50) / 50;
+    if(o !== last){ last = o; tb.style.setProperty('--m71-o', o); }
+  }
+  function boot(){
+    var sc = document.getElementById('app-scroll'); if(!sc){ setTimeout(boot, 300); return; }
+    sc.addEventListener('scroll', function(){ if(!q) q = requestAnimationFrame(upd); }, { passive:true });
+    if(window.M8 && M8.after) M8.after('showPage', function(){ requestAnimationFrame(upd); });
+    upd();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 </body>
