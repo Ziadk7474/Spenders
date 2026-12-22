@@ -29753,7 +29753,7 @@ AMCViewport.onSettle(function(){
     if(!el){ pill.style.opacity = '0'; lastEl = null; return; }
     el.classList.add('m14-on');
     var r = el.getBoundingClientRect(), z = menu.getBoundingClientRect();
-    if(r.height < 8){ pill.style.opacity = '0'; return; }
+    if(r.height < 8){ pill.style.opacity = '0'; el.classList.remove('m14-on'); lastEl = null; return; }   /* (Dec 22) no white words without the orange pill under them */
     var moveTo = el !== lastEl && lastEl && animate !== false && !reduce.matches;
     pill.classList.toggle('m14-anim', !!moveTo);
     pill.style.width = r.width + 'px'; pill.style.height = r.height + 'px';
@@ -38482,13 +38482,22 @@ body.dark-mode .m67-hero{ color:#f2f2f4; background:var(--surface, #1a1a1c); bor
 .m67-split > div{ min-width:0; }
 .m67-split > div + div{ border-left:1px solid rgba(120,120,128,.16); padding-left:14px; }
 .m67-k{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--k-muted, #8a8a8e); font-weight:600; }
-.m67-k i{ width:7px; height:7px; border-radius:50%; background:var(--c); flex:none; }
 .m67-v{ margin-top:3px; font-size:15.5px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .m67-v .aed-sym{ height:.72em !important; opacity:.75; margin-right:2px; }
 .m67-s{ margin-top:1px; font-size:11.5px; color:var(--k-muted, #8a8a8e); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 @media (min-width:900px){ .m67-hero{ padding:18px 22px 16px; } .m67-amt{ font-size:30px; } .m67-split{ grid-template-columns:1fr 1fr; max-width:640px; } }
 /* Paid: the search box in the empty space beside Filters */
 #page-payments .m8-fbar .m67-search{ flex:1; min-width:0; }
+/* (Dec 22) PC: one row — the total on the left, the two parts on the right across the full width (no empty half) */
+@media (min-width:1100px){
+  .m67-hero{ display:grid; grid-template-columns:minmax(280px, 1fr) minmax(0, 1.7fr); grid-template-rows:auto auto; column-gap:30px; align-items:center; padding:20px 26px; }
+  .m67-top{ grid-column:1; grid-row:1; }
+  .m67-amt{ grid-column:1; grid-row:2; margin:6px 0 0; font-size:32px; }
+  .m67-split{ grid-column:2; grid-row:1 / span 2; max-width:none !important; border-top:0; padding-top:0; border-left:1px solid rgba(120,120,128,.16); padding-left:28px; align-self:stretch; align-items:center; }
+  .m67-split > div + div{ padding-left:28px; }
+  .m67-v{ font-size:19px; margin-top:5px; }
+  .m67-k{ font-size:12.5px; }
+}
 </style>
 <script id="m67-js">
 /* M67 (Dec 18) · the same small summary card on Bills and on Paid (see m67-css) */
@@ -39165,6 +39174,48 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-n
   D.addEventListener('change', function(e){ var t = e.target; if(t && t.matches && t.matches('.ios-tgl input')){ var s = t.parentNode.querySelector('.ios-tgl-track'); if(s) init(s); } }, true);
   new MutationObserver(function(ms){ ms.forEach(function(m){ for(var i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]); }); }).observe(D.documentElement, { childList:true, subtree:true });
   if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ scan(D.body); }); else scan(D.body);
+})();
+</script>
+<style id="m71-css">
+/* m71 (Dec 22) — PC clean-up: the same finish as the phone on a big screen */
+
+/* Settings fills the screen: no empty band on the right on a wide monitor (three columns from 1500px) */
+@media (min-width:901px){
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46{ max-width:none !important; }
+}
+@media (min-width:1500px){
+  /* three even columns: Business + Help · Backup & data · Security + Appearance */
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols{ columns:auto !important; display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:18px; align-items:start; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec{ display:block !important; width:auto !important; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(1){ grid-column:1; grid-row:1; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(5){ grid-column:1; grid-row:2; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(2){ grid-column:2; grid-row:1 / span 2; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(3){ grid-column:3; grid-row:1; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(4){ grid-column:3; grid-row:2; }
+}
+
+/* the menu's "+" on the open row stays visible (white on white before) */
+html:not(#_#_#_#_#_#_#_#_) body.m14-pillon:not(#_#_#_#_#_#_#_#_) #sidebar .zmenu .m14-on > .zsb-plus{ background:#fff !important; color:var(--k-acc, #E8613A) !important; }
+html:not(#_#_#_#_#_#_#_#_) body.m14-pillon:not(#_#_#_#_#_#_#_#_) #sidebar .zmenu .m14-on > .zsb-plus svg{ color:var(--k-acc, #E8613A) !important; stroke:var(--k-acc, #E8613A) !important; }
+
+/* Payment (Credit / Cash) is a picker, not a text box: no blue selected text, no blinking cursor,
+   no browser "Copy / Improve" bubble when it is clicked. Typing C or Enter still works from the keyboard. */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type{ caret-color:transparent !important; cursor:pointer !important; -webkit-user-select:none; user-select:none; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m12-type::selection{ background:transparent !important; color:inherit !important; }
+</style>
+<script id="m71-js">
+/* m71 (Dec 22) — PC: a click on the Payment picker opens it without selecting its text
+   (the browser showed a selection and its own "Copy / Improve" bubble) */
+(function(){
+  'use strict';
+  if(window.__m71) return; window.__m71 = 1;
+  document.addEventListener('mousedown', function(e){
+    var t = e.target; if(!t || t.id !== 'm12-type' || e.button !== 0) return;
+    e.preventDefault();                                   /* no mouse text selection */
+    if(document.activeElement !== t){ try{ t.focus({ preventScroll:true }); }catch(err){ t.focus(); } }
+    try{ var n = t.value.length; t.setSelectionRange(n, n); }catch(err){}
+  }, true);
+  document.addEventListener('dblclick', function(e){ if(e.target && e.target.id === 'm12-type'){ e.preventDefault(); try{ var n = e.target.value.length; e.target.setSelectionRange(n, n); }catch(err){} } }, true);
 })();
 </script>
 </body>
