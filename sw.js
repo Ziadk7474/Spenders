@@ -6,7 +6,7 @@
 // Firebase traffic is never touched.
 const CACHE = 'almadhi-v13';   // same name on purpose: keeps the saved copy
 const SLOW_MS = 2500;
-const CORE = ['./', 'index.html', 'manifest.json?v=10', 'icon-192.png?v=9', 'icon-512.png?v=9', 'apple-touch-icon.png?v=6',
+const CORE = ['./', 'index.html', 'manifest.json?v=14', 'icon-192.png?v=7', 'icon-512.png?v=7', 'apple-touch-icon.png?v=7',
   // PDF / Excel tools now live on our own site (checked copies), saved so exports work offline too
   'lib/jspdf-4.2.1.umd.min.js', 'lib/jspdf.plugin.autotable-5.0.9.min.js', 'lib/xlsx-0.20.3.full.min.js'];
 
