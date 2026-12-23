@@ -9774,7 +9774,7 @@ html:not(#_#_#_#_#_) body:not(#_#_#_#_#_) .m8-cq .m8-cq-m b, html:not(#_#_#_#_#_
   var r=document.getElementById('amx-intro'); if(!r) return;
   var s={}; try{ s=JSON.parse(localStorage.getItem('am_logos')||'{}')||{}; }catch(e){}
   var custom=false; try{ custom=!!(window.AMCo&&AMCo.custom()); }catch(e){}
-  var m=s.app||(custom?'classic':'madhi'); if(m==='classic') return;
+  var m=s.app||'madhi'; if(m==='classic') return;
   var lg=r.querySelector('.a8-logo'); if(!lg) return;
   if(m==='img'){ if(!s.appImg) return; r.classList.add('a8-img'); var d=lg.querySelector('.a8-disc'); if(d) d.style.backgroundImage='url("'+s.appImg+'")'; return; }
   var P=window.__AMLP, VB='164 301 696 422';
@@ -39526,8 +39526,9 @@ img.aml-long{ aspect-ratio:auto; max-width:240px !important; object-fit:contain;
   function read(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } }
   var S = read();
   function custom(){ try{ return !!(window.AMCo && AMCo.custom()); }catch(e){ return false; } }
-  function appMode(){ var m = S.app || (custom() ? 'classic' : 'madhi'); return (m === 'img' && !S.appImg) ? 'madhi' : m; }
-  function docMode(){ var m = S.doc || (custom() ? 'company' : 'madhi'); return (m === 'img' && !S.docImg) ? 'madhi' : m; }
+  /* (Dec 23) the Madhi logos are the default for everyone, also once a company profile has been saved */
+  function appMode(){ var m = S.app || 'madhi'; return (m === 'img' && !S.appImg) ? 'madhi' : m; }
+  function docMode(){ var m = S.doc || 'madhi'; return (m === 'img' && !S.docImg) ? 'madhi' : m; }
 
   /* ── drawings ── */
   /* the m inside a 1254 square (same box as the old logo), 64% wide, centred */
@@ -39741,6 +39742,30 @@ img.aml-long{ aspect-ratio:auto; max-width:240px !important; object-fit:contain;
     D.querySelectorAll('[data-act="doclogo"] .m46-val').forEach(function(v){ v.textContent = NAME[docMode()] || ''; });
   }
   window.AMLogo.label = function(w){ return NAME[w === 'doc' ? docMode() : appMode()] || ''; };
+
+  /* Settings on a wide screen (3 columns): a short group (Security) left a big empty gap above the
+     next one (Appearance), because both columns share one row height. Pull the lower group up so
+     every column has the same small gap. */
+  function tidyCols(){
+    var cols = D.querySelector('#page-settings .m46-cols'); if(!cols) return;
+    var secs = [].filter.call(cols.children, function(x){ return x.classList.contains('m46-sec'); });
+    secs.forEach(function(x){ x.style.removeProperty('margin-top'); });
+    if(innerWidth < 1500 || secs.length < 5 || getComputedStyle(cols).display !== 'grid') return;
+    var pairs = [[secs[0], secs[4]], [secs[2], secs[3]]].filter(function(p){ return p[0].offsetParent && p[1].offsetParent; });
+    var gaps = pairs.map(function(p){ return p[1].getBoundingClientRect().top - p[0].getBoundingClientRect().bottom; });
+    if(!gaps.length) return;
+    var g = Math.min.apply(null, gaps);
+    pairs.forEach(function(p, i){ if(gaps[i] - g > 1) p[1].style.setProperty('margin-top', -(gaps[i] - g) + 'px', 'important'); });
+  }
+  var tcT = 0; function tidySoon(){ clearTimeout(tcT); tcT = setTimeout(tidyCols, 40); }
+  addEventListener('resize', tidySoon);
+  try{
+    var mo2 = new MutationObserver(function(l){ for(var i = 0; i < l.length; i++){ var t = l[i].target; if(t && t.id === 'm22-set-b'){ tidySoon(); return; } } });
+    var hook2 = function(){ var b = D.getElementById('m22-set-b'); if(b && !b.__aml){ b.__aml = 1; mo2.observe(b, { childList:true }); tidySoon(); } };
+    hook2(); [500, 1500, 4000].forEach(function(t){ setTimeout(hook2, t); });
+    D.addEventListener('click', function(){ setTimeout(hook2, 60); }, true);
+  }catch(e){}
+  window.AMLogo.tidy = tidyCols;
 
   /* first paint now, again once late parts (lock screen, header, settings) are built */
   paint();
