@@ -2750,7 +2750,21 @@ body.mode-sales .alloc-seg-btn.on{background:#0284c7;color:#fff}
 #m9q-pages .m9q-b.q-more .q-addrow{ display:none; }
 .m9q-static [contenteditable]:hover, .m9q-static [contenteditable]:focus{ box-shadow:none !important; background:inherit !important; }
 @media print{#m9q-pages .q-addrow, #m9q-pages .q-brk{ display:none !important; }
-#m9q-pages [contenteditable]:hover, #m9q-pages [contenteditable]:focus{ box-shadow:none !important; background:inherit !important; }}</style>
+#m9q-pages [contenteditable]:hover, #m9q-pages [contenteditable]:focus{ box-shadow:none !important; background:inherit !important; }}
+/* (Dec 23) the movable logo */
+#m9q-pages .m9q-logo{ position:absolute; z-index:4; display:block; line-height:0; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+#m9q-pages .m9q-logo img{ height:100% !important; width:auto !important; max-width:none !important; display:block; pointer-events:none; -webkit-user-drag:none; }
+@media (hover:hover){ #m9q-pages .m9q-logo:not(.sel):hover{ outline:calc(1px / var(--m9q-s, 1)) dashed rgba(47,111,237,.6); outline-offset:calc(3px / var(--m9q-s, 1)); } }
+#m9q-pages .m9q-logo.sel{ outline:calc(1.5px / var(--m9q-s, 1)) solid #2f6fed; outline-offset:calc(2px / var(--m9q-s, 1)); cursor:move; }
+#m9q-pages .m9q-logo.drag{ cursor:grabbing; }
+#m9q-pages .m9q-lgh{ position:absolute; width:calc(13px / var(--m9q-s, 1)); height:calc(13px / var(--m9q-s, 1)); border-radius:50%; background:#fff; box-shadow:0 0 0 calc(1.5px / var(--m9q-s, 1)) #2f6fed, 0 1px 4px rgba(0,0,0,.25); z-index:2; }
+#m9q-pages .m9q-lgh::before{ content:""; position:absolute; inset:calc(-12px / var(--m9q-s, 1)); }
+#m9q-pages .m9q-lgh.nw{ left:calc(-8.5px / var(--m9q-s, 1)); top:calc(-8.5px / var(--m9q-s, 1)); cursor:nwse-resize; }
+#m9q-pages .m9q-lgh.ne{ right:calc(-8.5px / var(--m9q-s, 1)); top:calc(-8.5px / var(--m9q-s, 1)); cursor:nesw-resize; }
+#m9q-pages .m9q-lgh.sw{ left:calc(-8.5px / var(--m9q-s, 1)); bottom:calc(-8.5px / var(--m9q-s, 1)); cursor:nesw-resize; }
+#m9q-pages .m9q-lgh.se{ right:calc(-8.5px / var(--m9q-s, 1)); bottom:calc(-8.5px / var(--m9q-s, 1)); cursor:nwse-resize; }
+@media print{ #m9q-pages .m9q-logo{ outline:0 !important; } #m9q-pages .m9q-lgh{ display:none !important; } }
+</style>
 <style id="amx-css">#amx-intro{position:fixed;inset:0;z-index:2147483647;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;contain:strict;background:transparent;--ink:#121212;--bgc:#EFEFEF;--LS:80px}
 #amx-intro, #amx-intro *{box-sizing:border-box;margin:0;padding:0}
 #amx-intro i, #amx-intro b{display:block;position:absolute;font-style:normal}
@@ -26779,18 +26793,170 @@ AMCViewport.onSettle(function(){
     return '<div class="m9q-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 56px 14px;box-sizing:border-box;border-bottom:3px solid ' + acc + ';font-family:Arimo,Arial,sans-serif;color:#141414">' +
       '<div style="min-width:0"><div style="font-size:22px;font-weight:700;line-height:1.15">' + AMCo.h('name') + (AMCo.nameUr() !== AMCo.name() ? ' <span style="font-family:Cairo,\'Noto Naskh Arabic\',sans-serif;font-weight:700">| ' + AMCo.h('nameUr') + '</span>' : '') + '</div>' +
       (AMCo.address() ? '<div style="font-size:11.5px;margin-top:4px;color:#3c3c3c">' + AMCo.h('address') + (AMCo.trn() ? ' &nbsp;·&nbsp; TRN ' + AMCo.h('trn') : '') + '</div>' : '') +
-      (cont ? '<div style="font-size:11.5px;margin-top:3px;color:#3c3c3c">' + cont + '</div>' : '') + '</div>' +
-      '<div style="width:78px;height:78px;flex:none">' + AMCo.logoHTML() + '</div></div>';
+      (cont ? '<div style="font-size:11.5px;margin-top:3px;color:#3c3c3c">' + cont + '</div>' : '') + '</div></div>';
   }
   function coFtr(){
     var acc = window.AMTheme ? AMTheme.hex() : '#E8613A';
     return '<div class="m9q-ftr" style="display:flex;align-items:center;justify-content:center;padding:0 56px;box-sizing:border-box;border-top:2px solid ' + acc + ';font-family:Arimo,Arial,sans-serif;font-size:10.5px;color:#55534e;text-align:center">' +
       [AMCo.name(), AMCo.address(), AMCo.email(), AMCo.phone()].filter(Boolean).map(AMCo.esc).join(' &nbsp;|&nbsp; ') + '</div>';
   }
+  /* ══ LOGO (Dec 23) — one picture you can place anywhere on the page, like in Word ══
+     Tap it: blue frame + round corner handles. Drag to move (it snaps to the centre and the
+     side margins), pull a corner to make it bigger or smaller, arrows nudge it, Delete hides it.
+     The bar above it: Change (Settings logo, the Madhi m, or a picture for this quotation),
+     Every page / First page, Reset, Remove. Saved with the quotation, undo works. */
+  function lgDef(){ return { x:null, y:30, h:66, src:'doc', every:true }; }
+  function lgState(){ if(!Q.doc.logo) Q.doc.logo = lgDef(); return Q.doc.logo; }
+  function lgSrc(L){
+    if(L.src === 'mark') return window.AMLogo ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AMLogo.badge('260')) : '';
+    if(L.src && String(L.src).indexOf('data:') === 0) return L.src;
+    return (window.AMLogo ? AMLogo.docSrc() : window.AMQ_LOGO) || '';
+  }
+  function lgScale(sheet){ var r = sheet.getBoundingClientRect(); return r.width / PW || 1; }
+  function placeLogos(){
+    var host = $('m9q-pages'); if(!host) return;
+    var L = lgState(), src = lgSrc(L);
+    var sheets = [].slice.call(host.querySelectorAll('.m9q-sheet'));
+    if(sheets[0]) host.style.setProperty('--m9q-s', lgScale(sheets[0]).toFixed(3));
+    sheets.forEach(function(sh, i){
+      var el = sh.querySelector(':scope > .m9q-logo');
+      if(!el){ el = document.createElement('div'); el.className = 'm9q-logo'; el.innerHTML = '<img alt="" draggable="false">'; sh.appendChild(el); }
+      var im = el.querySelector('img');
+      if(im.getAttribute('src') !== src){
+        im.onload = function(){ if(L.x == null && im.naturalHeight){ L.x = Math.round(PW - 56 - L.h * im.naturalWidth / im.naturalHeight); placeLogos(); } };
+        im.setAttribute('src', src);
+      }
+      var show = !L.hide && !!src && (L.every !== false || i === 0);
+      el.style.display = show ? '' : 'none';
+      el.style.left = (L.x == null ? PW - 56 - L.h * 2.6 : L.x) + 'px'; el.style.top = L.y + 'px'; el.style.height = L.h + 'px';
+      var on = !!Q.lgSel && i === (Q.lgPage || 0) && show;
+      el.classList.toggle('sel', on);
+      var hs = el.querySelectorAll('.m9q-lgh');
+      if(on && !hs.length) el.insertAdjacentHTML('beforeend', ['nw', 'ne', 'sw', 'se'].map(function(c){ return '<i class="m9q-lgh ' + c + '" data-c="' + c + '"></i>'; }).join(''));
+      if(!on && hs.length) [].forEach.call(hs, function(h){ h.remove(); });
+    });
+    lgBar();
+  }
+  function lgSelect(on, page){ Q.lgSel = !!on; if(page != null) Q.lgPage = page; placeLogos(); }
+  function lgDone(){ Q.dirty = true; clearTimeout(cT); commit(); }
+  function lgBar(){
+    var b = $('m9q-lgbar');
+    if(!Q.lgSel || !isOpen()){ if(b) b.classList.remove('open'); return; }
+    var host = $('m9q-pages'), sh = host && host.querySelectorAll('.m9q-sheet')[Q.lgPage || 0], el = sh && sh.querySelector(':scope > .m9q-logo');
+    if(!el || el.style.display === 'none'){ if(b) b.classList.remove('open'); return; }
+    if(!b){
+      b = document.createElement('div'); b.id = 'm9q-lgbar'; b.className = 'm9q-lgbar';
+      document.body.appendChild(b);
+      b.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+      b.addEventListener('click', function(e){ var t = e.target.closest('[data-lg]'); if(t) lgCmd(t.dataset.lg, t); });
+    }
+    var L = lgState();
+    b.innerHTML = '<button type="button" data-lg="menu">' + icon('edit') + '<span>Change</span></button>' +
+      '<button type="button" data-lg="every" class="' + (L.every !== false ? 'on' : '') + '">' + (L.every !== false ? 'Every page' : 'First page') + '</button>' +
+      '<button type="button" data-lg="reset">Reset</button>' +
+      '<button type="button" data-lg="hide" class="dg" aria-label="Remove logo">' + icon('trash') + '</button>';
+    b.classList.add('open');
+    var r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
+    var top = r.top - bh - 12; if(top < 70) top = r.bottom + 12;
+    b.style.top = Math.max(8, Math.min(innerHeight - bh - 8, top)) + 'px';
+    b.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + 'px';
+  }
+  var lgFile = null;
+  function lgCmd(a, btn){
+    var L = lgState();
+    if(a === 'menu'){
+      pop(btn, [['lg:doc', 'invoice', 'Document logo', 'The one set in Settings (Madhi Carpentry)'], ['lg:mark', 'grid', 'Madhi m', 'The round app logo'], ['lg:up', 'plus', 'Upload a picture', 'Only for this quotation']]);
+      return;
+    }
+    if(a === 'up'){
+      if(!lgFile){ lgFile = document.createElement('input'); lgFile.type = 'file'; lgFile.accept = 'image/*'; lgFile.style.display = 'none'; document.body.appendChild(lgFile);
+        lgFile.addEventListener('change', function(){
+          var f = lgFile.files && lgFile.files[0]; lgFile.value = ''; if(!f) return;
+          var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){
+            var sc = Math.min(1, 700 / im.width, 400 / im.height), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            var L2 = lgState(), w0 = L2.h * (im.width / im.height);
+            L2.src = c.toDataURL('image/png'); L2.hide = false; if(L2.x != null) L2.x = Math.min(L2.x, PW - w0);
+            Q.lgSel = true; placeLogos(); lgDone();
+          }; im.src = fr.result; }; fr.readAsDataURL(f);
+        });
+      }
+      lgFile.click(); return;
+    }
+    if(a === 'doc' || a === 'mark'){ L.src = a; L.hide = false; if(a === 'mark'){ L.h = Math.min(L.h, 80); } placeLogos(); lgDone(); return; }
+    if(a === 'show'){ L.hide = false; Q.lgSel = true; Q.lgPage = 0; placeLogos(); lgDone(); var host = $('m9q-pages'), el = host && host.querySelector('.m9q-logo'); if(el) el.scrollIntoView({ block:'center', behavior:'smooth' }); return; }
+    if(a === 'every'){ L.every = L.every === false; if(!L.every) Q.lgPage = 0; placeLogos(); lgDone(); return; }
+    if(a === 'reset'){ var src = L.src; Q.doc.logo = lgDef(); Q.doc.logo.src = src; placeLogos(); lgDone(); return; }
+    if(a === 'hide'){ L.hide = true; Q.lgSel = false; placeLogos(); lgDone(); hint('Logo removed — Add → Logo brings it back'); return; }
+  }
+  function lgWire(){
+    var pages = $('m9q-pages'); if(!pages || pages.__lg) return; pages.__lg = 1;
+    pages.addEventListener('pointerdown', function(e){
+      var lg = e.target.closest && e.target.closest('.m9q-logo');
+      if(!lg) return;
+      e.preventDefault(); e.stopPropagation();
+      try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(x){}
+      var sheet = lg.parentNode, sheets = [].slice.call(pages.querySelectorAll('.m9q-sheet')), sc = lgScale(sheet);
+      lgSelect(true, sheets.indexOf(sheet));
+      var L = lgState(), hd = e.target.closest('.m9q-lgh'), c = hd ? hd.dataset.c : '';
+      var sx = e.clientX, sy = e.clientY, w0 = lg.offsetWidth, h0 = L.h, r = w0 / h0, x0 = L.x == null ? lg.offsetLeft : L.x, y0 = L.y, moved = false;
+      if(L.x == null) L.x = x0;
+      try{ lg.setPointerCapture(e.pointerId); }catch(x){}
+      lg.classList.add('drag');
+      var mv = function(ev){
+        var dx = (ev.clientX - sx) / sc, dy = (ev.clientY - sy) / sc;
+        if(!moved && Math.abs(dx) + Math.abs(dy) < 2) return; moved = true;
+        if(!c){
+          var nx = Math.max(0, Math.min(PW - w0, x0 + dx)), ny = Math.max(0, Math.min(PH - h0, y0 + dy)), T = 6 / sc;
+          if(Math.abs(nx + w0 / 2 - PW / 2) < T) nx = PW / 2 - w0 / 2;
+          else if(Math.abs(nx - 56) < T) nx = 56;
+          else if(Math.abs(nx + w0 - (PW - 56)) < T) nx = PW - 56 - w0;
+          L.x = Math.round(nx); L.y = Math.round(ny);
+        } else {
+          var gx = c.indexOf('e') >= 0 ? dx : -dx, gy = c.indexOf('s') >= 0 ? dy : -dy;
+          var dh = Math.abs(gx / r) > Math.abs(gy) ? gx / r : gy;
+          var nh = Math.max(18, Math.min(420, h0 + dh)), nw = nh * r;
+          L.h = Math.round(nh);
+          L.x = Math.round(c.indexOf('w') >= 0 ? x0 + (w0 - nw) : x0);
+          L.y = Math.round(c.indexOf('n') >= 0 ? y0 + (h0 - nh) : y0);
+        }
+        placeLogos();
+      };
+      var end = function(){
+        lg.removeEventListener('pointermove', mv); lg.removeEventListener('pointerup', end); lg.removeEventListener('pointercancel', end);
+        lg.classList.remove('drag');
+        if(moved) lgDone();
+      };
+      lg.addEventListener('pointermove', mv); lg.addEventListener('pointerup', end); lg.addEventListener('pointercancel', end);
+    });
+    document.addEventListener('pointerdown', function(e){
+      if(!Q.lgSel) return;
+      if(e.target.closest && e.target.closest('.m9q-logo, #m9q-lgbar, #m9q-pop')) return;
+      lgSelect(false);
+    }, true);
+    document.addEventListener('keydown', function(e){
+      if(!Q.lgSel || !isOpen()) return;
+      if(e.target && e.target.closest && e.target.closest('[contenteditable], input, textarea')) return;
+      var L = lgState(), st = e.shiftKey ? 10 : 1, k = e.key;
+      if(k === 'Escape'){ lgSelect(false); return; }
+      if(k === 'Delete' || k === 'Backspace'){ e.preventDefault(); lgCmd('hide'); return; }
+      var d = { ArrowLeft:[-st, 0], ArrowRight:[st, 0], ArrowUp:[0, -st], ArrowDown:[0, st] }[k]; if(!d) return;
+      e.preventDefault();
+      if(L.x == null){ var el = $('m9q-pages').querySelector('.m9q-logo'); L.x = el ? el.offsetLeft : 500; }
+      L.x = Math.max(0, Math.min(PW - 20, L.x + d[0])); L.y = Math.max(0, Math.min(PH - 20, L.y + d[1]));
+      placeLogos(); clearTimeout(Q.lgK); Q.lgK = setTimeout(lgDone, 400);
+    });
+    var desk = $('m9q-desk'); if(desk) desk.addEventListener('scroll', function(){ if(Q.lgSel) lgBar(); }, { passive:true });
+    addEventListener('resize', function(){ if(Q.lgSel) placeLogos(); });
+    try{ if(window.M8 && M8.after) M8.after('showPage', function(){ if(Q.lgSel) lgSelect(false); }); }catch(x){}
+  }
+
   /* ══ RENDER ══ */
   function newPage(){
     var p = document.createElement('div'); p.className = 'm9q-sheet';
-    p.innerHTML = (window.AMCo && AMCo.custom() ? coHdr() : '<img class="m9q-hdr" alt="" draggable="false" src="' + HDR + '">') + '<div class="m9q-body"></div>' + (window.AMCo && AMCo.custom() ? coFtr() : '<img class="m9q-ftr" alt="" draggable="false" src="' + FTR + '">');
+    /* (Dec 23) always the company letterhead (the old Word image had the old logo baked in); the logo is a separate piece you can move */
+    p.innerHTML = (window.AMCo ? coHdr() : '<img class="m9q-hdr" alt="" draggable="false" src="' + HDR + '">') + '<div class="m9q-body"></div>' + (window.AMCo ? coFtr() : '<img class="m9q-ftr" alt="" draggable="false" src="' + FTR + '">');
     return p;
   }
   function ce(el, on){ if(on !== false) el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'false'); return el; }
@@ -26881,6 +27047,7 @@ AMCViewport.onSettle(function(){
     Object.keys(B).forEach(function(id){ var r = B[id]; var tbd = r.el.querySelector('tbody'); if(tbd) r.rows.forEach(function(tr){ tbd.appendChild(tr); }); });
     stampUI(); renumber();
     paginate(true);
+    placeLogos();
   }
 
   /* ══ PAGINATION — measured, then laid out page by page ══ */
@@ -26922,6 +27089,7 @@ AMCViewport.onSettle(function(){
     });
     while(plan.length > 1 && !plan[plan.length - 1].length) plan.pop();
     apply(plan, force);
+    placeLogos();
     restoreSel(sel);
     var n = host.querySelectorAll('.m9q-sheet').length, s = $('m9q-sub');
     if(s) s.textContent = (Q.id ? 'Saved quotation' : 'New quotation') + ' · ' + n + (n === 1 ? ' page' : ' pages') + (Q.dirty ? ' · not saved yet' : '');
@@ -26991,6 +27159,7 @@ AMCViewport.onSettle(function(){
   function cleanHTML(h){ return String(h || '').replace(/\s*contenteditable="[^"]*"/g, '').replace(/\s*spellcheck="[^"]*"/g, '').replace(/<div><br><\/div>/g, '<br>').replace(/<\/?(div|p)>/g, function(m){ return m.charAt(1) === '/' ? '' : '<br>'; }).replace(/^(<br>)+|(<br>)+$/g, ''); }
   function serialize(){
     var out = { v:1, stamp:Q.doc.stamp !== false, blocks:[] };
+    if(Q.doc.logo) out.logo = JSON.parse(JSON.stringify(Q.doc.logo));
     Q.doc.blocks.forEach(function(b){
       var rec = B[b.id]; if(!rec){ out.blocks.push(b); return; }
       var el = rec.el, n = { t:b.t, id:b.id };
@@ -27182,13 +27351,14 @@ AMCViewport.onSettle(function(){
     ['terms', 'invoice', 'Terms table', 'Label and details rows'],
     ['meta', 'info', 'Details rows', 'Label: value lines like Ref / To / Date'],
     ['sign', 'stamp', 'Sign-off', 'Yours sincerely, name and stamp'],
-    ['break', 'collapse', 'Page break', 'Start the next part on a new page']
+    ['break', 'collapse', 'Page break', 'Start the next part on a new page'],
+    ['lg:show', 'grid', 'Logo', 'Show the logo — drag it anywhere, pull a corner to resize']
   ];
 
   /* ══ EVENTS ══ */
   function wire(w){
     w.addEventListener('click', function(e){
-      var ins = e.target.closest('[data-ins]'); if(ins){ unpop(); insertPart(ins.dataset.ins); return; }
+      var ins = e.target.closest('[data-ins]'); if(ins){ unpop(); if(ins.dataset.ins.indexOf('lg:') === 0) lgCmd(ins.dataset.ins.slice(3)); else insertPart(ins.dataset.ins); return; }
       var colr = e.target.closest('[data-c]'); if(colr){ e.preventDefault(); exec('foreColor', colr.dataset.c); return; }
       var b = e.target.closest('[data-q]'); if(!b) return;
       var a = b.dataset.q;
@@ -27225,6 +27395,7 @@ AMCViewport.onSettle(function(){
       exec('insertText', t);
     });
     pages.addEventListener('keydown', onKey);
+    lgWire();
     document.addEventListener('click', function(e){ if(!e.target.closest('#m9q-pop') && !e.target.closest('[data-q="add"]')) unpop(); }, true);
     document.addEventListener('keydown', function(e){
       if(!isOpen()) return;
@@ -27306,6 +27477,7 @@ AMCViewport.onSettle(function(){
     sc.style.width = Math.ceil(PW * s) + 'px';
     sc.style.height = Math.ceil(pg.offsetHeight * s) + 'px';
     var l = $('m9q-zl'); if(l) l.textContent = Q.zoom ? Math.round(s * 100) + '%' : 'Fit';
+    pg.style.setProperty('--m9q-s', s.toFixed(3)); if(Q.lgSel) lgBar();
   }
 
   /* ══ NEW / OPEN ══ */
@@ -27351,7 +27523,8 @@ AMCViewport.onSettle(function(){
     var pg = $('m9q-pages'); if(!pg) return '';
     var c = pg.cloneNode(true);
     c.querySelectorAll('[contenteditable]').forEach(function(n){ n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
-    c.querySelectorAll('.q-addrow, .q-brk').forEach(function(n){ n.remove(); });
+    c.querySelectorAll('.q-addrow, .q-brk, .m9q-lgh').forEach(function(n){ n.remove(); });
+    c.querySelectorAll('.m9q-logo.sel').forEach(function(n){ n.classList.remove('sel'); });
     c.style.transform = '';
     var h = c.innerHTML;
     if(HDR) h = h.split(HDR).join('#M9Q_HDR#'); if(FTR) h = h.split(FTR).join('#M9Q_FTR#');
@@ -27381,7 +27554,8 @@ AMCViewport.onSettle(function(){
     var pg = $('m9q-pages'); if(!pg) return;
     var c = pg.cloneNode(true);
     c.querySelectorAll('[contenteditable]').forEach(function(n){ n.removeAttribute('contenteditable'); });
-    c.querySelectorAll('.q-addrow, .q-brk').forEach(function(n){ n.remove(); });
+    c.querySelectorAll('.q-addrow, .q-brk, .m9q-lgh').forEach(function(n){ n.remove(); });
+    c.querySelectorAll('.m9q-logo.sel').forEach(function(n){ n.classList.remove('sel'); });
     c.style.transform = 'none';
     var m = meta(serialize());
     var title = ((m.ref ? m.ref + ' - ' : '') + (m.name || 'Quotation')).replace(/[^\w \-.]/g, '').trim() || 'Quotation';
@@ -38320,10 +38494,27 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
   }
   function enter(pg, dir){
     var kk = k(); if(!kk || !pg) return;
-    var list = blocks(pg), dx = (dir < 0 ? -26 : 26) + 'px 0';
-    list.forEach(function(el, i){
-      anim(el, [{ opacity:0, translate:dx }, { opacity:1, translate:'0 0' }], 540 * kk, Math.min(i, 5) * 42 * kk);
-    });
+    var list = blocks(pg), dx = (dir < 0 ? -26 : 26) + 'px 0', t0 = performance.now();
+    var go = function(els){
+      var dt = performance.now() - t0;
+      els.forEach(function(el, i){
+        if(el.getAnimations().some(function(a){ return a.id === 'm66'; })) return;
+        var a = anim(el, [{ opacity:0, translate:dx }, { opacity:1, translate:'0 0' }], 540 * kk, Math.min(i, 5) * 42 * kk);
+        if(a && dt > 0) a.currentTime = Math.min(dt, 120);   /* keep in step with the ones already moving */
+      });
+    };
+    go(list);
+    /* (Dec 23) some pages (Items & lists) draw themselves again just after opening, which threw away
+       the blocks that were gliding in, so that page simply appeared. Glide the new blocks in too. */
+    try{
+      if(pg.__m66mo) pg.__m66mo.disconnect();
+      var mo = pg.__m66mo = new MutationObserver(function(){
+        if(performance.now() - t0 > 450){ mo.disconnect(); return; }
+        go(blocks(pg));
+      });
+      mo.observe(pg, { childList:true, subtree:true });
+      setTimeout(function(){ mo.disconnect(); }, 500);
+    }catch(e){}
   }
   var lastPage = null, backT = 0;
   function wrapBack(){
@@ -39572,6 +39763,18 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr .alr-amt .alloc-amt-i
   border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; outline:0 !important; text-align:right !important;
   font:800 16px/1 var(--k-font, system-ui) !important; color:var(--k-ink, #141414) !important; font-variant-numeric:tabular-nums; opacity:1 !important; -moz-appearance:textfield; }
 .alr .alr-amt .alloc-amt-input::-webkit-outer-spin-button, .alr .alr-amt .alloc-amt-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+
+/* ══ (Dec 23) quotation: the small bar over the selected logo ══ */
+.m9q-lgbar{ position:fixed; z-index:9000; display:none; align-items:center; gap:4px; padding:5px; border-radius:999px; background:#141414; color:#fff; box-shadow:0 10px 30px -10px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06); }
+.m9q-lgbar.open{ display:flex; animation:m72lgb .22s cubic-bezier(.3,1.3,.5,1); }
+@keyframes m72lgb{ from{ opacity:0; transform:translateY(6px) scale(.96); } to{ opacity:1; transform:none; } }
+.m9q-lgbar button{ all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 13px; border-radius:999px; font:600 13px/1 var(--k-font, system-ui); color:#fff; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent; }
+.m9q-lgbar button svg{ width:16px; height:16px; }
+.m9q-lgbar button:hover{ background:rgba(255,255,255,.12); }
+.m9q-lgbar button:active{ background:rgba(255,255,255,.2); }
+.m9q-lgbar button.on{ background:rgba(255,255,255,.14); }
+.m9q-lgbar button.dg{ width:34px; padding:0; justify-content:center; color:#ff8a80; }
+.m9q-lgbar button:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
 </style>
 <script id="m72-js">
 /* ══ M72 (Dec 23) · the new Madhi logo, everywhere ══════════════════════════════════════════
