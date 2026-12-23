@@ -16959,20 +16959,29 @@ function allocRenderAuto(prefix){
     if(left<=0.005){ prev.push({x, apply:0}); continue; }
     const apply=Math.min(left, x.outstanding); left-=apply; prev.push({x, apply});
   }
+  /* (Dec 23) the same card as "Allocate manually", only read-only: you can see what each invoice gets */
   const rowsHtml = prev.map(({x,apply})=>{
     const willClear = apply>=x.outstanding-0.005 && apply>0;
-    const tag = apply<=0 ? '' : (willClear
-        ? `<span style="color:var(--green);font-weight:700;font-size:10.5px">clears</span>`
-        : `<span style="color:var(--gold2);font-weight:700;font-size:10.5px">part</span>`);
-    return `<div class="alloc-row" style="grid-template-columns:1fr auto auto;opacity:${apply>0?1:.5}">
-      <div><div style="font-family:var(--mono);font-weight:700;color:var(--gold2);font-size:12.5px">${_alEsc(invLabel(x.rec))}</div>
-        <div style="font-size:10.5px;color:var(--t3)">${fmtDate(x.rec.date)} · out ${ALLOC_AED} ${fmt(x.outstanding)}</div></div>
-      <div style="text-align:right;font-family:var(--mono);font-weight:800;font-size:12.5px;color:var(--t1)">${apply>0?ALLOC_AED+' '+fmt(apply):'—'}</div>
-      <div style="width:42px;text-align:right">${tag}</div>
+    const st = apply<=0 ? { t:'Not used', c:'#8a8a90', bg:'rgba(120,120,128,.14)' }
+             : willClear ? { t:'Clears', c:'#15954a', bg:'rgba(22,163,74,.14)' }
+             : { t:'Part paid', c:'#c47d09', bg:'rgba(217,147,11,.16)' };
+    const mark = apply<=0 ? 'none' : (willClear ? 'full' : 'half');
+    return `<div class="alloc-row alr alr-ro${apply>0?' on':''}">
+      <span class="alr-mk ${mark}" aria-hidden="true"><i></i></span>
+      <div class="alr-main">
+        <div class="alr-top"><span class="alr-no">${_alEsc(invLabel(x.rec))}</span><span class="al-chip" style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:${st.bg};font-size:11px;font-weight:700;color:${st.c};white-space:nowrap;line-height:1.2">${st.t}</span></div>
+        <div class="alr-date">${fmtDate(x.rec.date)}</div>
+        <div class="alr-nums">
+          <span><small>Invoice</small><b>${fmt(x.invoiced)}</b></span>
+          <span><small>Paid</small><b>${fmt(x.paid)}</b></span>
+          <span class="due"><small>Due</small><b>${fmt(x.outstanding)}</b></span>
+        </div>
+        <div class="alr-amt"><span class="alr-cur">Apply</span><b class="alr-val">${apply>0?fmt(apply):'0.00'}</b><span class="alr-aed">AED</span></div>
+      </div>
     </div>`;
   }).join('');
   wrap.innerHTML = `<div style="font-size:11px;color:var(--t3);margin-bottom:8px">Auto-applies to the oldest outstanding invoices first.</div>
-    <div style="border:1px solid var(--border);border-radius:10px;max-height:210px;overflow-y:auto">${rowsHtml}</div>`;
+    <div class="alr-list" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:16px">${rowsHtml}</div>`;
 }
 
 function allocRenderManual(prefix){
@@ -39733,7 +39742,7 @@ html:is(.am-black, .aml-accdark):not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_
 /* ══ (Dec 23) Record payment / receipt → Match to invoices: one tidy card per invoice ══
    It was a 3-column row where the amount box took all the width and squeezed the invoice
    number and date into one word per line. */
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#pm-manual-list, #ep-manual-list){ padding:6px !important; display:flex; flex-direction:column; gap:6px; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#pm-manual-list, #ep-manual-list, .alr-list){ padding:6px !important; display:flex; flex-direction:column; gap:6px; background:var(--k-tile, #fff) !important; border-color:var(--k-line, #e6e6ea) !important; border-radius:16px !important; }
 html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alloc-row.alr{ display:grid !important; grid-template-columns:28px minmax(0,1fr) !important; gap:12px !important; align-items:start !important;
   padding:13px 14px !important; border:0 !important; border-radius:14px !important; background:transparent; cursor:pointer; transition:background-color .2s ease, box-shadow .2s ease; -webkit-tap-highlight-color:transparent; }
 html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alloc-row.alr.on{ background:var(--k-card, rgba(0,0,0,.035)); box-shadow:inset 0 0 0 1.5px var(--k-line, rgba(0,0,0,.08)); }
@@ -39775,6 +39784,17 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr .alr-amt .alloc-amt-i
 .m9q-lgbar button.on{ background:rgba(255,255,255,.14); }
 .m9q-lgbar button.dg{ width:34px; padding:0; justify-content:center; color:#ff8a80; }
 .m9q-lgbar button:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
+
+/* auto allocate: the same card, read-only — a round mark instead of the tick box */
+.alr.alr-ro{ cursor:default !important; }
+.alr .alr-mk{ position:relative; width:24px; height:24px; margin-top:1px; border-radius:50%; box-shadow:inset 0 0 0 2px var(--k-line2, #c9c9cf); overflow:hidden; }
+.alr .alr-mk.full{ background:#16a34a; box-shadow:none; }
+.alr .alr-mk.full i::after{ content:""; position:absolute; left:8.5px; top:5px; width:5.5px; height:10px; border:solid #fff; border-width:0 2.4px 2.4px 0; transform:rotate(45deg); }
+.alr .alr-mk.half{ box-shadow:inset 0 0 0 2px #d9930b; }
+.alr .alr-mk.half i{ position:absolute; left:0; top:0; bottom:0; width:50%; background:#d9930b; }
+.alr.alr-ro:not(.on){ opacity:.6; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr.alr-ro .alr-amt{ opacity:1; cursor:default; }
+.alr .alr-val{ flex:1 1 auto; text-align:right; font:800 16px/1 var(--k-font, system-ui); color:var(--k-ink, #141414); font-variant-numeric:tabular-nums; }
 </style>
 <script id="m72-js">
 /* ══ M72 (Dec 23) · the new Madhi logo, everywhere ══════════════════════════════════════════
