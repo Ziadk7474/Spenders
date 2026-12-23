@@ -18149,7 +18149,7 @@ function buildInvoiceDocHtml(r, pageClass){
   }).join('');
 
   return `
-  <div class="inv-doc inv-x${pageClass?' '+pageClass:''}">
+  <div class="inv-doc inv-x${(window.AMLogo && AMLogo.accDark ? AMLogo.accDark() : document.documentElement.classList.contains('am-black')) ? ' inv-x-mono' : ''}${pageClass?' '+pageClass:''}">
     <div class="inv-x-top">
       <div class="inv-x-brand">
         <div class="inv-x-logo">${logoSvg}</div>
@@ -39507,6 +39507,25 @@ img.aml-long{ aspect-ratio:auto; max-width:240px !important; object-fit:contain;
   html.m68-fold:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-screen, html.m68-fold:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-shade{ inset:0 !important; left:0 !important; margin:0 !important; border-radius:0 !important; transform:none !important; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m38-sky{ display:none !important; }
 }
+
+/* ══ (Dec 23) statement table: all four corners rounded — the black head on top, the black
+   closing row at the bottom, and the thin frame around it — on screen and on paper, every
+   statement (English, Urdu, sales, purchase). Logical corners, so the Urdu (right-to-left) one is right too. */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) table.ref-table{ border-collapse:separate !important; border-spacing:0 !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table-wrap{ border-radius:14px !important; }
+@media screen{ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table-wrap{ overflow-y:hidden; } }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table thead tr:first-child th:first-child{ border-start-start-radius:13px !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table thead tr:first-child th:last-child{ border-start-end-radius:13px !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table tbody tr:last-child td:first-child{ border-end-start-radius:13px !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table tbody tr:last-child td:last-child{ border-end-end-radius:13px !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table tbody tr:last-child td{ border-bottom:0 !important; }
+/* the row borders lived on the rows (only drawn in the old table style): keep the line above the closing row */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table tr.stmt-closing-row td{ border-top:2px solid var(--ref-gold, var(--am-acc)) !important; }
+/* Black theme: the accent is black, so the closing amount and the BALANCE heading were black on black */
+html:is(.am-black, .aml-accdark):not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table tr.stmt-closing-row td{ color:#fff !important; border-top-color:#3a3a3d !important; }
+html:is(.am-black, .aml-accdark):not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .ref-table thead th:last-child{ color:#fff !important; }
+/* the same for the invoice in the Black theme */
+.inv-x.inv-x-mono .inv-x-grand b, .inv-x.inv-x-mono .inv-x-table thead th.inv-x-amt{ color:#fff !important; }
 </style>
 <script id="m72-js">
 /* ══ M72 (Dec 23) · the new Madhi logo, everywhere ══════════════════════════════════════════
@@ -39766,6 +39785,26 @@ img.aml-long{ aspect-ratio:auto; max-width:240px !important; object-fit:contain;
     D.addEventListener('click', function(){ setTimeout(hook2, 60); }, true);
   }catch(e){}
   window.AMLogo.tidy = tidyCols;
+
+  /* (Dec 23) when the theme colour is very dark (Black theme), amounts written in that colour on the
+     black totals bars disappeared. Mark the page so those turn white instead. */
+  function accDark(){
+    try{
+      var v = getComputedStyle(D.documentElement).getPropertyValue('--am-acc').trim(), m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if(!m) return D.documentElement.classList.contains('am-black');
+      var h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+      var c = [0, 2, 4].map(function(i){ var x = parseInt(h.substr(i, 2), 16) / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); });
+      return (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) < .06;
+    }catch(e){ return false; }
+  }
+  function markAcc(){ D.documentElement.classList.toggle('aml-accdark', accDark()); }
+  window.AMLogo.accDark = accDark;
+  markAcc();
+  try{
+    var tv = D.getElementById('am-theme-vars');
+    if(tv) new MutationObserver(markAcc).observe(tv, { childList:true, characterData:true, subtree:true });
+    new MutationObserver(markAcc).observe(D.documentElement, { attributes:true, attributeFilter:['class'] });
+  }catch(e){}
 
   /* first paint now, again once late parts (lock screen, header, settings) are built */
   paint();
