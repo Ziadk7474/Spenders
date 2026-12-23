@@ -16959,29 +16959,20 @@ function allocRenderAuto(prefix){
     if(left<=0.005){ prev.push({x, apply:0}); continue; }
     const apply=Math.min(left, x.outstanding); left-=apply; prev.push({x, apply});
   }
-  /* (Dec 23) the same card as "Allocate manually", only read-only: you can see what each invoice gets */
   const rowsHtml = prev.map(({x,apply})=>{
     const willClear = apply>=x.outstanding-0.005 && apply>0;
-    const st = apply<=0 ? { t:'Not used', c:'#8a8a90', bg:'rgba(120,120,128,.14)' }
-             : willClear ? { t:'Clears', c:'#15954a', bg:'rgba(22,163,74,.14)' }
-             : { t:'Part paid', c:'#c47d09', bg:'rgba(217,147,11,.16)' };
-    const mark = apply<=0 ? 'none' : (willClear ? 'full' : 'half');
-    return `<div class="alloc-row alr alr-ro${apply>0?' on':''}">
-      <span class="alr-mk ${mark}" aria-hidden="true"><i></i></span>
-      <div class="alr-main">
-        <div class="alr-top"><span class="alr-no">${_alEsc(invLabel(x.rec))}</span><span class="al-chip" style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:${st.bg};font-size:11px;font-weight:700;color:${st.c};white-space:nowrap;line-height:1.2">${st.t}</span></div>
-        <div class="alr-date">${fmtDate(x.rec.date)}</div>
-        <div class="alr-nums">
-          <span><small>Invoice</small><b>${fmt(x.invoiced)}</b></span>
-          <span><small>Paid</small><b>${fmt(x.paid)}</b></span>
-          <span class="due"><small>Due</small><b>${fmt(x.outstanding)}</b></span>
-        </div>
-        <div class="alr-amt"><span class="alr-cur">Apply</span><b class="alr-val">${apply>0?fmt(apply):'0.00'}</b><span class="alr-aed">AED</span></div>
-      </div>
+    const tag = apply<=0 ? '' : (willClear
+        ? `<span style="color:var(--green);font-weight:700;font-size:10.5px">clears</span>`
+        : `<span style="color:var(--gold2);font-weight:700;font-size:10.5px">part</span>`);
+    return `<div class="alloc-row" style="grid-template-columns:1fr auto auto;opacity:${apply>0?1:.5}">
+      <div><div style="font-family:var(--mono);font-weight:700;color:var(--gold2);font-size:12.5px">${_alEsc(invLabel(x.rec))}</div>
+        <div style="font-size:10.5px;color:var(--t3)">${fmtDate(x.rec.date)} · out ${ALLOC_AED} ${fmt(x.outstanding)}</div></div>
+      <div style="text-align:right;font-family:var(--mono);font-weight:800;font-size:12.5px;color:var(--t1)">${apply>0?ALLOC_AED+' '+fmt(apply):'—'}</div>
+      <div style="width:42px;text-align:right">${tag}</div>
     </div>`;
   }).join('');
   wrap.innerHTML = `<div style="font-size:11px;color:var(--t3);margin-bottom:8px">Auto-applies to the oldest outstanding invoices first.</div>
-    <div class="alr-list" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:16px">${rowsHtml}</div>`;
+    <div style="border:1px solid var(--border);border-radius:10px;max-height:210px;overflow-y:auto">${rowsHtml}</div>`;
 }
 
 function allocRenderManual(prefix){
@@ -16997,24 +16988,13 @@ function allocRenderManual(prefix){
     const invId=x.rec.id;
     const checked = man[invId]!=null;
     const val = man[invId]!=null ? man[invId] : '';
-    /* (Dec 23) one clear card per invoice: number + status, date, the three amounts, then the amount box on its own line */
-    return `<div class="alloc-row alr${checked?' on':''}" onclick="allocRowTap(event,'${prefix}',${invId})">
+    /* (Dec 23) the same row as Auto allocate: number, date · out, and a small amount box on the right */
+    return `<div class="alloc-row alr2${checked?' on':''}" onclick="allocRowTap(event,'${prefix}',${invId})">
       <label class="alr-ck" onclick="event.stopPropagation()"><input type="checkbox" ${checked?'checked':''} onchange="allocToggleInv('${prefix}',${invId},this)"><i></i></label>
-      <div class="alr-main">
-        <div class="alr-top"><span class="alr-no">${_alEsc(invLabel(x.rec))}</span>${statusPill(x.status,true)}</div>
-        <div class="alr-date">${fmtDate(x.rec.date)}</div>
-        <div class="alr-nums">
-          <span><small>Invoice</small><b>${fmt(x.invoiced)}</b></span>
-          <span><small>Paid</small><b>${fmt(x.paid)}</b></span>
-          <span class="due"><small>Due</small><b>${fmt(x.outstanding)}</b></span>
-        </div>
-        <div class="alr-amt" onclick="event.stopPropagation()">
-          <span class="alr-cur">Apply</span>
-          <input type="number" inputmode="decimal" class="alloc-amt-input" ${checked?'':'disabled'} min="0" step="0.01" placeholder="0.00"
-            value="${val}" data-out="${x.outstanding}" oninput="allocAmountInput('${prefix}',${invId},this)">
-          <span class="alr-aed">AED</span>
-        </div>
-      </div>
+      <div style="min-width:0"><div style="font-family:var(--mono);font-weight:700;color:var(--gold2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_alEsc(invLabel(x.rec))}</div>
+        <div style="font-size:10.5px;color:var(--t3)">${fmtDate(x.rec.date)} · out ${ALLOC_AED} ${fmt(x.outstanding)}${x.paid>0.005?' · part paid':''}</div></div>
+      <div onclick="event.stopPropagation()"><input type="number" inputmode="decimal" class="alloc-amt-input alr2-in" ${checked?'':'disabled'} min="0" step="0.01" placeholder="0.00"
+        value="${val}" data-out="${x.outstanding}" oninput="allocAmountInput('${prefix}',${invId},this)"></div>
     </div>`;
   }).join('');
 }
@@ -39739,39 +39719,28 @@ html:is(.am-black, .aml-accdark):not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_
 /* the same for the invoice in the Black theme */
 .inv-x.inv-x-mono .inv-x-grand b, .inv-x.inv-x-mono .inv-x-table thead th.inv-x-amt{ color:#fff !important; }
 
-/* ══ (Dec 23) Record payment / receipt → Match to invoices: one tidy card per invoice ══
-   It was a 3-column row where the amount box took all the width and squeezed the invoice
-   number and date into one word per line. */
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#pm-manual-list, #ep-manual-list, .alr-list){ padding:6px !important; display:flex; flex-direction:column; gap:6px; background:var(--k-tile, #fff) !important; border-color:var(--k-line, #e6e6ea) !important; border-radius:16px !important; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alloc-row.alr{ display:grid !important; grid-template-columns:28px minmax(0,1fr) !important; gap:12px !important; align-items:start !important;
-  padding:13px 14px !important; border:0 !important; border-radius:14px !important; background:transparent; cursor:pointer; transition:background-color .2s ease, box-shadow .2s ease; -webkit-tap-highlight-color:transparent; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alloc-row.alr.on{ background:var(--k-card, rgba(0,0,0,.035)); box-shadow:inset 0 0 0 1.5px var(--k-line, rgba(0,0,0,.08)); }
-.alr .alr-ck{ position:relative; width:24px; height:24px; margin-top:1px; cursor:pointer; }
-.alr .alr-ck input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
-.alr .alr-ck i{ position:absolute; inset:0; border-radius:8px; box-shadow:inset 0 0 0 2px var(--k-line2, #c9c9cf); background:var(--k-tile, #fff); transition:background-color .18s ease, box-shadow .18s ease; }
-.alr .alr-ck i::after{ content:""; position:absolute; left:8px; top:4px; width:6px; height:11px; border:solid #fff; border-width:0 2.4px 2.4px 0; transform:rotate(45deg) scale(0); transition:transform .22s cubic-bezier(.3,1.5,.5,1); }
-.alr .alr-ck input:checked + i{ background:var(--k-ink, #141414); box-shadow:none; }
-.alr .alr-ck input:checked + i::after{ transform:rotate(45deg) scale(1); }
-body.dark-mode .alr .alr-ck input:checked + i{ background:#fff; }
-body.dark-mode .alr .alr-ck i::after{ border-color:#141414; }
-.alr .alr-ck input:focus-visible + i{ outline:2px solid var(--k-acc, #E8501A); outline-offset:2px; }
-.alr .alr-main{ min-width:0; display:flex; flex-direction:column; gap:3px; }
-.alr .alr-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.alr .alr-no{ font:800 14.5px/1.25 var(--k-font, system-ui); color:var(--k-ink, #141414); letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
-.alr .alr-date{ font:500 12.5px/1.3 var(--k-font, system-ui); color:var(--k-ink3, #8a8a90); }
-.alr .alr-nums{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:8px; }
-.alr .alr-nums span{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-.alr .alr-nums small{ font:600 10.5px/1 var(--k-font, system-ui); letter-spacing:.04em; text-transform:uppercase; color:var(--k-ink3, #8a8a90); }
-.alr .alr-nums b{ font:750 13px/1.2 var(--k-font, system-ui); color:var(--k-ink, #141414); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.alr .alr-nums .due b{ color:#e5484d; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr .alr-amt{ display:flex !important; align-items:center; gap:10px; margin-top:10px; height:46px; padding:0 14px; border-radius:999px; background:var(--k-tile, #fff); box-shadow:inset 0 0 0 1.5px var(--k-line, #e4e4e8); cursor:text; transition:box-shadow .2s ease, opacity .2s ease; }
-.alr:not(.on) .alr-amt{ opacity:.45; }
-.alr.on .alr-amt:focus-within{ box-shadow:inset 0 0 0 2px var(--k-ink, #141414); }
-.alr .alr-cur, .alr .alr-aed{ font:600 12.5px/1 var(--k-font, system-ui); color:var(--k-ink3, #8a8a90); flex:none; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr .alr-amt .alloc-amt-input{ flex:1 1 auto !important; width:auto !important; min-width:0 !important; height:100% !important; min-height:0 !important; padding:0 !important; margin:0 !important;
-  border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; outline:0 !important; text-align:right !important;
-  font:800 16px/1 var(--k-font, system-ui) !important; color:var(--k-ink, #141414) !important; font-variant-numeric:tabular-nums; opacity:1 !important; -moz-appearance:textfield; }
-.alr .alr-amt .alloc-amt-input::-webkit-outer-spin-button, .alr .alr-amt .alloc-amt-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+/* ══ (Dec 23) Record payment / receipt → Match to invoices, Allocate manually ══
+   The same row as Auto allocate. The amount box used to take the whole width and squeezed the
+   invoice number into one word per line: it is now a small fixed box on the right. */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alloc-row.alr2{ grid-template-columns:24px minmax(0,1fr) 124px !important; gap:12px !important; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.alr2 .alr-ck{ position:relative; width:22px; height:22px; display:block; cursor:pointer; }
+.alr2 .alr-ck input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+.alr2 .alr-ck i{ position:absolute; inset:0; border-radius:7px; box-shadow:inset 0 0 0 2px var(--k-line2, #c9c9cf); background:var(--k-tile, #fff); transition:background-color .18s ease, box-shadow .18s ease; }
+.alr2 .alr-ck i::after{ content:""; position:absolute; left:7.5px; top:3.5px; width:5.5px; height:10px; border:solid #fff; border-width:0 2.3px 2.3px 0; transform:rotate(45deg) scale(0); transition:transform .22s cubic-bezier(.3,1.5,.5,1); }
+.alr2 .alr-ck input:checked + i{ background:var(--k-ink, #141414); box-shadow:none; }
+.alr2 .alr-ck input:checked + i::after{ transform:rotate(45deg) scale(1); }
+body.dark-mode .alr2 .alr-ck input:checked + i{ background:#fff; }
+body.dark-mode .alr2 .alr-ck i::after{ border-color:#141414; }
+.alr2 .alr-ck input:focus-visible + i{ outline:2px solid var(--k-acc, #E8501A); outline-offset:2px; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-input.alr2-in{ width:124px !important; min-width:0 !important; max-width:124px !important; height:40px !important; min-height:0 !important; margin:0 !important; padding:0 12px !important;
+  border:0 !important; border-radius:999px !important; background:var(--k-tile, #fff) !important; box-shadow:inset 0 0 0 1.5px var(--k-line, #e4e4e8) !important;
+  text-align:right !important; font:800 14px/1 var(--k-font, system-ui) !important; color:var(--k-ink, #141414) !important; font-variant-numeric:tabular-nums; -moz-appearance:textfield; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-input.alr2-in:focus{ box-shadow:inset 0 0 0 2px var(--k-ink, #141414) !important; outline:0 !important; }
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-input.alr2-in:disabled{ opacity:.4 !important; }
+.alr2 .alloc-amt-input::-webkit-outer-spin-button, .alr2 .alloc-amt-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.alr2:not(.on){ opacity:.75; }
+/* both lists sit in the same box */
+html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, #ep-manual-list){ background:transparent !important; border-color:var(--border) !important; }
 
 /* ══ (Dec 23) quotation: the small bar over the selected logo ══ */
 .m9q-lgbar{ position:fixed; z-index:9000; display:none; align-items:center; gap:4px; padding:5px; border-radius:999px; background:#141414; color:#fff; box-shadow:0 10px 30px -10px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06); }
@@ -39784,17 +39753,6 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr .alr-amt .alloc-amt-i
 .m9q-lgbar button.on{ background:rgba(255,255,255,.14); }
 .m9q-lgbar button.dg{ width:34px; padding:0; justify-content:center; color:#ff8a80; }
 .m9q-lgbar button:focus-visible{ outline:2px solid #fff; outline-offset:1px; }
-
-/* auto allocate: the same card, read-only — a round mark instead of the tick box */
-.alr.alr-ro{ cursor:default !important; }
-.alr .alr-mk{ position:relative; width:24px; height:24px; margin-top:1px; border-radius:50%; box-shadow:inset 0 0 0 2px var(--k-line2, #c9c9cf); overflow:hidden; }
-.alr .alr-mk.full{ background:#16a34a; box-shadow:none; }
-.alr .alr-mk.full i::after{ content:""; position:absolute; left:8.5px; top:5px; width:5.5px; height:10px; border:solid #fff; border-width:0 2.4px 2.4px 0; transform:rotate(45deg); }
-.alr .alr-mk.half{ box-shadow:inset 0 0 0 2px #d9930b; }
-.alr .alr-mk.half i{ position:absolute; left:0; top:0; bottom:0; width:50%; background:#d9930b; }
-.alr.alr-ro:not(.on){ opacity:.6; }
-html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .alr.alr-ro .alr-amt{ opacity:1; cursor:default; }
-.alr .alr-val{ flex:1 1 auto; text-align:right; font:800 16px/1 var(--k-font, system-ui); color:var(--k-ink, #141414); font-variant-numeric:tabular-nums; }
 </style>
 <script id="m72-js">
 /* ══ M72 (Dec 23) · the new Madhi logo, everywhere ══════════════════════════════════════════
