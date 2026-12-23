@@ -40049,5 +40049,63 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
   }catch(e){}
 })();
 </script>
+<style id="m74-css">
+/* ══ M74 (Dec 23) · soft buttons, like TikTok: no outlines anywhere ══════════════════════════
+   Plain buttons, chips, icon buttons and boxes you type in lose their thin grey line and the
+   ring shadow; they get a soft grey fill instead. The fill is a light see-through grey, so it
+   shows on white and on the grey cards alike. Filled (orange / black) buttons stay as they are. */
+:root{ --m74-f:rgba(22,24,35,.06); --m74-f2:rgba(22,24,35,.1); --m74-f3:rgba(22,24,35,.14); }
+body.dark-mode{ --m74-f:rgba(255,255,255,.08); --m74-f2:rgba(255,255,255,.12); --m74-f3:rgba(255,255,255,.17); }
+
+/* plain (secondary) buttons, chips, small round icon buttons */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(
+  .btn.btn-ghost, .m8-btn.ghost, .m12-addp, .m15-chip:not(.on), .m5-chip:not(.on), .m8-chip:not(.on), .m17-chip:not(.on),
+  .m8-day:not(.today):not(.on):not(.sel), .m5-ib, .m16-ib, .m29-newit, .modal-close, .del-row-btn, .m15-more, .m5-btn.soft,
+  .m8-ib:not(#topbar *):not(#m5-hdr *):not(.m12-back):not(#m8-bell), .m9-tabs > button:not([aria-selected="true"])
+){
+  border-color:transparent !important; box-shadow:none !important; background-color:var(--m74-f) !important; background-image:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  transition:background-color .2s ease, transform .2s ease, color .2s ease !important;
+}
+@media (hover:hover){
+  html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(
+    .btn.btn-ghost, .m8-btn.ghost, .m12-addp, .m15-chip:not(.on), .m5-chip:not(.on), .m8-chip:not(.on), .m17-chip:not(.on),
+    .m8-day:not(.today):not(.on):not(.sel), .m5-ib, .m16-ib, .m29-newit, .modal-close, .del-row-btn, .m15-more, .m5-btn.soft,
+    .m8-ib:not(#topbar *):not(#m5-hdr *):not(.m12-back):not(#m8-bell), .m9-tabs > button:not([aria-selected="true"])
+  ):hover{ background-color:var(--m74-f2) !important; }
+}
+/* today in the cheque calendar: a soft dark fill instead of a black ring */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-day.today:not(.on):not(.sel){ border-color:transparent !important; box-shadow:none !important; background-color:var(--m74-f3) !important; }
+/* selected chips: keep their fill, drop the line around them */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.m15-chip.on, .m5-chip.on, .m8-chip.on, .m17-chip.on){ border-color:transparent !important; }
+/* round buttons on the coloured top bar: keep the frosted white, lose the line */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(#topbar .m8-ib, #m5-hdr .m8-ib, .m8-ib.m12-back, #m8-bell, .m5-mic){ border-color:transparent !important; box-shadow:none !important; }
+/* close (back) button on the entry save bar: soft orange fill instead of an orange outline */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #m8-savebar .m8-close{ border-color:transparent !important; box-shadow:none !important; background:color-mix(in srgb, var(--k-acc, var(--am-acc, #E8501A)) 13%, transparent) !important; }
+/* grey tiles and the segmented switch: no ring */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.m8-stat, .m17-chips, .m5-pill){ border-color:transparent !important; box-shadow:none !important; }
+
+/* boxes you type in, and drop-down pickers */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.page, .modal, .m8-sheet, .m36, .m56, #m8-savebar, .m12, #aml-ov) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]), select, textarea
+):not(.m9q-pages *):not([class*="m71-"]):not(.alloc-amt-input):not(.m8-search *){
+  border-color:transparent !important; box-shadow:none !important; background-color:var(--m74-f) !important;
+  transition:background-color .2s ease, box-shadow .2s ease !important;
+}
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.page, .modal, .m8-sheet, .m36, .m56, #m8-savebar, .m12, #aml-ov) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]), select, textarea
+):not(.m9q-pages *):not([class*="m71-"]):not(.alloc-amt-input):not(.m8-search *):focus{
+  background-color:var(--m74-f2) !important; box-shadow:none !important; outline:0 !important;
+}
+/* selects keep their little arrow (it is a background picture on some) */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.page, .modal, .m8-sheet, .m36, .m56) select{ background-repeat:no-repeat; }
+
+/* the small amount box in Match to invoices */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-input.alr2-in{ box-shadow:none !important; background:var(--m74-f) !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-input.alr2-in:focus{ background:var(--m74-f2) !important; box-shadow:none !important; }
+/* the logo pickers in Settings */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #aml-ov .aml-opt:not(.on){ box-shadow:none !important; background:var(--m74-f) !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m9-tabs > button[aria-selected="true"]{ border-color:transparent !important; }
+</style>
 </body>
 </html>
