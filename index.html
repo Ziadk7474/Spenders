@@ -9800,6 +9800,8 @@ root.style.setProperty('--bgc',bgc);root.style.setProperty('--ink',ink);
 const LS=80,WW=194,WH=WW*316/2361,top0=(H-298)/2;
 const L={x:W/2,y:top0+LS/2},T={x:W/2,y:top0+LS+18+15},TG={x:W/2,y:top0+LS+18+30+22};
 const M=W<600?Math.max(30,W*.094):64;
+/* (Dec 23) the ribbons keep the phone's width on every screen: a wider screen gets more of them, not fatter ones */
+{const rib=q('.a8-rib');if(rib){const n=Math.max(7,Math.round(W*1.6/94)|1);while(rib.children.length<n){const s=document.createElement('i');s.className='a8-s';rib.appendChild(s);}}}
 const start=q('.a8-start'),bg=q('.a8-bg'),stage=q('.a8-stage'),glow=q('.a8-glow'),shade=q('.a8-shadow'),logo=q('.a8-logo'),disc=q('.a8-disc'),
       lw=qa('.a8-lw'),dot=q('.a8-dot'),shine=q('.a8-shine'),word=q('.a8-word'),tag=q('.a8-tag'),ribs=qa('.a8-s');
 const box=(el,w,h)=>{el.style.width=w+'px';el.style.height=h+'px'};
@@ -9812,7 +9814,7 @@ place(logo,L.x,L.y,LS,LS);place(word,T.x,T.y,WW,WH);place(start,W/2,H/2,M,M*316/
 an(start,[{opacity:1,transform:at(W/2,H/2,M,M*316/848,1)},{offset:.3,opacity:1,transform:at(W/2,H/2,M,M*316/848,1)},{opacity:0,transform:at(W/2,H/2,M,M*316/848,.8)}],{duration:520,delay:80,easing:'cubic-bezier(.4,0,.2,1)'});
 /* 1 · the curtain of ribbons opens, from the middle out, alternately up and down */
 const mid=(ribs.length-1)/2;
-ribs.forEach((r,i)=>{const d=420+Math.abs(i-mid)*70,up=i%2===0;
+ribs.forEach((r,i)=>{const d=420+Math.abs(i-mid)*(210/Math.max(1,mid)),up=i%2===0;   /* (same opening time however many there are) */
   an(r,[{transform:'translateY(0%)'},{transform:`translateY(${up?-112:112}%)`}],{duration:900,delay:d,easing:'cubic-bezier(.76,0,.24,1)'});
   /* the soft shadow between ribbons only shows once they start to part (closed, the curtain is one clean orange) */
   try{an(r,[{opacity:0},{opacity:1}],{duration:260,delay:d+60,easing:'linear',pseudoElement:'::after'})}catch(e){}});
