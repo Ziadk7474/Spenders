@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=178;window.AM_CHANGES=[{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=179;window.AM_CHANGES=[{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -36545,7 +36545,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
        anything else long → a plain title for its kind ("Done", "Check this", "Heads up", "Note").
      · With no camera (PC, or while Android's own status bar is showing) it is the same design
        without the gap, in the middle at the top. */
-  var ICW = 18, ICG = 7, PAD = 13, GAP = 8, CP = 16;   /* (Dec 24) cards get a little more room inside, like iOS */
+  var ICW = 18, ICG = 7, PAD = 13, GAP = 8, CP = 16, BI = 54;   /* (Dec 24) cards: more room inside, and a big icon on the left (40 + gap), like iOS */
   var VERB = /^(saved|deleted|restored|updated|added|removed|recorded|created|cleared|copied|exported|imported|opened|sent|synced|queued|downloaded|uploaded|changed|enabled|disabled|done|started|reset|linked|moved)[.!]?$/i;
   function toks(nodes){
     var t = [];
@@ -36658,7 +36658,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     /* (Dec 24) a short list ("what's new"): one line each, a small tick in front */
     if(lines && lines.length){
       var ul = D.createElement('div'); ul.className = 'm41-ls';
-      lines.forEach(function(t){ var li = D.createElement('div'); li.className = 'm41-li'; li.innerHTML = '<i>' + TICK + '</i>'; var sp = D.createElement('span'); sp.textContent = t; li.appendChild(sp); ul.appendChild(li); });
+      lines.forEach(function(t){ var more = /^and \d+ more$/i.test(t); var li = D.createElement('div'); li.className = 'm41-li' + (more ? ' more' : ''); li.innerHTML = more ? '' : '<i>' + TICK + '</i>'; var sp = D.createElement('span'); sp.textContent = t; li.appendChild(sp); ul.appendChild(li); });
       body.appendChild(ul);
     }
     if(acts && acts.length){
@@ -36702,15 +36702,15 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     var cw = capW;
     var mt = wordToks(pr.meta || 'now'), Rw = runW(mt, 0, mt.length), tt = null, kt;
     /* no camera: the title itself sits in the top row when it fits there */
-    var inRow = !g.cam && (ICW + ICG + runW(head, 0, head.length) + 18 + Rw + 2 * CP) <= cw;
+    var inRow = !g.cam && (BI + runW(head, 0, head.length) + 18 + Rw + 2 * CP) <= cw;
     if(inRow){ kt = head; }
     else { kt = wordToks(pr.kick || 'am. nexus'); tt = head; }   /* like iOS: the app's name, unless the notice names its kind */
-    if(g.cam){ var Lw = ICW + ICG + runW(kt, 0, kt.length); cw = Math.min(mw, Math.max(cw, Math.ceil(2 * (Math.max(Lw, Rw) + CP) + g.hd + 2 * GAP))); }
+    if(g.cam){ var Lw = BI + runW(kt, 0, kt.length); cw = Math.min(mw, Math.max(cw, Math.ceil(2 * (Math.max(Lw, Rw) + CP) + g.hd + 2 * GAP))); }
     var lines = it.lines && it.lines.length ? it.lines : null;
-    var body = (bt && bt.length) || tt || acts.length || lines ? bodyNode(bt, cw - 2 * CP, acts, pr.dim, tt, lines) : null;
+    var body = (bt && bt.length) || tt || acts.length || lines ? bodyNode(bt, cw - 2 * CP - BI, acts, pr.dim, tt, lines) : null;
     var bh = 0;
     if(body){ meas.appendChild(body); bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body); }
-    var h = g.H + bh + (body ? 16 : 0);
+    var h = Math.max(g.H + bh + (body ? 16 : 0), 12 + 40 + 14);
     var x = g.hx - cw / 2; if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - cw, x));
     return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(30, h / 2), t:head, n:k, sp:null, bw:0, acts:[], body:body,
              kick:true, kt:kt, mt:mt, mdim:!pr.meta, ktb:inRow };
@@ -36726,17 +36726,20 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     if(lo.bw){ btn = D.createElement('button'); btn.type = 'button'; btn.className = 'm41-cb'; btn.textContent = lo.acts[0].label; btn.dataset.a = 0; }
     if(lo.kick){
       var kl = runNode(lo.kt, 0, lo.kt.length, 'm41-tx' + (lo.ktb ? ' m41-kt' : '')), km = runNode(lo.mt, 0, lo.mt.length, 'm41-tx m41-mt' + (lo.mdim ? ' dim' : ''));
+      /* (Dec 24) like an iPhone's expanded island: a big app-style icon on the left, words beside it */
+      var big = D.createElement('span'); big.className = 'm41-bi'; big.dataset.ic = it.icon || 'ok'; big.innerHTML = iconHTML(it);
+      big.style.left = CP + 'px'; big.style.top = '12px'; c.appendChild(big);
       if(g.cam){
         var kx = g.hx - lo.x;
         /* left-aligned like iOS: the kind starts at the card's left edge, the value ends at the right edge */
-        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.left = CP + 'px'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px'; KL.style.justifyContent = 'flex-start';
-        KL.appendChild(ic); KL.appendChild(kl);
+        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.left = (CP + BI) + 'px'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px'; KL.style.justifyContent = 'flex-start';
+        KL.appendChild(kl);
         var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px'; KR.style.right = CP + 'px'; KR.style.justifyContent = 'flex-end';
         KR.appendChild(km);
         row.appendChild(KL); row.appendChild(KR);
       } else {
-        var KM = D.createElement('div'); KM.className = 'm41-side m k';
-        var kw = D.createElement('span'); kw.className = 'm41-kw'; kw.appendChild(ic); kw.appendChild(kl);
+        var KM = D.createElement('div'); KM.className = 'm41-side m k'; KM.style.paddingLeft = (CP + BI) + 'px'; KM.style.paddingRight = CP + 'px';
+        var kw = D.createElement('span'); kw.className = 'm41-kw'; kw.appendChild(kl);
         KM.appendChild(kw); KM.appendChild(km); row.appendChild(KM);
       }
     } else if(g.cam){
@@ -36759,7 +36762,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
       row.appendChild(M);
     }
     c.appendChild(row);
-    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = CP + 'px'; bd.style.top = (g.H + (lo.kick ? 2 : 0)) + 'px'; c.appendChild(bd); }
+    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = (CP + (lo.kick ? BI : 0)) + 'px'; bd.style.top = (g.H + (lo.kick ? 2 : 0)) + 'px'; c.appendChild(bd); }
     return c;
   }
 
@@ -40146,6 +40149,35 @@ html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li
 html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button{ background:rgba(0,0,0,.07); color:#111; }
 html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button.p{ background:#111; color:#fff; }
 @media (prefers-reduced-motion:reduce){ #m41 .m41-li{ animation:none !important; } }
+/* ── (Dec 24, after the Dynamic Island video) the expanded card: a big app-style icon on the left ── */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi{ position:absolute; z-index:2; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.14); color:#fff; overflow:hidden; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi svg{ width:26px; height:26px; display:block; overflow:visible; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi svg > circle.pop:first-child{ fill:transparent !important; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-bi{ animation:m75bi .55s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes m75bi{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="ok"]{ background:linear-gradient(180deg, #3ad866, #28b84b); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="err"]{ background:linear-gradient(180deg, #ff5a4f, #e5352b); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="warn"]{ background:linear-gradient(180deg, #ffd93a, #f5c400); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi:is([data-ic="info"], [data-ic="bell"], [data-ic="swap"]){ background:linear-gradient(180deg, color-mix(in srgb, var(--k-acc, #f26b3a) 88%, #fff), var(--k-acc, #f26b3a)); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="sync"]{ background:linear-gradient(180deg, #ffad2e, #f59300); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="upd"]{ background:#1B1815; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="upd"] svg{ width:30px; height:30px; }
+/* buttons run the full width under the icon too */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi ~ .m41-body .m41-acts{ margin-left:-54px; width:calc(100% + 54px); }
+/* Black theme: white island — grey tiles get black glyphs, coloured tiles keep white ones */
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi{ background:rgba(0,0,0,.06); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi:is([data-ic="del"], [data-ic="copy"], [data-ic="down"], [data-ic="up"], [data-ic="lock"], [data-ic="wifi"], [data-ic="wifioff"], [data-ic="load"]) svg [stroke="#fff"]{ stroke:#111; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi:is([data-ic="del"], [data-ic="copy"], [data-ic="down"], [data-ic="up"], [data-ic="lock"], [data-ic="wifi"], [data-ic="wifioff"], [data-ic="load"]) svg [fill="#fff"]{ fill:#111; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="ok"]{ background:linear-gradient(180deg, #3ad866, #28b84b); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="err"]{ background:linear-gradient(180deg, #ff5a4f, #e5352b); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="warn"]{ background:linear-gradient(180deg, #ffd93a, #f5c400); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi:is([data-ic="info"], [data-ic="bell"], [data-ic="swap"]){ background:#111; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="sync"]{ background:linear-gradient(180deg, #ffad2e, #f59300); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="upd"]{ background:#1B1815; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-bi[data-ic="upd"] svg path[fill="#111"]{ fill:#FFF6EC; }
+@media (prefers-reduced-motion:reduce){ #m41 .m41-bi{ animation:none !important; } }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li.more{ padding-left:26px; color:rgba(235,235,245,.5); font-size:12.5px; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li.more{ color:rgba(60,60,67,.55); }
 </style>
 <script id="m75-js">
 /* ══ M75 (Dec 24) · "App updated" in the island ══════════════════════════════════════════════
