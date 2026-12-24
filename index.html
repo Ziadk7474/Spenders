@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=179;window.AM_CHANGES=[{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=180;window.AM_CHANGES=[{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -28300,10 +28300,13 @@ AMCViewport.onSettle(function(){
     set('m12-pb-l', s ? 'Received by' : 'Paid by');
     var pi = $('m12-party'); if(pi) pi.placeholder = s ? 'Type customer name' : 'Type vendor name';
     var ti = $('m12-type'), cash = isCashParty(partyNow());
-    if(ti && document.activeElement !== ti) ti.value = effMode() === 'cash' ? 'Cash' : 'Credit';
+    /* (Dec 24) a field shows the chosen value again as soon as you are not typing in it. It used to wait
+       for the box to lose focus, so after picking from the list by mouse it kept showing what you typed ("mu"). */
+    var typing = function(el){ return document.activeElement === el && !!(el._m12combo && el._m12combo.typed()); };
+    if(ti && !typing(ti)) ti.value = effMode() === 'cash' ? 'Cash' : 'Credit';
     if(ti) ti.closest('.m12-f').classList.toggle('locked', cash);
-    var pb = $('m12-pb'); if(pb && document.activeElement !== pb) pb.value = currentPaidBy();
-    var p = $('m12-party'); if(p && document.activeElement !== p) p.value = partyNow();
+    var pb = $('m12-pb'); if(pb && !typing(pb)) pb.value = currentPaidBy();
+    var p = $('m12-party'); if(p && !typing(p)) p.value = partyNow();
     var b = $('m12-pbal');
     if(b){
       var party = partyNow(), v = party ? (balances()[party] || 0) : 0;
@@ -28408,7 +28411,12 @@ AMCViewport.onSettle(function(){
       if(how === 'click'){ if(TOUCH) inp.blur(); else try{ inp.select(); }catch(e){} }
     };
     inp.addEventListener('focus', function(){ if(!inp.readOnly) try{ inp.select(); }catch(e){} if(inp._m12quiet){ inp._m12quiet = false; return; } self.open(); });
-    inp.addEventListener('click', function(){ if(!self.isOpen()) self.open(); });
+    inp.addEventListener('click', function(){
+      if(!self.isOpen()) self.open();
+      /* (Dec 24) clicking a box that shows a chosen name selects it all, so what you type replaces it
+         (it used to put the cursor at the end and add to the name: "MURAD KHANz") */
+      if(!typed && !inp.readOnly && inp.value) setTimeout(function(){ if(document.activeElement === inp && !typed) try{ inp.select(); }catch(e){} }, 0);
+    });
     inp.addEventListener('input', function(e){
       if(!e.isTrusted) return;
       typed = true; active = self;
@@ -34808,8 +34816,8 @@ html:not(#_#_#_) body:not(#_#_#_) .m34-busy .m34-ov svg{ animation:m34spin .8s l
 html:not(#_#_#_) body:not(#_#_#_) .m34-ok{ background:var(--k-pos, #1f9d55) !important; border-color:transparent !important; box-shadow:2px 4px 12px rgba(0,0,0,.08) !important; }
 html:not(#_#_#_) body:not(#_#_#_) .m34-err{ background:var(--k-neg, #e5484d) !important; border-color:transparent !important; animation:m34shake .36s ease both; }
 html:not(#_#_#_) body:not(#_#_#_) :is(.m34-ok, .m34-err){ pointer-events:auto !important; }
-html:not(#_#_#_) body:not(#_#_#_) .m34-arm{ pointer-events:auto !important; background:transparent !important; border-color:transparent !important; box-shadow:inset 0 0 0 1.5px var(--k-neg, #e5484d) !important; }
-html:not(#_#_#_) body:not(#_#_#_) .m34-arm .m34-ov{ color:var(--k-neg, #e5484d); }
+html:not(#_#_#_) body:not(#_#_#_) .m34-arm{ pointer-events:auto !important; background:var(--k-neg, #e5484d) !important; border-color:transparent !important; box-shadow:none !important; }
+html:not(#_#_#_) body:not(#_#_#_) .m34-arm .m34-ov{ color:#fff; }
 @keyframes m34in{ from{ opacity:0; transform:scale(.9); } to{ opacity:1; transform:none; } }
 @keyframes m34spin{ to{ transform:rotate(360deg); } }
 @keyframes m34shake{ 0%,100%{ translate:0; } 20%{ translate:-5px; } 40%{ translate:5px; } 60%{ translate:-3px; } 80%{ translate:2px; } }
@@ -34847,11 +34855,17 @@ html:not(#_#_#_) body:not(#_#_#_) :is(button, a[href], summary, [role="button"],
     var bg = getComputedStyle(b).color; b.style.setProperty('--m34-c', bg);
     var ov = D.createElement('span'); ov.className = 'm34-ov'; ov.innerHTML = html; b.appendChild(ov);
     b.classList.add('m34-st', 'm34-' + st); b.__m34 = st;
+    /* (Dec 24) "Tap again to delete" was cut off inside a small Delete button: the button grows to fit it */
+    if(st === 'arm'){
+      var need = 0; [].forEach.call(ov.childNodes, function(n){ need += n.nodeType === 1 ? n.getBoundingClientRect().width : 0; });
+      need = Math.ceil(need + 7 + 36);
+      if(need > b.offsetWidth){ b.style.transition = 'min-width .22s cubic-bezier(.3,1.2,.5,1)'; b.style.minWidth = need + 'px'; }
+    }
     if(ms) b.__m34t = setTimeout(function(){ clear(b); }, ms);
   }
   function clear(b){
     if(!b || !b.__m34) return;
-    clearTimeout(b.__m34t); b.__m34 = null; b.__m34arm = 0;
+    clearTimeout(b.__m34t); b.__m34 = null; b.__m34arm = 0; b.style.minWidth = '';
     b.classList.remove('m34-st', 'm34-busy', 'm34-ok', 'm34-err', 'm34-arm');
     [].slice.call(b.querySelectorAll(':scope > .m34-ov')).forEach(function(o){ o.remove(); });
   }
@@ -38368,7 +38382,7 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) :is(.modal-overlay, .m8-ov, #m
 :root{ --amk:1; }
 
 /* 4 · lists, menus, dropdowns */
-@keyframes m66-drop{ from{ opacity:0; translate:0 -8px; scale:.975; } to{ opacity:1; translate:0 0; scale:1; } }
+@keyframes m66-drop{ from{ opacity:0; translate:0 -8px; scale:.975; } 30%{ opacity:1; } to{ opacity:1; translate:0 0; scale:1; } }   /* (Dec 24) solid sooner: the names under a list no longer show through while it opens */
 html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) :is(#m12-plist.open, #m59-list.open, #desc-combo-list, #edit-desc-combo-list, .m8-menu.open, .row-menu-panel.open, #m10-mp.open){
   transform-origin:top center; animation:m66-drop calc(.36s * var(--amk)) cubic-bezier(.32,.72,0,1) both !important; }
 
@@ -40109,6 +40123,17 @@ html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-i
 /* the logo pickers in Settings */
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #aml-ov .aml-opt:not(.on){ box-shadow:none !important; background:var(--m74-f) !important; }
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m9-tabs > button[aria-selected="true"]{ border-color:transparent !important; }
+
+/* ══ (Dec 24) popup buttons at the bottom: one size, one line, Delete on its own at the left ══
+   Delete was a smaller button (36 tall next to 44), sat between Cancel and Print, and its
+   "Tap again to delete" was cut off. */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .modal-footer{ align-items:stretch !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .modal-footer > .btn.btn-sm{ height:auto !important; min-height:0 !important; align-self:stretch !important; padding-top:0 !important; padding-bottom:0 !important; font-size:inherit; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .modal-footer > .btn{ align-items:center; justify-content:center; white-space:nowrap; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .modal-footer > .btn-danger{ order:-1; margin-right:auto !important; }
+@media (min-width:601px){
+  html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .modal-footer > .btn{ min-width:96px; }
+}
 </style>
 <style id="m75-css">
 /* ══ M75 (Dec 24) · island polish (iOS-style) + "App updated" notes ═══════════════════════════
