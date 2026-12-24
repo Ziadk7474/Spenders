@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=181;window.AM_CHANGES=[{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=182;window.AM_CHANGES=[{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -40113,6 +40113,31 @@ html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-ph .m8-ph-t > 
 @media (min-width:900px){ html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-ph .m8-ph-t > h1{ font-size:34px !important; letter-spacing:-1.53px !important; } }
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-ph .m8-ph-t > h1 + *{ font-size:14px; }
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m36 .modal-footer.m36-foot > .m36-edit{ background:var(--m74-f) !important; }
+
+/* ══ (Dec 24) Settings sheets and small popups: the same family as the big popups ══
+   widths 640 / 660 / 680 → all 680 on a PC; close buttons 44 / 40 → all 40; the period chips
+   (VAT report) look like every other chip in the app (black when picked, soft grey when not);
+   "Change / Remove" for the logo and stamp are the same height as other small buttons and
+   Remove is soft instead of a white box; "Add another time" is a soft pill. */
+@media (min-width:900px){
+  html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-ov > .m8-sheet{ width:min(680px, 94vw) !important; max-width:min(680px, 94vw) !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #dupe-scan-modal > .modal{ width:min(680px, 94vw) !important; max-width:min(680px, 94vw) !important; }
+}
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(.m8-sheet-h > .m8-ib, .m8-sheet-h .m8-ib[data-x], .modal-header > .modal-close){ width:40px !important; height:40px !important; min-width:40px !important; flex:0 0 40px !important; border-radius:50% !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .am-chips > .am-chip{ height:34px !important; padding:0 14px !important; border:0 !important; box-shadow:none !important; border-radius:999px !important; font-size:13px !important; font-weight:500 !important; background:var(--m74-f) !important; color:var(--k-ink, #141414) !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .am-chips > .am-chip.on{ background:#141414 !important; color:#fff !important; font-weight:600 !important; }
+body.dark-mode .am-chips > .am-chip.on{ background:#fff !important; color:#141414 !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m46-pb > button{ height:40px !important; border-radius:999px !important; border:0 !important; box-shadow:none !important; font-weight:600 !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m46-pb > button:not(.p){ background:var(--m74-f) !important; color:var(--k-ink, #141414) !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-rules .m8-add{ height:40px !important; padding:0 16px !important; border:0 !important; border-radius:999px !important; background:var(--m74-f) !important; box-shadow:none !important; }
+/* the bottom buttons of every sheet (vendor, item, settings…) match the popups */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m8-sheet :is(.am-set-foot, .m19-foot, .m29-foot, [class$="-foot"]) > .m8-btn{ height:44px !important; min-width:120px !important; padding:0 22px !important; border-radius:999px !important; font-size:14px !important; font-weight:600 !important; }
+/* choice chips inside sheets (units…) look like the app's chips */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m29-units > .m29-u{ height:34px !important; border:0 !important; box-shadow:none !important; background:var(--m74-f) !important; color:var(--k-ink, #141414) !important; font-weight:500 !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m29-units > .m29-u.on{ background:#141414 !important; color:#fff !important; font-weight:600 !important; }
+body.dark-mode .m29-units > .m29-u.on{ background:#fff !important; color:#141414 !important; }
+/* notifications: "Clear all" a soft pill */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m38n-hr .m38n-clr{ height:40px !important; padding:0 16px !important; border:0 !important; box-shadow:none !important; border-radius:999px !important; background:var(--m74-f) !important; }
 </style>
 <style id="m75-css">
 /* ══ M75 (Dec 24) · island polish (iOS-style) + "App updated" notes ═══════════════════════════
