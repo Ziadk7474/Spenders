@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="am-build">window.AM_BUILD=178;window.AM_CHANGES=[{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -26090,7 +26091,10 @@ AMCViewport.onSettle(function(){
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if(done) return; done = true;
     if(Date.now() - t0 < 15000 || document.visibilityState === 'hidden'){ location.reload(); return; }
-    if(typeof showUndoToast === 'function'){
+    if(window.AMIsland){
+      AMIsland.show({ type:'info', icon:'upd', title:'Update ready', text:'A newer version of the app is ready', sticky:true, tag:'am-update-ready',
+        actions:[{ label:'Update now', onClick:function(){ location.reload(); } }, { label:'Later', onClick:function(){} }] });
+    } else if(typeof showUndoToast === 'function'){
       showUndoToast('A new version of the app is ready', function(){ location.reload(); });
       setTimeout(function(){ var b = document.querySelector('#toast-container .toast:last-child button'); if(b) b.textContent = 'Reload'; }, 30);
     }
@@ -36541,7 +36545,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
        anything else long → a plain title for its kind ("Done", "Check this", "Heads up", "Note").
      · With no camera (PC, or while Android's own status bar is showing) it is the same design
        without the gap, in the middle at the top. */
-  var ICW = 18, ICG = 7, PAD = 13, GAP = 8;
+  var ICW = 18, ICG = 7, PAD = 13, GAP = 8, CP = 16;   /* (Dec 24) cards get a little more room inside, like iOS */
   var VERB = /^(saved|deleted|restored|updated|added|removed|recorded|created|cleared|copied|exported|imported|opened|sent|synced|queued|downloaded|uploaded|changed|enabled|disabled|done|started|reset|linked|moved)[.!]?$/i;
   function toks(nodes){
     var t = [];
@@ -36642,13 +36646,20 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     pr.meta = 'AED ' + num.t; pr.body = rest.length ? rest : null;
     return pr;
   }
-  function bodyNode(bt, w, acts, dim, tt){
+  var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 8.4l2.9 2.9 5.9-6.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function bodyNode(bt, w, acts, dim, tt, lines){
     var body = D.createElement('div'); body.className = 'm41-body';
     if((tt && tt.length) || (bt && bt.length)){
       var tb = D.createElement('div'); tb.className = 'm41-tb';
       if(tt && tt.length) tb.appendChild(runNode(tt, 0, tt.length, 'm41-ttl'));
       if(bt && bt.length) tb.appendChild(runNode(bt, 0, bt.length, 'm41-p' + (dim ? ' dim' : '')));
       body.appendChild(tb);
+    }
+    /* (Dec 24) a short list ("what's new"): one line each, a small tick in front */
+    if(lines && lines.length){
+      var ul = D.createElement('div'); ul.className = 'm41-ls';
+      lines.forEach(function(t){ var li = D.createElement('div'); li.className = 'm41-li'; li.innerHTML = '<i>' + TICK + '</i>'; var sp = D.createElement('span'); sp.textContent = t; li.appendChild(sp); ul.appendChild(li); });
+      body.appendChild(ul);
     }
     if(acts && acts.length){
       var a2 = D.createElement('div'); a2.className = 'm41-acts';
@@ -36661,7 +36672,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
   function layout(it, titleOnly){
     var g = G, mw = maxW(), acts = it.actions || [];
     /* 1 · everything fits in one pill (with at most one short button) */
-    if(!it.title && acts.length <= 1 && !titleOnly){
+    if(!it.title && acts.length <= 1 && !titleOnly && !(it.lines && it.lines.length)){
       var all = toks(nodesOf(it)), bw = acts.length === 1 ? btnW(acts[0].label) : 0;
       var r1 = rowW(all, all.length, bw);
       if(r1.w <= Math.min(mw, 480)) return { kind:'pill', x:g.hx - r1.w / 2, y:g.top, w:r1.w, h:g.H, r:g.H / 2, t:all, n:all.length, sp:r1.sp, bw:bw, acts:acts };
@@ -36677,12 +36688,12 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
          in the middle, the top row holds only the icon and the kind of notice ("Cheques", "Done")
          and the full title starts the text below it. Then the details, then the buttons full width.
        · Cards are one width (nearly the screen on phones), so they all line up the same way. */
-    var bare = !pr.body && !acts.length && !pr.meta;          /* a title alone: a pill when it fits */
+    var bare = !pr.body && !acts.length && !pr.meta && !(it.lines && it.lines.length);          /* a title alone: a pill when it fits */
     var kick = !titleOnly && (bare ? rowW(head, k, 0).w > mw : (!!pr.meta || g.cam || rowW(head, k, 0).w > capW));
     if(!kick){
       while(k > 1 && rowW(head, k, 0).w > mw) k--;
       var r = rowW(head, k, 0);
-      if(titleOnly || (!pr.body && !acts.length)){
+      if(titleOnly || (!pr.body && !acts.length && !(it.lines && it.lines.length))){
         return { kind:'pill', x:g.hx - r.w / 2, y:g.top, w:r.w, h:g.H, r:g.H / 2, t:head, n:k, sp:r.sp, bw:0, acts:[] };
       }
     }
@@ -36691,16 +36702,17 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     var cw = capW;
     var mt = wordToks(pr.meta || 'now'), Rw = runW(mt, 0, mt.length), tt = null, kt;
     /* no camera: the title itself sits in the top row when it fits there */
-    var inRow = !g.cam && (ICW + ICG + runW(head, 0, head.length) + 18 + Rw + 2 * PAD) <= cw;
+    var inRow = !g.cam && (ICW + ICG + runW(head, 0, head.length) + 18 + Rw + 2 * CP) <= cw;
     if(inRow){ kt = head; }
     else { kt = wordToks(pr.kick || 'am. nexus'); tt = head; }   /* like iOS: the app's name, unless the notice names its kind */
-    if(g.cam){ var Lw = ICW + ICG + runW(kt, 0, kt.length); cw = Math.min(mw, Math.max(cw, Math.ceil(2 * (Math.max(Lw, Rw) + PAD) + g.hd + 2 * GAP))); }
-    var body = (bt && bt.length) || tt || acts.length ? bodyNode(bt, cw - 2 * PAD, acts, pr.dim, tt) : null;
+    if(g.cam){ var Lw = ICW + ICG + runW(kt, 0, kt.length); cw = Math.min(mw, Math.max(cw, Math.ceil(2 * (Math.max(Lw, Rw) + CP) + g.hd + 2 * GAP))); }
+    var lines = it.lines && it.lines.length ? it.lines : null;
+    var body = (bt && bt.length) || tt || acts.length || lines ? bodyNode(bt, cw - 2 * CP, acts, pr.dim, tt, lines) : null;
     var bh = 0;
     if(body){ meas.appendChild(body); bh = Math.ceil(body.getBoundingClientRect().height); meas.removeChild(body); }
-    var h = g.H + bh + (body ? 14 : 0);
+    var h = g.H + bh + (body ? 16 : 0);
     var x = g.hx - cw / 2; if(!g.cam) x = Math.max(12, Math.min(g.vw - 12 - cw, x));
-    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(26, h / 2), t:head, n:k, sp:null, bw:0, acts:[], body:body,
+    return { kind:'card', x:x, y:g.top, w:cw, h:h, r:Math.min(30, h / 2), t:head, n:k, sp:null, bw:0, acts:[], body:body,
              kick:true, kt:kt, mt:mt, mdim:!pr.meta, ktb:inRow };
   }
   var KICK = { bell:'Reminder', sync:'Not sent', swap:'Mode', warn:'Heads up', err:'Error', error:'Error', ok:'Done', info:'Note', wifioff:'Offline',
@@ -36717,9 +36729,9 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
       if(g.cam){
         var kx = g.hx - lo.x;
         /* left-aligned like iOS: the kind starts at the card's left edge, the value ends at the right edge */
-        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.left = PAD + 'px'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px'; KL.style.justifyContent = 'flex-start';
+        var KL = D.createElement('div'); KL.className = 'm41-side l'; KL.style.left = CP + 'px'; KL.style.right = (lo.w - (kx - g.hd / 2 - GAP)) + 'px'; KL.style.justifyContent = 'flex-start';
         KL.appendChild(ic); KL.appendChild(kl);
-        var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px'; KR.style.right = PAD + 'px'; KR.style.justifyContent = 'flex-end';
+        var KR = D.createElement('div'); KR.className = 'm41-side r'; KR.style.left = (kx + g.hd / 2 + GAP) + 'px'; KR.style.right = CP + 'px'; KR.style.justifyContent = 'flex-end';
         KR.appendChild(km);
         row.appendChild(KL); row.appendChild(KR);
       } else {
@@ -36737,11 +36749,17 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
       row.appendChild(L); row.appendChild(R);
     } else {
       var M = D.createElement('div'); M.className = 'm41-side m';
-      M.appendChild(ic); if(lo.n) M.appendChild(runNode(lo.t, 0, lo.n)); if(btn) M.appendChild(btn);
+      M.appendChild(ic);
+      if(lo.n){
+        var hd = -1; for(var q = 0; q < Math.min(4, lo.n - 1); q++){ if(lo.t[q].t && /:$/.test(lo.t[q].t)){ hd = q; break; } }
+        if(hd >= 0){ var a1 = runNode(lo.t, 0, hd + 1), a2 = runNode(lo.t, hd + 1, lo.n, 'm41-tx m41-tx2'); M.appendChild(a1); M.appendChild(a2); }
+        else M.appendChild(runNode(lo.t, 0, lo.n));
+      }
+      if(btn) M.appendChild(btn);
       row.appendChild(M);
     }
     c.appendChild(row);
-    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = PAD + 'px'; bd.style.top = (g.H + (lo.kick ? 2 : 0)) + 'px'; c.appendChild(bd); }
+    if(lo.body){ var bd = lo.body.cloneNode(true); bd.style.position = 'absolute'; bd.style.left = CP + 'px'; bd.style.top = (g.H + (lo.kick ? 2 : 0)) + 'px'; c.appendChild(bd); }
     return c;
   }
 
@@ -37104,13 +37122,15 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
   /* for other parts of the app (and testing) */
   W.AMIsland = {
     show:function(o){ o = o || {}; var type = o.type || 'ok'; show({ type:type, icon:o.icon || iconFor(type, o.text || o.title), title:o.title, text:o.text || '', dur:o.duration || 2600,
-      sticky:!!o.sticky, tag:o.tag || '', kicker:o.kicker || '', meta:o.meta || '',
+      sticky:!!o.sticky, tag:o.tag || '', kicker:o.kicker || '', meta:o.meta || '', lines:o.lines || null, onTap:o.onTap || null,
       actions:(o.actions || []).map(function(a){ return { label:a.label, fn:a.onClick }; }) }); },
     /* hide(tag): only puts the island away when it is showing that notice */
     hide:function(tag){ if(tag && (!cur || cur.tag !== tag)) return; hide(); },
     showing:function(){ return cur ? (cur.tag || cur.type || 'on') : ''; },
     adjust:openCal,
-    geo:function(){ return geo(); }
+    geo:function(){ return geo(); },
+    /* (Dec 24) other parts can add an icon (the update notice uses the app's own m) */
+    icon:function(name, html){ if(name && html) IC[name] = html; }
   };
 })();
 </script>
@@ -40087,5 +40107,128 @@ html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .alr2 .alloc-amt-i
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #aml-ov .aml-opt:not(.on){ box-shadow:none !important; background:var(--m74-f) !important; }
 html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) .m9-tabs > button[aria-selected="true"]{ border-color:transparent !important; }
 </style>
+<style id="m75-css">
+/* ══ M75 (Dec 24) · island polish (iOS-style) + "App updated" notes ═══════════════════════════
+   · Pure black like the real Dynamic Island: no coloured ring round the edge.
+   · Cards: more room inside, rounder, a clear title, softer grey details, iOS-size buttons.
+   · Short notices: "Saved:" bright, the details after it a touch softer.
+   · A short list (what's new) with a small tick in front of each line. */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41.on:is([data-k="ok"], [data-k="err"], [data-k="warn"], [data-k="load"], [data-k="info"]){ box-shadow:2px 4px 12px rgba(0,0,0,.08); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41.on{ box-shadow:0 0 0 1px rgba(0,0,0,.06), 2px 4px 12px rgba(0,0,0,.08); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-tx{ font-size:13.5px; font-weight:600; letter-spacing:-.01em; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-tx2{ color:rgba(255,255,255,.72); font-weight:500; margin-left:-3.4px; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-kt{ font-size:14.5px; font-weight:650; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ color:rgba(235,235,245,.5); font-weight:500; font-size:12.5px; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-ttl{ font-size:15.5px; font-weight:650; line-height:1.28; letter-spacing:-.015em; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-p, html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-p.dim{ font-size:13.5px; font-weight:450; line-height:1.38; color:rgba(235,235,245,.62); }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-body{ gap:14px; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts{ gap:10px; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button{ height:40px; border-radius:20px; font-size:14px; font-weight:650; background:rgba(255,255,255,.15); color:#fff; letter-spacing:-.01em; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button.p{ background:#fff; color:#000; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-cb{ height:26px; border-radius:13px; padding:0 12px; font-size:13px; font-weight:650; }
+/* the what's-new list */
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-ls{ display:flex; flex-direction:column; gap:7px; margin-top:-2px; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li{ display:flex; align-items:flex-start; gap:9px; font-size:13.5px; font-weight:500; line-height:1.3; color:rgba(255,255,255,.9); letter-spacing:-.005em; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li i{ flex:none; width:17px; height:17px; margin-top:.5px; border-radius:50%; display:grid; place-items:center; background:rgba(48,209,88,.18); color:#30D158; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li i svg{ width:11px; height:11px; display:block; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-li{ animation:m75li .4s cubic-bezier(.3,1.2,.5,1) both; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-li:nth-child(2){ animation-delay:.06s; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-li:nth-child(3){ animation-delay:.12s; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-li:nth-child(4){ animation-delay:.18s; }
+html:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) #m41 .m41-in.v .m41-li:nth-child(5){ animation-delay:.24s; }
+@keyframes m75li{ from{ opacity:0; transform:translateY(5px); } to{ opacity:1; transform:none; } }
+/* Black theme: white island, black words */
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-tx2{ color:rgba(0,0,0,.6); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) :is(.m41-p, .m41-p.dim){ color:rgba(60,60,67,.72); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-mt.dim{ color:rgba(60,60,67,.55); }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li{ color:#111; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li i{ background:rgba(36,138,61,.12); color:#248A3D; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button{ background:rgba(0,0,0,.07); color:#111; }
+html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-acts button.p{ background:#111; color:#fff; }
+@media (prefers-reduced-motion:reduce){ #m41 .m41-li{ animation:none !important; } }
+</style>
+<script id="m75-js">
+/* ══ M75 (Dec 24) · "App updated" in the island ══════════════════════════════════════════════
+   Every update carries a build number and a few short notes (window.AM_BUILD / AM_CHANGES,
+   in the small "am-build" script at the top of the page, and the same in version.json).
+   · Opening the app after an update: the island says "App updated" with a tick before each
+     short note (all updates since this phone last looked, newest first, at most 4 lines).
+   · While the app stays open: it looks at version.json now and then (and each time the app comes
+     back to the screen). When a newer version is out it updates by itself if nothing is open and
+     the app was in the background; otherwise the island asks: "Update ready · Update now / Later".
+   · Works on every device on its own; nothing to check by hand. */
+(function(){
+  'use strict';
+  if(window.AMUpdate) return;
+  var D = document, KEY = 'am_seen_build';
+  var B = +window.AM_BUILD || 0, CH = window.AM_CHANGES || [];
+  function seen(){ try{ return +localStorage.getItem(KEY) || 0; }catch(e){ return B; } }
+  function setSeen(v){ try{ localStorage.setItem(KEY, String(v)); }catch(e){} }
+  function oldUser(){
+    try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i) || ''; if(k !== KEY && /^(am_|am-|almadhi|m8|m9|m12|m22|amx)/i.test(k)) return true; } }catch(e){}
+    return false;
+  }
+  /* the app's own "m" as the notice icon (cream m + orange bars; black in the Black theme) */
+  function addIcon(){
+    var P = window.__AMLP; if(!P || !window.AMIsland || !AMIsland.icon) return;
+    AMIsland.icon('upd', '<svg viewBox="150 150 724 724" aria-hidden="true"><path fill="#fff" d="' + P.c + '"/><path fill="#E8501A" d="' + P.b.join('') + '"/></svg>');
+  }
+  function notesSince(v){
+    var out = [];
+    CH.filter(function(c){ return c && c.v > v && c.v <= B; }).sort(function(a, b){ return b.v - a.v; })
+      .forEach(function(c){ (c.n || []).forEach(function(t){ if(out.indexOf(t) < 0) out.push(t); }); });
+    return out;
+  }
+  function island(o){ if(window.AMIsland) AMIsland.show(o); }
+  function showNotes(lines){
+    var ls = lines.slice(0, 4);
+    if(lines.length > 4) ls.push('And ' + (lines.length - 4) + ' more');
+    island({ type:'ok', icon:'upd', title:'App updated', lines:ls, duration:5200 + ls.length * 700, tag:'am-update' });
+  }
+  function boot(){
+    addIcon();
+    var s = seen();
+    if(!s){ setSeen(B); if(!oldUser()) return; s = B - 1; }      /* first time on this phone: a brand-new install says nothing */
+    if(s >= B) return;
+    var lines = notesSince(s); if(!lines.length) lines = ['Small fixes and polish'];
+    setSeen(B);
+    setTimeout(function(){ showNotes(lines); }, 1600);
+  }
+
+  /* ── a newer version while the app is open ── */
+  var busy = false, told = 0, hiddenAt = 0;
+  function quiet(){   /* nothing open that a reload would throw away */
+    if(D.querySelector('.modal-overlay.open, .m8-ov.open, .m36.open, #m8-savebar.show, #m8-savebar.on, .m9q-pop')) return false;
+    var a = D.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    return true;
+  }
+  function reload(){ try{ sessionStorage.setItem('am_upd_reload', '1'); }catch(e){} location.reload(); }
+  function check(fromBack){
+    if(busy || D.visibilityState !== 'visible' || navigator.onLine === false || location.protocol === 'file:') return;
+    if(told && Date.now() - told < 30 * 60000) return;
+    busy = true;
+    fetch('version.json?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      busy = false; if(!j) return;
+      var nb = +j.build || 0; if(nb <= B) return;
+      if(fromBack && quiet()){ reload(); return; }
+      told = Date.now();
+      var n = (j.notes && j.notes.length) ? j.notes.slice(0, 2).join(' · ') : 'A newer version of the app is ready';
+      island({ type:'info', icon:'upd', title:'Update ready', text:n, sticky:true, tag:'am-update-ready',
+        actions:[{ label:'Update now', onClick:reload }, { label:'Later', onClick:function(){} }] });
+    }).catch(function(){ busy = false; });
+  }
+  D.addEventListener('visibilitychange', function(){
+    if(D.visibilityState === 'hidden'){ hiddenAt = Date.now(); return; }
+    var away = hiddenAt && Date.now() - hiddenAt > 60000; hiddenAt = 0;
+    setTimeout(function(){ check(away); }, 600);
+  });
+  addEventListener('online', function(){ setTimeout(check, 1500); });
+  setInterval(function(){ check(false); }, 10 * 60000);
+  setTimeout(function(){ check(false); }, 25000);
+
+  window.AMUpdate = { build:B, check:check, test:function(){ showNotes(notesSince(B - 3).length ? notesSince(B - 3) : ['Small fixes and polish']); }, ready:function(){ told = 0; island({ type:'info', icon:'upd', title:'Update ready', text:'Softer notices · Update notes', sticky:true, actions:[{ label:'Update now', onClick:function(){} }, { label:'Later', onClick:function(){} }] }); } };
+  if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 </body>
 </html>
