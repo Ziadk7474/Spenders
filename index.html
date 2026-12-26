@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=184;window.AM_CHANGES=[{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=185;window.AM_CHANGES=[{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -38919,7 +38919,9 @@ html.m68-fold body.m24-peek #m68-rail.m68-q.m68-subon > .m68-r-i.on{ visibility:
   'use strict';
   if(window.__m68) return; window.__m68 = 1;
   var D = document, H = D.documentElement;
-  var FOLD = matchMedia('(min-width:600px) and (max-width:900px) and (min-height:500px)');
+  /* (Dec 26) Ziad: the Fold side rail is removed for good — the Fold uses the phone layout again
+     (bottom pill bar; the side menu opens with the menu button or a slide from the left, like the phone) */
+  var FOLD = matchMedia('not all');
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   function k(){ return window.AMMotion ? (AMMotion.k() || 0.001) : 1; }
   function $(id){ return D.getElementById(id); }
