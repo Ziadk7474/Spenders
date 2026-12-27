@@ -88,7 +88,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     }
 
     /* ── files ── */
-    private JSONObject save(String name, String type, byte[] data) throws Exception {
+    JSONObject save(String name, String type, byte[] data) throws Exception {
         name = clean(name); if (type.isEmpty() || type.equals("application/octet-stream")) type = mime(name);
         ContentResolver cr = a.getContentResolver(); ContentValues v = new ContentValues();
         v.put(MediaStore.Downloads.DISPLAY_NAME, name); v.put(MediaStore.Downloads.MIME_TYPE, type); v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS); v.put(MediaStore.Downloads.IS_PENDING, 1);

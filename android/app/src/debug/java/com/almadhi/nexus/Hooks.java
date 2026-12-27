@@ -25,7 +25,7 @@ final class Hooks {
     }
     static boolean print(Activity a, PrintDocumentAdapter ad, PrintAttributes at, String job) {
         if (!new File(a.getFilesDir(), "pdfmode").exists()) return false;
-        PdfFile.write(ad, at, new File(a.getExternalFilesDir(null), "print-" + System.currentTimeMillis() + ".pdf")); return true;
+        PdfFile.write(ad, at, new File(a.getFilesDir(), "print-" + System.currentTimeMillis() + ".pdf")); return true;
     }
     static String token(String u) { return u.replace("https://", "http://127.0.0.1:9099/"); }
     static String db(String u) { return u.replaceFirst("https://([^./]+)[^/]*/", "http://127.0.0.1:9000/") + "?ns=al-madhi-ledger-default-rtdb"; }

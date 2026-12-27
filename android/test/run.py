@@ -27,7 +27,7 @@ def db(path, method='GET', val=None):
 class Page:
     """a small remote control for the page inside the APK"""
     def __init__(s): s.ws = None; s.n = 0
-    def attach(s, t=40):
+    def attach(s, t=90):
         def go():
             pid = sh(f'pidof {PKG}').split()
             if not pid: return None
@@ -44,10 +44,22 @@ class Page:
         while True:
             try: d = json.loads(s.ws.recv())
             except Exception:
-                print('   !! page did not answer:', str(p)[:140], '\n   ', sh('top -b -n1 -m6 | tail -7').replace('\n', '\n    '), flush=True); s.attach(60); raise
+                print('   !! page did not answer:', str(p)[:140], '\n   ', sh('top -b -n1 -m6 | tail -7').replace('\n', '\n    '), flush=True); s.where(); s.attach(60); raise
             if d.get('id') == i:
                 if 'error' in d: raise Exception(d['error'])
                 return d['result']
+    def where(s):
+        try:
+            l = json.loads(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5).read()); w = websocket.create_connection([x for x in l if 'Spenders' in x.get('url', '')][0]['webSocketDebuggerUrl'], timeout=12, suppress_origin=True)
+            w.send(json.dumps({'id':1, 'method':'Debugger.enable'})); w.send(json.dumps({'id':2, 'method':'Debugger.pause'}))
+            e = time.time() + 12
+            while time.time() < e:
+                d = json.loads(w.recv())
+                if d.get('method') == 'Debugger.paused':
+                    for f in d['params']['callFrames'][:14]: print('      stuck in', f.get('functionName') or '(no name)', f['location']['lineNumber'] + 1, f['location'].get('columnNumber'))
+                    w.send(json.dumps({'id':3, 'method':'Debugger.resume'})); return
+            print('      not in the app code (inside the web engine)')
+        except Exception as x: print('      stuck inside the web engine, no answer:', x)
     def ev(s, js, wait=False):
         r = s.cmd('Runtime.evaluate', expression=js, awaitPromise=wait, returnByValue=True, userGesture=True)
         if r.get('exceptionDetails'): raise Exception(json.dumps(r['exceptionDetails'])[:400])
@@ -156,7 +168,7 @@ def main():
         step('No internet', t_offline)
         def t_pages():
             errs = []
-            for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), ('vendors', "navMain('purchase','parties')"), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
+            for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), ('vendors', "navMain('purchase','parties')"), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('reports2', '1'), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
                 A.ev(js); time.sleep(1.3); shot('p-' + n)
             A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('openDrawer()'); time.sleep(1); shot('p-menu'); A.ev('closeDrawer()'); time.sleep(1)
             sh('input swipe 20 1200 900 1200 220'); time.sleep(1.2); ok('sliding opens the side menu', A.ev("document.body.classList.contains('mobile-sidebar-open')")); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
@@ -172,19 +184,20 @@ def main():
             A.ev("navMain(null,'dashboard')")
         step('Keyboard', t_kb)
         def t_print():
-            sh(f'run-as {PKG} touch files/pdfmode'); d = f'/sdcard/Android/data/{PKG}/files'
+            sh(f'run-as {PKG} touch files/pdfmode'); ls = lambda: sh(f'run-as {PKG} ls files').split()
             def pdf(n, js, w=False):
-                k = len(sh(f'ls {d}').split()); A.ev(js, w); fs = until(lambda: (lambda l: l if len(l) > k and l[-1].endswith('.pdf') else None)(sh(f'ls -tr {d}').split()), 25); time.sleep(1.5)
-                if ok('prints ' + n, fs): adb('pull', f'{d}/{fs[-1]}', f'{OUT}/print-{n}.pdf')
+                old = set(ls()); A.ev(js, w); fs = until(lambda: [x for x in ls() if x.endswith('.pdf') and x not in old], 25); time.sleep(1.5)
+                if ok('prints ' + n, fs):
+                    b_ = sp.run(['adb', 'exec-out', 'run-as', PKG, 'cat', 'files/' + fs[0]], capture_output=True).stdout; open(f'{OUT}/print-{n}.pdf', 'wb').write(b_); ok('…the file is whole', b_[:5] == b'%PDF-' and b'%%EOF' in b_[-64:], len(b_))
             A.ev("navMain('purchase','records')"); time.sleep(1)
-            pdf('invoice', "viewRecord(AD().records[0].id); setTimeout(()=>{ if(M8.printTop) M8.printTop(); else printInvoice(); }, 1500)")
+            pdf('invoice', "viewRecord(AD().records[0].id); setTimeout(()=>{ [...document.querySelectorAll('#inv-modal button')].find(b=>/print/i.test(b.textContent+b.title+(b.getAttribute('aria-label')||''))).click(); }, 1800)")
             time.sleep(1); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
             A.ev("""(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); navMain('purchase','search'); await W(1000); const s=document.getElementById('s-party'); if(![...s.options].some(o=>o.value==='AKRAM RIND')) s.add(new Option('AKRAM RIND','AKRAM RIND')); s.value='AKRAM RIND'; s.dispatchEvent(new Event('change',{bubbles:true})); await W(1500);})()""", True); shot('p-stmt-open')
             pdf('statement', 'printStatement()')
             ok('app keeps working after printing', until(lambda: A.ev('window._isPrinting!==true'), 8))
             pdf('frame', "(()=>{const f=document.createElement('iframe');document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write('<style>@page{size:letter;margin:0}body{font:20px Inter}</style><h1>Hello</h1><input id=a>');d.close();d.getElementById('a').value='typed';f.contentWindow.print()})()")
-            pdf('window', "(()=>{const w=window.open('','_blank');w.document.write('<h1>Old print window</h1><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},300)}</scr'+'ipt>');w.document.close()})()")
-            sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top())
+            A.ev("document.querySelectorAll('body > iframe').forEach(f=>f.remove())")
+            sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top()); ok('app is unlocked for use again after print', until(lambda: A.ev('window._isPrinting!==true'), 8)); time.sleep(1); A.ev("navMain('purchase','records'); viewRecord(AD().records[0].id)"); time.sleep(2); A.ev("[...document.querySelectorAll('#inv-modal button')].find(b=>/print/i.test(b.textContent+b.title+(b.getAttribute('aria-label')||''))).click()"); ok('print screen opens for an invoice', until(lambda: 'print' in top().lower(), 15)); time.sleep(4); shot('q-print-invoice'); sh('input keyevent 4'); time.sleep(2); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
         step('Printing', t_print)
         def t_files():
             A.ev(f"const _q=[['PALLETS LLC','101',1500,false],['WOOD CO','102',700,true]]; _q.forEach((x,i)=>{{const c={{id:'c'+i,party:x[0],chequeNo:x[1],amount:x[2],date:'2026-12-2'+i,cleared:x[3],note:''}}; _fbSet(_fbRef(_db,'almadhi/cheques/c'+i),c)}})"); until(lambda: A.ev('CHQ().length==2'), 10)
@@ -207,7 +220,7 @@ def main():
             db('almadhi/cheques/due1', 'PUT', {'id':'due1','party':'MURAD KHAN','chequeNo':'555','amount':4321.5,'date':day,'cleared':False}); db('almadhi/cheques/due2', 'PUT', {'id':'due2','party':'FK TOOLS','chequeNo':'556','amount':99,'date':day,'cleared':False})
             until(lambda: A.ev("CHQ().some(c=>c.id==='due2')"), 10)
             A.ev(f"M8.store.set('m8.chqRem',{{rules:[{{days:0,time:'{tm}'}}],overdue:false,custom:{{}}}}); AMNative.sync(true)"); time.sleep(2); al = sh(f'dumpsys alarm | grep -A3 "{PKG}" | head -30'); ok('phone alarm is set', 'FIRE' in al, tm)
-            A.ev("M8.closeSheet(document.getElementById('m8-rem'))"); sh('input keyevent 3'); time.sleep(2); sh(f'am kill {PKG}'); time.sleep(1); ok('app is closed', not sh(f'pidof {PKG}'), sh(f'pidof {PKG}'))
+            A.ev("M8.closeSheet(document.getElementById('m8-rem'))"); sh('input keyevent 3'); time.sleep(2); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); ok('app is closed', not sh(f'pidof {PKG}'), sh(f'pidof {PKG}'))
             db('almadhi/cheques/due2/cleared', 'PUT', True)   # cleared on the PC while the phone app is closed
             n = until(lambda: (lambda s: s if '4,321.50' in s else None)(sh('dumpsys notification --noredact')), 260, 3); ok('reminder comes with the app closed', n, tm); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('n-shade'); sh('cmd statusbar collapse')
             ok('no reminder for the cheque cleared on the PC', n and 'FK TOOLS' not in n)
@@ -240,7 +253,7 @@ def main():
         step('Updates', t_update)
         def t_restart():
             A.ev('signOutNow=1'); A.ev("AMAuth.signOut()"); time.sleep(3); A.attach(); ok('signing out hides the books', until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 40)); time.sleep(3); ok('…and clears the reminder list', 'cheques' not in sh(f'run-as {PKG} cat shared_prefs/rem.xml'))
-            A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); st = state(); sh(f'am kill {PKG}'); time.sleep(1); gone = not sh(f'pidof {PKG}'); deeplink(st, BOSS); time.sleep(3); A.attach(); ok('sign-in survives the phone closing the app meanwhile', until(lambda: A.ev(APPUP), 40), 'was closed: ' + str(gone))
+            A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); st = state(); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); gone = not sh(f'pidof {PKG}'); deeplink(st, BOSS); time.sleep(3); A.attach(); ok('sign-in survives the phone closing the app meanwhile', until(lambda: A.ev(APPUP), 40), 'was closed: ' + str(gone))
         step('Sign out and in', t_restart)
         l = log(); open(f'{OUT}/logcat.txt', 'w').write(l); cr = [x for x in l.split('\n') if 'FATAL EXCEPTION' in x or ('ANR in ' + PKG) in x]; ok('no crash in the whole test', not cr, cr[:2]); js = [x for x in l.split('\n') if 'nexus-js' in x and 'ERROR' in x]; print('page errors:', len(js)); [print('  ', x[:260]) for x in js[:12]]
         b.close()

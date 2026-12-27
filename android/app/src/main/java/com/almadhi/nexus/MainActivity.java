@@ -149,6 +149,8 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
+    void behind(WebView w) { float d = getResources().getDisplayMetrics().density; w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); w.setFocusable(false); box.addView(w, 0, new FrameLayout.LayoutParams((int) (816 * d), (int) (1056 * d))); }
+
     private static String startUrl(Intent i) {
         Uri u = i == null ? null : i.getData();
         if (u != null && "amnexus".equals(u.getScheme()) && "open".equals(u.getAuthority()) && i.getComponent() != null) {
