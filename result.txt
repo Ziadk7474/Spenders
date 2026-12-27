@@ -1,0 +1,73 @@
+PASS app opens and asks to sign in
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+PASS sign-in opens Chrome
+PASS sign-in page is live
+FAIL Google's own sign-in window opens
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app
+PASS PC saved a bill
+PASS bill from the PC shows in the APK
+PASS bill from the APK shows on the PC
+PASS both have the same bills
+PASS an edit made elsewhere arrives
+PASS app notices there is no internet
+PASS bill saved offline shows in the APK
+PASS …and is not in the database yet
+PASS app opens with no internet
+PASS books are there with no internet, also the bill just made
+PASS internet is back
+PASS offline bill reaches the database
+PASS …and the PC
+PASS bill the PC made meanwhile arrives
+PASS nothing doubled
+PASS sliding opens the side menu
+PASS sliding closes it
+PASS bottom bar works
+PASS phone Back goes to the page before
+PASS …without closing the app
+PASS fonts come from the APK
+PASS keyboard opens and the field stays visible
+PASS typing works
+PASS …and closes
+PASS prints invoice
+PASS …the file is whole
+PASS prints statement
+PASS …the file is whole
+PASS prints frame
+PASS …the file is whole
+PASS Android's print screen opens
+PASS back in the app after print
+FAIL app is unlocked for use again after print
+PASS print screen opens for an invoice
+PASS PDF is saved in Downloads
+PASS the PDF is whole
+PASS a notice says so
+PASS Excel is saved in Downloads
+PASS the Excel file is whole
+PASS share screen opens
+PASS copy works
+PASS file picker opens
+PASS web links open outside the app
+FAIL notifications can be allowed
+PASS settings say it is on
+FAIL phone alarm is set
+PASS app is closed
+FAIL reminder comes with the app closed
+FAIL no reminder for the cheque cleared on the PC
+FAIL "Mark as cleared" asks first
+FAIL …and then clears it for everyone
+PASS opening the Fold keeps the page (no restart)
+PASS closing it too
+PASS a half-downloaded update is refused
+PASS a good update is downloaded
+PASS the app runs the new version, still signed in, same books
+PASS a broken update is thrown away by itself
+PASS signing out hides the books
+PASS …and clears the reminder list
+PASS sign-in survives the phone closing the app meanwhile
+PASS no crash in the whole test

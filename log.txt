@@ -1,0 +1,122 @@
+android 13 | web view [('', 'com.google.android.webview, 109.0.5414.123')] | chrome ['109.0.5414.123']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 23.1s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64 Build/TE1A.240213.009) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.123 Mobile Safari/537.36 AMNexus/1.0
+size 412,915,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/com.google.android.apps.chrome.IntentDispatcher}
+PASS sign-in page is live
+FAIL Google's own sign-in window opens  · []
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Live sync
+PASS PC saved a bill
+PASS bill from the PC shows in the APK  · 0.00s
+PASS bill from the APK shows on the PC  · 0.01s
+PASS both have the same bills  · 2
+PASS an edit made elsewhere arrives
+
+── No internet
+PASS app notices there is no internet
+PASS bill saved offline shows in the APK  · {"almadhi/records/1798397570541363":{"op":"set","value":{"id":1798397570541363,"date":"2026-12-27","invNo":"INV-0004","party":"AKRAM RIND","vehicle":"","desc":"PALLET PURCHASE","qty":33,"unit":"PCS","price":3333,"subtotal":109989,"vatApplied":false,"vatAmount":0,"amount":109989,"items":[{"desc":"PAL
+PASS …and is not in the database yet
+PASS app opens with no internet  · 11.4s
+PASS books are there with no internet, also the bill just made  · 3
+PASS internet is back
+PASS offline bill reaches the database
+PASS …and the PC
+PASS bill the PC made meanwhile arrives
+PASS nothing doubled  · 4
+
+── Pages, menu, Back
+PASS sliding opens the side menu
+PASS sliding closes it
+PASS bottom bar works  · page-dashboard
+PASS phone Back goes to the page before  · page-records → page-dashboard
+PASS …without closing the app
+safe area 52px cam=false coarse=false
+PASS fonts come from the APK  · Noto Nastaliq Urdu,Inter
+files 47
+
+── Keyboard
+PASS keyboard opens and the field stays visible  · 915,915.047607421875 → 578,578.2857055664062
+PASS typing works  · AKR
+PASS …and closes
+
+── Printing
+PASS prints invoice
+PASS …the file is whole  · 84157
+PASS prints statement
+PASS …the file is whole  · 262916
+PASS prints frame
+PASS …the file is whole  · 7549
+PASS Android's print screen opens  · com.android.printspooler/.ui.PrintActivity}
+PASS back in the app after print
+FAIL app is unlocked for use again after print
+PASS print screen opens for an invoice
+
+── Files, sharing, links
+PASS PDF is saved in Downloads  · ['AlMadhi-ChequeRegister-2026-12-27.pdf']
+PASS the PDF is whole
+PASS a notice says so
+PASS Excel is saved in Downloads  · ['AlMadhi-ChequeRegister-2026-12-27.xlsx']
+PASS the Excel file is whole
+PASS share screen opens  · android/com.android.internal.app.ChooserActivity}
+PASS copy works
+PASS file picker opens  · com.google.android.documentsui/com.android.documentsui.picker.PickActivity}
+PASS web links open outside the app  · com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity}
+
+── Cheque notifications
+FAIL notifications can be allowed
+PASS settings say it is on  · Get a phone notification at each reminder time, with vibration — even when the app is closed.
+FAIL phone alarm is set  · 18:58
+PASS app is closed
+FAIL reminder comes with the app closed  · 18:58
+FAIL no reminder for the cheque cleared on the PC
+FAIL "Mark as cleared" asks first
+FAIL …and then clears it for everyone
+
+── Fold open / close
+PASS opening the Fold keeps the page (no restart)  · 412 → 750
+PASS closing it too
+
+── Speed
+frames (test machine without a graphics chip): {"idle":{"frames":20,"mid":16.7,"p95":450,"max":450},"menuOpen":{"frames":2,"mid":116.7,"p95":116.7,"max":116.7},"menuClose":{"frames":4,"mid":216.7,"p95":216.7,"max":216.7},"toBills":{"frames":2,"mid":216.7,"p95":216.7,"max":216.7},"toCheques":{"frames":3,"mid":216.7,"p95":383.3,"max":383.3}}
+['TotalTime: 2096']
+page ready ms 2138
+
+── Updates
+PASS a half-downloaded update is refused  · 190
+PASS a good update is downloaded  · 9001
+PASS the app runs the new version, still signed in, same books  · 9001
+PASS a broken update is thrown away by itself  · 190
+
+── Sign out and in
+PASS signing out hides the books
+PASS …and clears the reminder list
+PASS sign-in survives the phone closing the app meanwhile  · was closed: False
+PASS no crash in the whole test  · []
+page errors: 2
+   12-27 18:54:03.155 I/nexus-js( 8278): ERROR ResizeObserver loop limit exceeded @0
+   12-27 18:59:56.467 I/nexus-js( 9846): ERROR Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. @27738
+
+65 passed, 8 failed
+  ✗ Google's own sign-in window opens
+  ✗ app is unlocked for use again after print
+  ✗ notifications can be allowed
+  ✗ phone alarm is set
+  ✗ reminder comes with the app closed
+  ✗ no reminder for the cheque cleared on the PC
+  ✗ "Mark as cleared" asks first
+  ✗ …and then clears it for everyone
