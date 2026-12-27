@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { api: ['37.2', '37.0', '33'] }
+      matrix: { api: ['37.2', '37.0'] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7

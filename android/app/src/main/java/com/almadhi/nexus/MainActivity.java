@@ -160,14 +160,21 @@ public class MainActivity extends Activity {
 
     void behind(WebView w) { float d = getResources().getDisplayMetrics().density; w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); w.setFocusable(false); box.addView(w, 0, new FrameLayout.LayoutParams((int) (816 * d), (int) (1056 * d))); }
 
-    private static String startUrl(Intent i) {
+    /* opened from a notification or shortcut: kept until the page asks for it, so it is never lost while the app is still starting */
+    private JSONObject pendingOpen;
+    JSONObject takeOpen() { JSONObject o = pendingOpen; pendingOpen = null; return o; }
+    private boolean wantsOpen(Intent i) {
         Uri u = i == null ? null : i.getData();
-        if (u != null && "amnexus".equals(u.getScheme()) && "open".equals(u.getAuthority()) && i.getComponent() != null) {
-            String h = hash(u), q = u.getQueryParameter("clear") != null ? u.getQueryParameter("chq") : null;
-            i.setData(null);
-            return WebStore.START + (q != null ? "?clearchq=" + Uri.encode(q) : "") + h;
-        }
-        return WebStore.START;
+        if (u == null || !"amnexus".equals(u.getScheme()) || !"open".equals(u.getAuthority())) return false;
+        String tag = u.getQueryParameter("tag"); if (tag != null) getSystemService(NotificationManager.class).cancel(tag, 1);
+        try { pendingOpen = new JSONObject().put("hash", hash(u)).put("chq", u.getQueryParameter("chq")).put("clear", u.getQueryParameter("clear") != null); } catch (Exception ignored) { }
+        i.setData(null);
+        return true;
+    }
+    private String startUrl(Intent i) {
+        /* the page address says it too, so the app does not go back to the last page first */
+        Uri u = i == null ? null : i.getData(); String h = u == null ? "" : hash(u);
+        return WebStore.START + (wantsOpen(i) ? h : "");
     }
     private static String hash(Uri u) { String h = String.valueOf(u.getQueryParameter("hash")); return h.matches("#(cheques|new-bill|new-sale|statement)") ? h : ""; }
 
@@ -176,11 +183,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(i); setIntent(i);
         Uri u = i.getData(); if (u == null || !"amnexus".equals(u.getScheme())) return;
         if ("auth".equals(u.getAuthority())) { signedIn(u); return; }
-        if ("open".equals(u.getAuthority())) {
-            String tag = u.getQueryParameter("tag"); if (tag != null) getSystemService(NotificationManager.class).cancel(tag, 1);
-            try { bridge.event("open", new JSONObject().put("hash", hash(u)).put("chq", u.getQueryParameter("chq")).put("clear", u.getQueryParameter("clear") != null)); } catch (Exception ignored) { }
-            i.setData(null);
-        }
+        if (wantsOpen(i)) bridge.event("open", null);
     }
 
     /* ── Google sign-in in Chrome ── */

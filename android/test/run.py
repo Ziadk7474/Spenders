@@ -143,7 +143,7 @@ def main():
                 x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); m = re.search(r'text="[^"]*(?:' + t + r')[^"]*"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x)
                 if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
                 return x if m else None
-            ui('No thanks'); time.sleep(2); shot('03-chrome-signin'); x = until(lambda: ui('Continue with Google'), 25, 1); ok('sign-in page is live', x); time.sleep(12); shot('03b-google'); x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); ok("Google's own sign-in window opens", re.search('Sign in with Google|Email or phone|accounts.google|Choose an account', x), re.findall(r'text="([^"]{4,60})"', x)[:8])
+            until(lambda: ui('No thanks'), 8, 1); time.sleep(2); shot('03-chrome-signin'); x = until(lambda: ui('Continue with Google'), 25, 1); ok('sign-in page is live', x); time.sleep(12); shot('03b-google'); x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); ok("Google's own sign-in window opens", re.search('Sign in with Google|Email or phone|accounts.google|Choose an account', x), re.findall(r'text="([^"]{4,60})"', x)[:8])
             st = until(state, 10); ok('sign-in request has a secret code', len(st) >= 24)
             deeplink('A' * 32, BOSS); time.sleep(3); A.attach(); ok('a foreign sign-in answer is ignored', A.ev("!!document.getElementById('am-signin')"))
             ok('sign-in button works again after coming back', until(lambda: A.ev("!document.querySelector('#am-signin [data-a=google]').disabled"), 6))
@@ -176,7 +176,7 @@ def main():
             for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), *([] if ' 16' in ' ' + sh('getprop ro.build.version.release') else [('vendors', "navMain('purchase','parties')")]), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('reports2', '1'), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
                 A.ev(js); time.sleep(1.3); shot('p-' + n)
             A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('openDrawer()'); time.sleep(1); shot('p-menu'); A.ev('closeDrawer()'); time.sleep(1)
-            sh('input swipe 20 1200 900 1200 220'); time.sleep(1.2); ok('sliding opens the side menu', A.ev("document.body.classList.contains('mobile-sidebar-open')")); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
+            sh('input swipe 20 1200 900 1200 220'); ok('sliding opens the side menu', until(lambda: A.ev("document.body.classList.contains('mobile-sidebar-open')"), 6)); time.sleep(1); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
             A.tap('#m10-dock .m10-t[data-tab="home"], #m10-dock .m10-t'); time.sleep(1); ok('bottom bar works', A.ev("document.querySelector('.page.active').id"), A.ev("document.querySelector('.page.active').id"))
             A.tap('#m10-dock .m10-t:nth-of-type(2)'); time.sleep(1.2); pg = A.ev("document.querySelector('.page.active').id"); sh('input keyevent 4'); time.sleep(1.2); ok('phone Back goes to the page before', A.ev("document.querySelector('.page.active').id") != pg, pg + ' → ' + A.ev("document.querySelector('.page.active').id")); ok('…without closing the app', PKG in top())
             A.ev("AMIsland.show({type:'ok',title:'Saved',text:'Test notice',duration:4000})"); time.sleep(1); shot('p-island'); print('safe area', A.ev("(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);const v=getComputedStyle(d).paddingTop;d.remove();return v+' cam='+document.body.classList.contains('m41-cam')+' coarse='+matchMedia('(pointer:coarse)').matches})()"))
@@ -207,7 +207,7 @@ def main():
             A.ev(f"const _q=[['PALLETS LLC','101',1500,false],['WOOD CO','102',700,true]]; _q.forEach((x,i)=>{{const c={{id:'c'+i,party:x[0],chequeNo:x[1],amount:x[2],date:'2026-12-2'+i,cleared:x[3],note:''}}; _fbSet(_fbRef(_db,'almadhi/cheques/c'+i),c)}})"); until(lambda: A.ev('CHQ().length==2'), 10)
             A.ev("navMain(null,'cheques')"); time.sleep(1); A.ev('printChequeListPdf()'); f = until(lambda: [x for x in sh('ls /sdcard/Download').split('\n') if 'ChequeRegister' in x and x.endswith('.pdf')], 15); ok('PDF is saved in Downloads', f, f); time.sleep(.8); shot('f-saved')
             if f: adb('pull', f'/sdcard/Download/{f[0]}', f'{OUT}/cheques.pdf'); ok('the PDF is whole', open(f'{OUT}/cheques.pdf', 'rb').read()[:5] == b'%PDF-')
-            ok('a notice says so', 'Downloads' in A.ev("(document.getElementById('m41')||{}).innerText||''"))
+            ok('a notice says so', until(lambda: 'Downloads' in A.ev("(document.getElementById('m41')||{}).innerText||''"), 6))
             A.ev('exportChequeExcel()'); f = until(lambda: [x for x in sh('ls /sdcard/Download').split('\n') if x.endswith('.xlsx')], 15); ok('Excel is saved in Downloads', f, f)
             if f: adb('pull', f'/sdcard/Download/{f[0]}', f'{OUT}/cheques.xlsx'); ok('the Excel file is whole', open(f'{OUT}/cheques.xlsx', 'rb').read()[:2] == b'PK')
             A.ev("navigator.share({files:[new File([new Blob(['%PDF-1.4 x'])],'Statement.pdf',{type:'application/pdf'})],title:'T',text:'Hi'})"); ok('share screen opens', until(lambda: 'chooser' in top().lower() or 'resolver' in top().lower() or 'intentresolver' in top().lower(), 10), top()); shot('f-share'); sh('input keyevent 4'); time.sleep(1.5)
@@ -232,6 +232,8 @@ def main():
             m = re.search(r'text="OK"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x, re.I)
             if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
             ok('…and then clears it for everyone', until(lambda: db('almadhi/cheques/due1/cleared') is True, 15)); A.attach()
+            db('almadhi/cheques/due3', 'PUT', {'id':'due3','party':'FK TOOLS','chequeNo':'557','amount':5,'date':day,'cleared':False}); until(lambda: A.ev("CHQ().some(c=>c.id==='due3')"), 10); time.sleep(2)
+            sh(f"am start -a android.intent.action.VIEW -n {PKG}/.MainActivity -d 'amnexus://open?hash=%23cheques&chq=due3&clear=1'"); x = until(ui, 30, 1) or ''; ok('…also when the app is already open', '557' in x); sh('input keyevent 4'); time.sleep(1.5); ok('…and Cancel clears nothing', db('almadhi/cheques/due3/cleared') is False); A.attach()
         step('Cheque notifications', t_notify)
         def t_fold():
             A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('window.__mark=42'); w0 = A.ev('innerWidth'); sh('wm size 1968x2184; wm density 420'); time.sleep(4); shot('z-open'); ok('opening the Fold keeps the page (no restart)', A.ev('window.__mark') == 42 and A.ev('innerWidth') > 700, f"{w0} → {A.ev('innerWidth')}")

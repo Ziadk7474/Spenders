@@ -27,25 +27,30 @@
   var EV = {
     afterprint: function(){ window.dispatchEvent(new Event('afterprint')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
     perm: function(d){ INIT.perm = d.perm; },
-    open: function(d){ openAt(d); }
+    open: function(){ takeOpen(); }
   };
 
   /* ── opened from a notification or a long-press shortcut while the app is already running ── */
+  function takeOpen(){ call('takeOpen').then(function(d){ if(d) openAt(d); }).catch(function(){}); }
   function openAt(d){
     var GO = { '#new-bill':['purchase','entry'], '#new-sale':['sales','entry'], '#statement':[null,'search'], '#cheques':[null,'cheques'] }, g = GO[d.hash || ''];
-    var tries = 0, t = setInterval(function(){
-      if(!(typeof window.navMain === 'function' && D.querySelector('.page.active') && window._firebaseReady) && ++tries < 80) return;
+    var n = 0, t = setInterval(function(){
+      /* wait until the app is really open: signed in, opening finished, connected */
+      if(++n > 400){ clearInterval(t); return; }
+      if(!(window._firebaseReady && typeof window.navMain === 'function' && D.querySelector('.page.active')) || D.getElementById('am-guard') || D.getElementById('amx-intro') || D.getElementById('am-signin')) return;
+      var c = null;
+      if(d.clear && d.chq){
+        c = (typeof CHQ === 'function' ? CHQ() : []).filter(function(x){ return String(x.id) === String(d.chq); })[0];
+        if(!c && n < 100) return;                       /* the cheque list is still loading */
+      }
       clearInterval(t);
       try{ if(g) window.navMain(g[0], g[1]); }catch(e){}
-      if(d.clear && d.chq) setTimeout(function(){
-        try{
-          var c = (typeof CHQ === 'function' ? CHQ() : []).filter(function(x){ return String(x.id) === String(d.chq); })[0];
-          if(!c || c.cleared) return;
-          if(confirm('Mark cheque ' + (c.chequeNo ? '#' + c.chequeNo + ' ' : '') + 'from ' + (c.party || '') + ' as cleared?')) toggleChequeCleared(c.id);
-        }catch(e){}
-      }, 600);
-    }, 150);
+      if(c && !c.cleared) setTimeout(function(){
+        if(confirm('Mark cheque ' + (c.chequeNo ? '#' + c.chequeNo + ' ' : '') + 'from ' + (c.party || '') + ' as cleared?')) toggleChequeCleared(c.id);
+      }, 700);
+    }, 200);
   }
+  window.addEventListener('DOMContentLoaded', takeOpen);
 
   /* ── the app is full screen, like the home-screen web app was ── */
   var mm = window.matchMedia.bind(window);

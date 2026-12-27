@@ -66,6 +66,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     private void run(String m, JSONObject o, Reply r) throws Exception {
         switch (m) {
             case "ready": MainActivity.store.ready(); r.ok(true); break;
+            case "takeOpen": r.ok(a.takeOpen()); break;
             case "askNotify": a.askNotify(r); break;
             case "notify": Reminders.notify(a, o.optString("title"), o.optString("body"), o.optString("tag", "am"), o.optString("chq")); r.ok(true); break;
             case "cancelNotify": a.getSystemService(NotificationManager.class).cancel(o.optString("tag"), 1); r.ok(true); break;
