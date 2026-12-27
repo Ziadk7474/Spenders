@@ -13468,7 +13468,9 @@ async function amGate(app, db, getFn, refFn){
       const el = document.createElement('div'); el.id = 'am-signin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.dataset.kind = kind;
       const email = auth.currentUser && auth.currentUser.email;
       el.innerHTML = '<div class="ams-card">' +
-        '<div class="ams-logo">am<i></i></div>' +
+        /* (Dec 27) the new Madhi "m", as in the header (was still the old "am.") */
+        (window.__AMLP ? '<div class="ams-m" style="width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#3B342E,#1B1815 60%,#100E0C);display:grid;place-items:center"><svg viewBox="164 301 696 422" width="50" aria-hidden="true"><path fill="#FFF6EC" d="' + window.__AMLP.c + '"/><path fill="#E8501A" d="' + window.__AMLP.b.join('') + '"/></svg></div>'
+                       : '<div class="ams-logo">am<i></i></div>') +
         (kind === 'noaccess'
           ? '<h1>No access</h1><p>' + (email ? '<b>' + email.replace(/[<>&"]/g, '') + '</b> is not allowed to open these books.' : 'This account is not allowed.') + ' Ask the owner to add it, or sign out and use another Google account.</p>' +
             '<button type="button" class="ams-btn" data-a="switch">Sign out</button>'
