@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=192;window.AM_CHANGES=[{"v":192,"d":"2026-12-28","n":["Change a customer's name everywhere","Quick swipes on the menu are not missed"]},{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=193;window.AM_CHANGES=[{"v":193,"d":"2026-12-28","n":["App lock is back right after printing"]},{"v":192,"d":"2026-12-28","n":["Change a customer's name everywhere","Quick swipes on the menu are not missed"]},{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -21195,6 +21195,7 @@ function printUrduStmt() {
   // there's no race window where a stray blur/visibilitychange can slip
   // through before the guard is actually listening. ──
   window._isPrinting = true;
+  if(window.M8 && M8.guardPrint) M8.guardPrint();
   (function() {
     var _guardCleared = false;
     function clearPrintGuard() {
@@ -22900,12 +22901,18 @@ AMCViewport.onSettle(function(){
   function guardPrint(){
     _hold = true; clearTimeout(_holdT);
     var armed = false, done = false;
-    function release(){ if(done) return; done = true; clearTimeout(_holdT); _holdT = setTimeout(function(){ _hold = false; }, 900);
+    function release(){ if(done) return; done = true; clearInterval(iv); clearTimeout(_holdT); _holdT = setTimeout(function(){ _hold = false; _rawPrinting = false; }, 900);
       window.removeEventListener('focus', onBack); document.removeEventListener('visibilitychange', onBack); }
     function onBack(){ if(armed && !document.hidden && document.hasFocus()) release(); }
     setTimeout(function(){ armed = true; }, 1200);
+    /* (Dec 28) the phone gives the "you are back" signal to the hidden print page, not to the app, when that page had
+       the focus (invoices, the Urdu statement): it was missed and the app lock stayed off for up to 2 minutes.
+       Now the app also looks for itself: it saw you leave, and you are here again. */
+    var away = false, iv = setInterval(function(){
+      if(document.hidden || !document.hasFocus()) away = true; else if(away && armed) release();
+    }, 400);
     window.addEventListener('focus', onBack); document.addEventListener('visibilitychange', onBack);
-    _holdT = setTimeout(function(){ _hold = false; }, 120000);
+    _holdT = setTimeout(function(){ clearInterval(iv); _hold = false; }, 120000);
   }
   M8.guardPrint = guardPrint;
 
