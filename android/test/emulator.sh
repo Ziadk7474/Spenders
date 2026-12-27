@@ -13,6 +13,7 @@ J
 (cd /tmp/fb && npx -y firebase-tools@14 emulators:start --only auth,database --project al-madhi-ledger > /tmp/fb.log 2>&1 &)
 IMG="system-images;android-$API;google_apis;x86_64"
 SM=$ANDROID_HOME/cmdline-tools/latest/bin
+$SM/sdkmanager --list 2>/dev/null | grep -oE "system-images;android-3[6-9][^ ]*google_apis[^ ]*x86_64" | sort -u
 yes | $SM/sdkmanager --install "$IMG" emulator platform-tools > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 export ANDROID_AVD_HOME=$HOME/.android/avd

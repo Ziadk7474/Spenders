@@ -86,7 +86,7 @@ class H(http.server.BaseHTTPRequestHandler):
 threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8099), H).serve_forever, daemon=True).start()
 
 def pc_open(p):
-    b = p.chromium.launch(channel='chrome'); c = b.new_context(viewport={'width':1500, 'height':900}); pg = c.new_page()
+    b = p.chromium.launch(channel='chrome', args=['--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets,BlockInsecurePrivateNetworkRequests']); c = b.new_context(viewport={'width':1500, 'height':900}); pg = c.new_page()
     def rt(r):
         u = r.request.url; q = u.split('?')[0]
         if q.startswith(ORI):

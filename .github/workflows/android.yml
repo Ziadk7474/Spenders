@@ -4,7 +4,7 @@
 name: Android app
 on:
   push: { branches: [android-app] }
-permissions: { contents: read }
+permissions: { contents: write }   # only to put the build and the test pictures on throwaway branches (android-out-*)
 concurrency: { group: android-app, cancel-in-progress: true }
 jobs:
   build:
@@ -27,6 +27,11 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/3* | sort -V | tail -1); cp $BT/lib/apksigner.jar pack/; $BT/aapt2 dump badging pack/app-release-unsigned.apk | head -30; ls -la pack
       - uses: actions/upload-artifact@v6
         with: { name: apk, path: android/pack, retention-days: 3 }
+      - name: Results
+        if: always()
+        run: |
+          rm -rf /tmp/o && cp -r android/pack /tmp/o && cd /tmp/o && git init -q -b out && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm out
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:android-out-apk
   test:
     needs: build
     runs-on: ubuntu-latest
@@ -44,6 +49,8 @@ jobs:
         working-directory: android
         env: { API: '${{ matrix.api }}', OUT: out }
         run: bash test/emulator.sh
-      - uses: actions/upload-artifact@v6
+      - name: Results
         if: always()
-        with: { name: 'test-${{ matrix.api }}', path: android/out, retention-days: 3 }
+        run: |
+          rm -rf /tmp/o && cp -r android/out /tmp/o && cd /tmp/o && git init -q -b out && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm out
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:android-out-${{ matrix.api }}
