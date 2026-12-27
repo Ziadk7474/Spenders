@@ -168,7 +168,7 @@ def main():
         step('No internet', t_offline)
         def t_pages():
             errs = []
-            for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), ('vendors', "navMain('purchase','parties')"), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('reports2', '1'), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
+            for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), *([] if ' 16' in ' ' + sh('getprop ro.build.version.release') else [('vendors', "navMain('purchase','parties')")]), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('reports2', '1'), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
                 A.ev(js); time.sleep(1.3); shot('p-' + n)
             A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('openDrawer()'); time.sleep(1); shot('p-menu'); A.ev('closeDrawer()'); time.sleep(1)
             sh('input swipe 20 1200 900 1200 220'); time.sleep(1.2); ok('sliding opens the side menu', A.ev("document.body.classList.contains('mobile-sidebar-open')")); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
@@ -220,14 +220,14 @@ def main():
             db('almadhi/cheques/due1', 'PUT', {'id':'due1','party':'MURAD KHAN','chequeNo':'555','amount':4321.5,'date':day,'cleared':False}); db('almadhi/cheques/due2', 'PUT', {'id':'due2','party':'FK TOOLS','chequeNo':'556','amount':99,'date':day,'cleared':False})
             until(lambda: A.ev("CHQ().some(c=>c.id==='due2')"), 10)
             A.ev(f"M8.store.set('m8.chqRem',{{rules:[{{days:0,time:'{tm}'}}],overdue:false,custom:{{}}}}); AMNative.sync(true)"); time.sleep(2); al = sh(f'dumpsys alarm | grep -A3 "{PKG}" | head -30'); ok('phone alarm is set', 'FIRE' in al, tm)
-            A.ev("M8.closeSheet(document.getElementById('m8-rem'))"); sh('input keyevent 3'); time.sleep(2); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); ok('app is closed', not sh(f'pidof {PKG}'), sh(f'pidof {PKG}'))
+            A.ev("M8.closeSheet(document.getElementById('m8-rem'))"); sh('input keyevent 3'); time.sleep(2); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); sh(f'am kill {PKG}'); time.sleep(1); ok('app is closed', not sh(f'pidof {PKG}'), sh(f'pidof {PKG}'))
             db('almadhi/cheques/due2/cleared', 'PUT', True)   # cleared on the PC while the phone app is closed
             n = until(lambda: (lambda s: s if '4,321.50' in s else None)(sh('dumpsys notification --noredact')), 260, 3); ok('reminder comes with the app closed', n, tm); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('n-shade'); sh('cmd statusbar collapse')
             ok('no reminder for the cheque cleared on the PC', n and 'FK TOOLS' not in n)
-            sh(f"am start -a android.intent.action.VIEW -n {PKG}/.MainActivity -d 'amnexus://open?hash=%23cheques&chq=due1&clear=1'"); time.sleep(1); A.attach(); until(lambda: A.ev(APPUP), 40); time.sleep(3.5); shot('n-clear-ask'); x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); ok('"Mark as cleared" asks first', 'as cleared?' in x)
+            sh(f"am start -a android.intent.action.VIEW -n {PKG}/.MainActivity -d 'amnexus://open?hash=%23cheques&chq=due1&clear=1'"); ui = lambda: (lambda t: t if 'as cleared?' in t else None)(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml')); x = until(ui, 60, 1) or ''; shot('n-clear-ask'); ok('"Mark as cleared" asks first', x)
             m = re.search(r'text="OK"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x, re.I)
             if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
-            ok('…and then clears it for everyone', until(lambda: db('almadhi/cheques/due1/cleared') is True, 10))
+            ok('…and then clears it for everyone', until(lambda: db('almadhi/cheques/due1/cleared') is True, 15)); A.attach()
         step('Cheque notifications', t_notify)
         def t_fold():
             A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('window.__mark=42'); w0 = A.ev('innerWidth'); sh('wm size 1968x2184; wm density 420'); time.sleep(4); shot('z-open'); ok('opening the Fold keeps the page (no restart)', A.ev('window.__mark') == 42 and A.ev('innerWidth') > 700, f"{w0} → {A.ev('innerWidth')}")

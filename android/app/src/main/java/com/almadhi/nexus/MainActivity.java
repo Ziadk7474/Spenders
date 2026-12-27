@@ -99,7 +99,16 @@ public class MainActivity extends Activity {
             @Override public boolean onPreDraw() { if (!drawn && System.currentTimeMillis() - t0 < 4000) return false; box.getViewTreeObserver().removeOnPreDrawListener(this); return true; }
         });
         Reminders.channel(this);
+        if (webVer > 0 && webVer < 140 && !BuildConfig.DEBUG) ui.postDelayed(this::oldEngine, 6000);
         ui.postDelayed(() -> new Thread(() -> store.update()).start(), 20000);
+    }
+
+    /** the part of Android that draws the app is updated by the Play Store; very old ones are slow and can hang */
+    private void oldEngine() {
+        if (isFinishing()) return;
+        new AlertDialog.Builder(this).setMessage("Update \"Android System WebView\" in the Play Store. This phone has an old version (" + webVer + "), and am. nexus can be slow or stop with it.")
+                .setPositiveButton("Update", (d, w) -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))); } catch (ActivityNotFoundException ignored) { } })
+                .setNegativeButton("Later", null).show();
     }
 
     /** the fastest refresh rate the screen has (120 Hz on the Fold) */
