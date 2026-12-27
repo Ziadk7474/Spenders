@@ -116,6 +116,7 @@ def pc_open(p):
     pg.reload(); pg.wait_for_function(APPUP, timeout=40000); return b, pg
 
 def step(name, f):
+    if os.environ.get('ONLY') and not re.search(os.environ['ONLY'], name): return
     print('\n──', name, flush=True)
     try: f()
     except Exception as e: ok(name + ' (stopped)', False, repr(e)); traceback.print_exc(); shot('ERR-' + re.sub(r'\W+', '-', name))
@@ -199,6 +200,9 @@ def main():
             time.sleep(1); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
             A.ev("""(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); navMain('purchase','search'); await W(1000); const s=document.getElementById('s-party'); if(![...s.options].some(o=>o.value==='AKRAM RIND')) s.add(new Option('AKRAM RIND','AKRAM RIND')); s.value='AKRAM RIND'; s.dispatchEvent(new Event('change',{bubbles:true})); await W(1500);})()""", True); shot('p-stmt-open')
             pdf('statement', 'printStatement()')
+            pay = "(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); const d=new Date().toISOString(); _fbSet(_fbRef(_db,'almadhi/payments/900'),{id:900,date:'2026-12-27',party:'AKRAM RIND',paidBy:'ZAWAR',method:'CASH',amount:5000,allocMode:'manual',allocations:[{invId:DB.purchase.records[0].id,amount:5000}],recNo:1,createdAt:d}); await W(1500); navMain('purchase','payments'); await W(1000); M36.openPay(900); await W(1800); })()"
+            A.ev(pay, True); pdf('voucher', "printPaymentReceipt(900); setTimeout(()=>{const f=[...document.querySelectorAll('iframe')].pop(); if(f&&!window.__pv) f.contentWindow.print()},2500)")
+            A.ev("document.querySelectorAll('.modal-overlay,.m36').forEach(m=>{m.style.display='none'}); navMain('purchase','search')"); time.sleep(1.5); pdf('urdu', "document.getElementById('ur-party')&&(document.getElementById('ur-party').value='AKRAM RIND'); printUrduStmt()"); A.ev("navMain('purchase','search')"); time.sleep(1)
             pdf('frame', "(()=>{const f=document.createElement('iframe');document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write('<style>@page{size:letter;margin:0}body{font:20px Inter}</style><h1>Hello</h1><input id=a>');d.close();d.getElementById('a').value='typed';f.contentWindow.print()})()")
             A.ev("document.querySelectorAll('body > iframe').forEach(f=>f.remove())")
             sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top()); ok('app is unlocked for use again after print', until(lambda: A.ev('window._isPrinting!==true'), 8)); time.sleep(1); A.ev("navMain('purchase','records'); viewRecord(AD().records[0].id)"); time.sleep(2); A.ev("[...document.querySelectorAll('#inv-modal button')].find(b=>/print/i.test(b.textContent+b.title+(b.getAttribute('aria-label')||''))).click()"); ok('print screen opens for an invoice', until(lambda: 'print' in top().lower(), 15)); time.sleep(4); shot('q-print-invoice'); sh('input keyevent 4'); time.sleep(2); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")

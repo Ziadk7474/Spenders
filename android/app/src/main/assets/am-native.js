@@ -141,7 +141,9 @@
     [].forEach.call(a, function(el, i){ var t = b[i]; if(!t) return;
       if(el.tagName === 'CANVAS'){ try{ var im = doc.createElement('img'); im.src = el.toDataURL(); im.style.cssText = el.style.cssText; im.width = el.clientWidth || el.width; t.replaceWith(im); }catch(e){} }
       else if(el.tagName === 'TEXTAREA') t.textContent = el.value; else t.setAttribute('value', el.value); });
-    return call('printHtml', { html:'<!DOCTYPE html>' + c.outerHTML, title:doc.title || D.title || 'am. nexus', page:pageSize(doc) }).then(function(){ try{ w.dispatchEvent(new Event('afterprint')); }catch(e){} }, function(e){ if(typeof toast === 'function') toast('Could not open print: ' + (e.message || e), 'error'); });
+    var ps = pageSize(doc);
+    if(!ps.own){ var st = doc.createElement('style'); st.textContent = '@page{margin:10mm}'; (c.querySelector('head') || c).appendChild(st); }   /* Chrome's usual 1 cm */
+    return call('printHtml', { html:'<!DOCTYPE html>' + c.outerHTML, title:doc.title || D.title || 'am. nexus', page:ps }).then(function(){ try{ w.dispatchEvent(new Event('afterprint')); }catch(e){} }, function(e){ if(typeof toast === 'function') toast('Could not open print: ' + (e.message || e), 'error'); });
   }
   /* whatever happens with the print screen: once you are back in the app, printing counts as finished */
   window.addEventListener('focus', function(){ setTimeout(function(){ if(window._isPrinting && D.hasFocus()) window._isPrinting = false; }, 4000); });

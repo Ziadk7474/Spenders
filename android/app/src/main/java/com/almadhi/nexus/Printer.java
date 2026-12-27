@@ -47,7 +47,7 @@ final class Printer {
         PrintDocumentAdapter in = w.createPrintDocumentAdapter(job);
         PrintDocumentAdapter ad = new PrintDocumentAdapter() {
             @Override public void onStart() { in.onStart(); }
-            @Override public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle x) { in.onLayout(o, n, c, cb, x); }
+            @Override public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle x) { in.onLayout(o, plain(n), c, cb, x); }
             @Override public void onWrite(PageRange[] p, ParcelFileDescriptor d, CancellationSignal c, WriteResultCallback cb) { in.onWrite(p, d, c, cb); }
             @Override public void onFinish() { in.onFinish(); end.run(); if (w == keep) w.postDelayed(() -> { if (w == keep) drop(); }, 1500); }
         };
@@ -56,10 +56,20 @@ final class Printer {
         ((PrintManager) a.getSystemService(Context.PRINT_SERVICE)).print(job, ad, at);
     }
 
+    /* the margins are part of our pages (CSS). The web view adds a printer's own margins wrongly (about 8 times too big), so they are taken out */
+    private static PrintAttributes plain(PrintAttributes n) {
+        PrintAttributes.Builder b = new PrintAttributes.Builder().setMinMargins(PrintAttributes.Margins.NO_MARGINS);
+        if (n.getMediaSize() != null) b.setMediaSize(n.getMediaSize());
+        if (n.getResolution() != null) b.setResolution(n.getResolution());
+        if (n.getColorMode() != 0) b.setColorMode(n.getColorMode());
+        if (n.getDuplexMode() != 0) b.setDuplexMode(n.getDuplexMode());
+        return b.build();
+    }
+
     private static PrintAttributes attrs(JSONObject p) {
         String s = p == null ? "A4" : p.optString("size", "A4");
         PrintAttributes.MediaSize m = s.equals("LETTER") ? PrintAttributes.MediaSize.NA_LETTER : s.equals("LEGAL") ? PrintAttributes.MediaSize.NA_LEGAL : s.equals("A5") ? PrintAttributes.MediaSize.ISO_A5 : PrintAttributes.MediaSize.ISO_A4;
         if (p != null && p.optBoolean("land")) m = m.asLandscape();
-        return new PrintAttributes.Builder().setMediaSize(m).setColorMode(PrintAttributes.COLOR_MODE_COLOR).setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600)).setMinMargins(p != null && !p.optBoolean("own") ? new PrintAttributes.Margins(394, 394, 394, 394) : PrintAttributes.Margins.NO_MARGINS).build();
+        return new PrintAttributes.Builder().setMediaSize(m).setColorMode(PrintAttributes.COLOR_MODE_COLOR).setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600)).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build();
     }
 }

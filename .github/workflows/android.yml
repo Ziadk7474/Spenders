@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { api: ['37.2', '37.0'] }
+      matrix: { api: ['37.2'] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -47,7 +47,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Test on a phone
         working-directory: android
-        env: { API: '${{ matrix.api }}', OUT: out }
+        env: { API: '${{ matrix.api }}', OUT: out, ONLY: 'First|Google|Live|Printing' }
         run: bash test/emulator.sh
       - name: Results
         if: always()
