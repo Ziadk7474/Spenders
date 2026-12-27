@@ -13825,6 +13825,20 @@ function stripUndefined(v) {
   return v;
 }
 
+/* (Dec 27) A bill, payment or cheque saved with no internet shows in the lists at once and goes into the saved copy
+   on this phone (it only appeared after the internet came back, so it looked lost). Sending it is unchanged. */
+function showOfflineSave(path, value){
+  try{
+    const m = /^almadhi(\/sales)?\/(records|payments|cheques)\/([^/]+)$/.exec(path); if(!m || !value || typeof value !== 'object') return;
+    const mod = m[2] === 'cheques' ? DB.purchase : DB[m[1] ? 'sales' : 'purchase'], v = JSON.parse(JSON.stringify(value));
+    const list = (mod[m[2]] || []).filter(x => String(x && x.id) !== m[3]); list.push(v);
+    list.sort(m[2] === 'cheques' ? (a,b) => (a.date||'').localeCompare(b.date||'') : (a,b) => (b.date||'').localeCompare(a.date||''));
+    mod[m[2]] = list;
+    _cacheDBNow();
+    setTimeout(refreshCurrentPage, 0);
+  }catch(e){ console.warn('offline save view', e); }
+}
+
 async function fbWrite(path, value) {
   if(!window._firebaseReady) { toast('Not connected yet. Try again in a moment', 'error'); return false; }
   value = stripUndefined(value);
@@ -13832,6 +13846,7 @@ async function fbWrite(path, value) {
   if(!navigator.onLine) {
     window._writeQueue = window._writeQueue || [];
     window._writeQueue.push({ path, value });
+    showOfflineSave(path, value);
     setSyncStatus('syncing');
     toast('Saved on this phone. It will sync when you are back online', 'warn');
     return true; // optimistic
@@ -14029,10 +14044,17 @@ function getPartyBalance(party) { return Math.round((getPartyPurchased(party) - 
 
 // Next available ID — always computed from current data to avoid conflicts
 function getNextId() {
-  const maxRec = AD().records.reduce((m,r)=>Math.max(m,r.id||0),0);
-  const maxPay = AD().payments.reduce((m,p)=>Math.max(m,p.id||0),0);
+  const top = (m,x)=> (x.id||0) < OFFLINE_ID ? Math.max(m,x.id||0) : m;   /* offline numbers don't move the normal counter */
+  const maxRec = AD().records.reduce(top,0);
+  const maxPay = AD().payments.reduce(top,0);
   return Math.max(AD().nextId, maxRec+1, maxPay+1);
 }
+/* (Dec 27) A number for something saved with no internet. The normal number comes from the server, so with no
+   internet the save waited for ever, and the bill was lost if the app was closed. These come from the clock
+   (thousandths of a millisecond + chance), so two phones can never make the same one. */
+const OFFLINE_ID = 1e14;
+function offlineIds(n){ const b = Date.now()*1000 + Math.floor(Math.random()*900); return Array.from({ length:n }, (_, i) => b + i); }
+function bumpNextId(id){ if(id < OFFLINE_ID) AD().nextId = Math.max(AD().nextId||1, id+1); }
 function getNextInv() {
   const nums = AD().records.map(r=>{const m=(r.invNo||'').match(/(\d+)$/);return m?parseInt(m[1]):0;});
   return Math.max(AD().nextInv, ...(nums.length?nums:[0]))+1;
@@ -14072,18 +14094,21 @@ async function allocateRecordIds(n) {
     return out;
   };
   if(!window._firebaseReady || !window._fbTransaction) return local();
+  if(!navigator.onLine) return offlineIds(n);
   try {
-    const res = await window._fbTransaction(
+    /* internet on but no answer (weak signal): don't hold the save longer than 3 s */
+    const res = await Promise.race([ new Promise(r => setTimeout(() => r('slow'), 3000)), window._fbTransaction(
       window._fbRef(window._db, MODE_ROOT()+'/meta/nextId'),
       cur => Math.max((cur||0)+n, floor+n-1)
-    );
+    ) ]);
+    if(res === 'slow') return offlineIds(n);
     const v = res && res.snapshot ? res.snapshot.val() : null;
     const top = (typeof v === 'number' && v >= floor+n-1) ? v : (floor+n-1);
     const out = [];
     for(let i=n-1;i>=0;i--) out.push(top-i);
     AD().nextId = Math.max(AD().nextId||1, top+1);
     return out;
-  } catch(e){ return local(); }
+  } catch(e){ return offlineIds(n); }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -15624,7 +15649,7 @@ async function saveEntry() {
   const _ids   = await allocateRecordIds(_needsPayId ? 2 : 1);
   const newId  = _ids[0];
   const newInv = getNextInv();
-  AD().nextId    = Math.max(AD().nextId, _ids[_ids.length-1] + 1);
+  bumpNextId(_ids[_ids.length-1]);
   // getNextInv() = highest number in use + 1, so the counter keeps the number
   // just used (storing +1 here made every second number get skipped).
   AD().nextInv   = Math.max(AD().nextInv || 0, newInv);
@@ -17222,7 +17247,7 @@ async function savePayment() {
   _paySaveBusy = true;
   try {
   const payId = await allocateRecordId();
-  AD().nextId = payId + 1;
+  bumpNextId(payId);
   const pmMonth = document.getElementById('pm-month').value || null;
   const pay = {
     id: payId, recNo: getNextRecNo(), date, party,
@@ -33750,7 +33775,7 @@ AMCViewport.onSettle(function(){
       refresh(); return true;
     }
     var id = (await allocateRecordIds(1))[0];
-    AD().nextId = Math.max(AD().nextId || 1, id + 1);
+    bumpNextId(id);
     if(kind === 'owe'){
       await fbSaveRecord({ id:id, date:date, invNo:'OPENING', party:party, vehicle:'Opening balance', desc:LABEL, qty:1, unit:'', price:amount,
         subtotal:amount, vatApplied:false, vatAmount:0, amount:amount, items:[{ desc:LABEL, qty:1, unit:'', price:amount, amount:amount }],
