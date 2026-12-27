@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=190;window.AM_CHANGES=[{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=191;window.AM_CHANGES=[{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -10117,7 +10117,7 @@ catch (e) { document.documentElement.classList.add('in-frame'); }
   <div class="lock-title">am. nexus</div>
 
   <div class="lock-card">
-    <div class="lock-label" id="lock-prompt-label">Enter Password</div>
+    <div class="lock-label" id="lock-prompt-label">Enter PIN</div>
     <div style="position:relative">
       <input type="password" id="lock-input-field" class="lock-pass-input" placeholder="••••" autocomplete="off"
         inputmode="numeric" pattern="[0-9]*" enterkeyhint="go"
@@ -10194,10 +10194,10 @@ catch (e) { document.documentElement.classList.add('in-frame'); }
 <!-- PIN SETUP MODAL -->
 <div id="pin-setup-modal" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px">
   <div class="lock-settings-card" style="max-width:340px">
-    <div class="lock-settings-title" id="pin-setup-title">Set Password</div>
-    <div class="lock-label" id="pin-setup-prompt">Enter New Password</div>
+    <div class="lock-settings-title" id="pin-setup-title">Set a PIN</div>
+    <div class="lock-label" id="pin-setup-prompt">New PIN</div>
     <div style="margin-bottom:16px">
-      <input type="text" id="setup-input-field" style="width:100%;height:46px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:0 14px;color:#fff;font-size:16px;outline:none;font-family:var(--mono)" placeholder="Alphabet, numbers, symbols...">
+      <input type="text" id="setup-input-field" style="width:100%;height:46px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:0 14px;color:#fff;font-size:16px;outline:none;font-family:var(--mono)" placeholder="Numbers" inputmode="numeric">
     </div>
     <div class="lock-error-msg" id="pin-setup-error"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
@@ -10296,6 +10296,18 @@ const LOCK = {
     return ok;
   },
   setBio(v)     { localStorage.setItem(this.BIO_KEY, v ? '1' : '0'); },
+
+  /* (Dec 28) "Lock when I leave": at once (as always), or only after 1 / 5 / 15 minutes away.
+     Closing the app fully always locks it, whatever is chosen. */
+  after()       { const m = parseInt(localStorage.getItem('almadhi_lock_after'), 10); return [1, 5, 15].indexOf(m) >= 0 ? m : 0; },
+  setAfter(m)   { localStorage.setItem('almadhi_lock_after', String(m)); },
+  left()        { if(!this.after()) { this.clearSession(); return; } if(!sessionStorage.getItem('almadhi_left_at')) sessionStorage.setItem('almadhi_left_at', String(Date.now())); },
+  back()        {
+    const t = +sessionStorage.getItem('almadhi_left_at') || 0; if(!t) return;
+    sessionStorage.removeItem('almadhi_left_at');
+    const gone = Date.now() - t;
+    if(gone < 0 || gone > this.after() * 60000) this.clearSession();
+  },
 };
 
 // ── State ──
@@ -10335,6 +10347,7 @@ window._isPrinting = false;
 // ── INIT ──
 function lockInit() {
   detectBioSupport();
+  LOCK.back();
   if(LOCK.hasPin() && !LOCK.isUnlocked()) {
     showLockScreen();
   }
@@ -10370,19 +10383,19 @@ function lockInit() {
     if(window._isPrinting) return;
     if(document.hidden && _picking()) return;
     if(!document.hidden && window._amPicking){ window._amPicking = 0; return; }
-    if(document.hidden) { if(LOCK.hasPin()) LOCK.clearSession(); }
-    else { _lockIfDue(); }
+    if(document.hidden) { if(LOCK.hasPin()) LOCK.left(); }
+    else { LOCK.back(); _lockIfDue(); }
   });
   /* (Nov 30) No lock on 'blur' any more. Blur only means another window has the focus — on the Fold's
      split screen or pop-up view, tapping the other app (WhatsApp, the camera, a photo) blurred the app
      while it was still on screen, so it locked every time you came back to it. It still locks the
      moment it really goes to the background (hidden / page hide). */
-  window.addEventListener('focus', _lockIfDue);
+  window.addEventListener('focus', () => { LOCK.back(); _lockIfDue(); });
   window.addEventListener('pagehide', () => {
     if(window._isPrinting || _picking()) return;
-    if(LOCK.hasPin()) LOCK.clearSession();
+    if(LOCK.hasPin()) LOCK.left();
   });
-  window.addEventListener('pageshow', _lockIfDue);
+  window.addEventListener('pageshow', () => { LOCK.back(); _lockIfDue(); });
 }
 
 // Password is the primary path — the lock screen always opens on the
@@ -10400,7 +10413,7 @@ function showLockScreen() {
   document.getElementById('lock-input-field').value = '';
   document.getElementById('lock-error').textContent = '';
   document.getElementById('lock-input-field').classList.remove('error');
-  document.getElementById('lock-prompt-label').textContent = 'Enter Password';
+  document.getElementById('lock-prompt-label').textContent = 'Enter PIN';
   lo.style.display = 'flex';
   lo.classList.remove('hiding');
   document.getElementById('lock-input-field').dataset.awaitingClear = '';
@@ -10512,7 +10525,7 @@ async function checkLockPin() {
     document.getElementById('lock-input-field').dataset.awaitingClear = '';
     hideLockScreen();
   } else {
-    document.getElementById('lock-error').textContent = 'Incorrect password. Try again.';
+    document.getElementById('lock-error').textContent = 'Wrong PIN. Try again.';
     const el = document.getElementById('lock-input-field');
     el.classList.add('error');
     el.dataset.awaitingClear = '1';
@@ -10614,13 +10627,13 @@ async function lockBioRegister() {
 // ── Password Setup ──
 async function processSetupPin() {
   const val = document.getElementById('setup-input-field').value;
-  if(!val) { document.getElementById('pin-setup-error').textContent = 'Please enter a password'; return; }
+  if(!val) { document.getElementById('pin-setup-error').textContent = 'Type a PIN first'; return; }
   
   if(_setupStage === 'first') {
     _setupFirst = val;
     document.getElementById('setup-input-field').value = '';
     _setupStage = 'confirm';
-    document.getElementById('pin-setup-prompt').textContent = 'Confirm Password';
+    document.getElementById('pin-setup-prompt').textContent = 'Type it again';
     document.getElementById('pin-setup-error').textContent = '';
     document.getElementById('setup-input-field').focus();
   } else {
@@ -10630,10 +10643,10 @@ async function processSetupPin() {
       try{ localStorage.setItem('almadhi_pin_numeric', /^\d+$/.test(val) ? '1' : '0'); }catch(e){}
       closePinSetup(true);
       updateLockSettingsUI();
-      if(typeof toast === 'function') toast('Password set', 'success');
+      if(typeof toast === 'function') toast('PIN set', 'success');
       if(_setupMode === 'set') LOCK.setUnlocked();
     } else {
-      document.getElementById('pin-setup-error').textContent = 'Passwords do not match. Try again.';
+      document.getElementById('pin-setup-error').textContent = 'They do not match. Try again.';
       const el = document.getElementById('setup-input-field');
       el.classList.add('error');
       setTimeout(() => {
@@ -10641,7 +10654,7 @@ async function processSetupPin() {
         document.getElementById('setup-input-field').value = '';
         _setupStage = 'first';
         _setupFirst = '';
-        document.getElementById('pin-setup-prompt').textContent = 'Enter New Password';
+        document.getElementById('pin-setup-prompt').textContent = 'New PIN';
         document.getElementById('pin-setup-error').textContent = '';
         document.getElementById('setup-input-field').focus();
       }, 700);
@@ -10654,8 +10667,8 @@ function openPinSetup(mode) {
   document.getElementById('setup-input-field').value = '';
   _setupStage = 'first';
   _setupFirst = '';
-  document.getElementById('pin-setup-title').textContent = mode === 'change' ? 'Change Password' : 'Set New Password';
-  document.getElementById('pin-setup-prompt').textContent = 'Enter New Password';
+  document.getElementById('pin-setup-title').textContent = mode === 'change' ? 'Change PIN' : 'Set a PIN';
+  document.getElementById('pin-setup-prompt').textContent = 'New PIN';
   document.getElementById('pin-setup-error').textContent = '';
   document.getElementById('pin-setup-modal').style.display = 'flex';
   setTimeout(() => document.getElementById('setup-input-field').focus(), 100);
@@ -10672,6 +10685,7 @@ function cancelPinSetup() {
 
 // ── Settings ──
 function openLockSettings() {
+  if(window.AMLockSheet) { AMLockSheet.open(); return; }
   updateLockSettingsUI();
   document.getElementById('lock-settings-modal').classList.add('open');
 }
@@ -10703,11 +10717,11 @@ function lockSettingsChangePin() {
 }
 
 function lockSettingsRemovePin() {
-  if(!confirm('Remove Password? The app will no longer be protected.')) return;
+  if(!confirm('Remove the PIN? Anyone can then open the app.')) return;
   LOCK.removePin();
   localStorage.removeItem('almadhi_bio_cred');
   updateLockSettingsUI();
-  if(typeof toast === 'function') toast('Password removed', 'success');
+  if(typeof toast === 'function') toast('PIN removed', 'success');
 }
 
 async function lockToggleBio(enabled) {
@@ -12055,11 +12069,12 @@ function amqDefaultHTML(){ return amqFrame(amqBodyHTML()); }
    Saved sheets now store a short token instead and the real image is put
    back on load, which is what makes syncing them to Firebase sensible.
    ─────────────────────────────────────────────────────────────────── */
+var AMQ_BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   /* no logo / no stamp: an empty dot keeps the place */
 function amqPack(html){
-  return String(html||'').split(AMQ_STAMP).join('#AMQ_STAMP#').split(AMQ_LOGO).join('#AMQ_LOGO#');
+  return String(html||'').split(AMQ_STAMP || '#AMQ_NONE#').join('#AMQ_STAMP#').split(AMQ_LOGO || AMQ_BLANK).join('#AMQ_LOGO#');
 }
 function amqUnpack(html){
-  return String(html||'').split('#AMQ_STAMP#').join(AMQ_STAMP).split('#AMQ_LOGO#').join(AMQ_LOGO);
+  return String(html||'').split('#AMQ_STAMP#').join(AMQ_STAMP || AMQ_BLANK).split('#AMQ_LOGO#').join(AMQ_LOGO || AMQ_BLANK);
 }
 
 /* Sheets saved before 21 Aug 2026 hold the two PNG letterhead strips and no
@@ -21135,7 +21150,7 @@ function runUrduStmt() {
 
       '<div class="ref-table-wrap tbl-wrap">' +
         '<table class="ref-table urs-table">' +
-          '<colgroup><col style="width:3.5%"><col style="width:8%"><col style="width:7%"><col style="width:11%"><col style="width:26%"><col style="width:8%"><col style="width:10.5%"><col style="width:7%"><col style="width:9.5%"><col style="width:9.5%"></colgroup>' +
+          '<colgroup><col style="width:3.5%"><col style="width:8%"><col style="width:7.5%"><col style="width:10.5%"><col style="width:22%"><col style="width:8.5%"><col style="width:9%"><col style="width:7%"><col style="width:12%"><col style="width:12%"></colgroup>' +
           '<thead><tr>' +
             '<th>#</th><th>تاریخ</th><th>قسم</th><th>انوائس</th><th>تفصیل</th><th>تاریخ ادائیگی</th><th>حیثیت</th><th>مقدار</th><th style="text-align:left">رقم</th><th style="text-align:left">بقایا</th>' +
           '</tr></thead>' +
@@ -21241,6 +21256,12 @@ function printUrduStmt() {
     '.urs-brand { display:flex; align-items:center; gap:12px; }' +
     '.ref-logo-wrap { width:48px; height:48px; flex-shrink:0; }' +
     '.ref-logo-wrap svg { width:100%; height:100%; display:block; }' +
+    /* the long logo keeps its own width (it was squeezed into a 48px box and lay on top of the name) */
+    '.ref-logo-wrap:empty { display:none; }' +
+    '.ref-logo-wrap:has(> .aml-long) { width:auto; height:auto; }' +
+    '.ref-logo-wrap > .aml-long { display:block; height:50px !important; width:auto !important; max-width:230px !important; object-fit:contain; }' +
+    '.urs-brand:has(.aml-long) { flex-direction:column; align-items:flex-start; gap:8px; }' +
+    '.urs-table td.amt, .urs-table td.bal { white-space:nowrap; overflow:visible; }' +
     '.ref-co-info .name { font-family:var(--ur-naskh); font-size:22px; font-weight:700; color:#141414; line-height:1.15; }' +
     '.ref-co-info .slogan { font-family:var(--ur-naskh); font-size:10px; color:#888; font-weight:600; margin-top:3px; }' +
     '.ref-meta { text-align:left; }' +
@@ -21265,7 +21286,7 @@ function printUrduStmt() {
 
     '.ref-table-wrap { border-radius:6px; overflow:hidden; margin-bottom:14px; }' +
     '.ref-table.urs-table { width:100%; border-collapse:collapse; table-layout:fixed; direction:rtl; }' +
-    '.urs-table thead th { background:#141414 !important; color:#fff !important; text-align:right; padding:7px 5px; font-family:var(--ur-naskh); font-size:8.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-print-color-adjust:exact; print-color-adjust:exact; }' +
+    '.urs-table thead th { background:#141414 !important; color:#fff !important; text-align:right; padding:7px 5px; font-family:var(--ur-naskh); font-size:8.5px; font-weight:700; white-space:normal; line-height:1.35; vertical-align:middle; -webkit-print-color-adjust:exact; print-color-adjust:exact; }' +
     '.urs-table thead th:first-child { text-align:center; }' +
     '.urs-table tbody td { padding:6px 5px; font-size:9px; color:#141414; border-bottom:1px solid #eee; vertical-align:top; text-align:right; page-break-inside:avoid; word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; overflow:hidden; line-height:1.45; }' +
     '.urs-table td.num { color:#bbb; font-size:8px; font-family:var(--mono); text-align:center; }' +
@@ -22820,6 +22841,8 @@ AMCViewport.onSettle(function(){
     building:'<path d="M4.5 20.5V5.25A1.75 1.75 0 0 1 6.25 3.5h7.5a1.75 1.75 0 0 1 1.75 1.75V20.5"/><path d="M15.5 9.5h2.25A1.75 1.75 0 0 1 19.5 11.25v9.25M3 20.5h18M8 7.5h3.5M8 11h3.5M8 14.5h3.5"/>',
     report:  '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 16.5v-3M12 16.5v-6M15.5 16.5V9"/>',
     alert:   '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4M12 17h.01"/>',
+    vibe:    '<rect x="7.5" y="4" width="9" height="16" rx="2.25"/><path d="M4.5 9v6M2 10.75v2.5M19.5 9v6M22 10.75v2.5"/>',
+    island:  '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.75 7.75h4.5"/>',
     info:    '<circle cx="12" cy="12" r="8.75"/><path d="M12 11v5.5M12 7.75h.01"/>',
     bank:    '<path d="M3.5 9.5 12 4l8.5 5.5z"/><path d="M5.5 9.5v8M9.75 9.5v8M14.25 9.5v8M18.5 9.5v8M3.5 20.5h17"/>',
     pin:     '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.25"/>',
@@ -27732,9 +27755,15 @@ AMCViewport.onSettle(function(){
     }
   }
   var lastBuzz = 0;
-  function play(pat){
+  function play(pat, k){
     if(!S.hap) return false;
     var now = Date.now(); if(now - lastBuzz < 30) return false; lastBuzz = now;
+    /* (Dec 28) the Android app plays the phone's own short ticks. A web "buzz" switches the motor on for a few
+       ms and it keeps swinging afterwards, so quick typing on the PIN pad felt like more taps than you made. */
+    if(window.AMNative && AMNative.haptic){
+      var lv = 0; for(var i = 0; i < LEVELS.length; i++) if(LEVELS[i][0] === S.level) lv = i;
+      AMNative.haptic(k || (Array.isArray(pat) ? (pat.length > 3 ? 'error' : 'success') : 'tap'), lv); return true;
+    }
     if(nativeVibrate){ try{ return nativeVibrate(pat); }catch(e){ return false; } }
     if(isIOS){ iosTick(); return true; }
     return false;
@@ -27747,11 +27776,12 @@ AMCViewport.onSettle(function(){
     }
     var n = +p || 8;
     if(n <= 0) return play(0);
-    return play(kind(n <= 6 ? 'select' : n <= 14 ? 'tap' : 'heavy'));
+    var kk = n <= 6 ? 'select' : n <= 14 ? 'tap' : 'heavy';
+    return play(kind(kk), kk);
   }
   try{ Object.defineProperty(navigator, 'vibrate', { configurable:true, writable:true, value:vibrate }); }catch(e){}
   M8.vibe = function(ms){ vibrate(ms || 8); };
-  M8.haptic = function(k){ return play(kind(k || 'tap')); };
+  M8.haptic = function(k){ return play(kind(k || 'tap'), k || 'tap'); };
   function hookToasts(){
     var t = window.toast;
     if(typeof t === 'function' && !t.__m10){
@@ -27944,7 +27974,7 @@ AMCViewport.onSettle(function(){
       var lock = sub.querySelector('[data-more="2"]') || sub.querySelector('.zm-subitem[onclick*="openLockSettings"]'); if(!lock) return;
       var inSide = !!sub.closest('#sidebar');
       var el = document.createElement('div'); el.className = 'zm-subitem'; el.setAttribute('data-m10', 'hs'); el.setAttribute('role', 'button'); el.tabIndex = 0;
-      el.innerHTML = '<span class="m8-subic">' + icon('phone') + '</span>' + (inSide ? '<span class="zm-lbl">Haptics &amp; screen</span>' : '<span>Haptics &amp; screen</span>');
+      el.innerHTML = '<span class="m8-subic">' + icon('phone') + '</span>' + (inSide ? '<span class="zm-lbl">Vibration</span>' : '<span>Vibration</span>');
       el.addEventListener('click', function(e){ e.stopPropagation(); if(typeof closeDrawer === 'function') closeDrawer(); if(typeof zsbCloseFly === 'function') try{ zsbCloseFly(); }catch(err){} setTimeout(openSettings, 60); });
       lock.parentNode.insertBefore(el, lock.nextSibling);
     });
@@ -27956,18 +27986,18 @@ AMCViewport.onSettle(function(){
     var b = $('m10-hs-b'); if(!b) return;
     var hasVib = !!nativeVibrate || isIOS;
     b.innerHTML =
-      '<div class="m10-row"><div><b>Haptics</b><small>' + (hasVib ? 'A soft tap when you press, save or switch.' : 'This device has no vibration motor for apps.') + '</small></div>' + sw('hap', S.hap) + '</div>' +
+      '<div class="m10-row"><div><b>Vibration</b><small>' + (hasVib ? 'A soft tap when you press, save or switch.' : 'This device has no vibration motor for apps.') + '</small></div>' + sw('hap', S.hap) + '</div>' +
       '<div class="m10-row' + (S.hap ? '' : ' off') + '" style="display:block"><b>Strength</b><small>Tap one to feel it.</small>' +
         '<div class="m10-seg m10-lv" role="radiogroup" aria-label="Haptic strength">' + LEVELS.map(function(l){
           return '<button type="button" role="radio" data-lv="' + l[0] + '" aria-checked="' + (S.level === l[0]) + '" class="' + (S.level === l[0] ? 'on' : '') + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
       (false ? '<div class="m10-row"><div><b>Full screen</b><small>Hide the bottom system bar and the status bar so the app fills the whole screen.</small></div>' + sw('full', S.full) + '</div>' : '') +
-      '<p class="m10-note">' + (isIOS ? 'Haptics on iPhone need iOS 18 or newer; the strength is set by the iPhone.' : 'Feather and Soft feel closest to the Samsung keyboard. A web app can only set how long each buzz lasts (the phone decides how hard the motor hits), so shorter feels softer.') + '</p>';
+      '<p class="m10-note">' + (isIOS ? 'On iPhone this needs iOS 18 or newer; the strength is set by the iPhone.' : window.AMNative && AMNative.haptic ? 'The phone\u2019s own short ticks, like the Samsung keyboard. Feather is the lightest, Max the strongest.' : 'Feather and Soft feel closest to the Samsung keyboard.') + '</p>';
   }
   function buildSettings(){
     if($('m10-hs')) return;
     var ov = document.createElement('div'); ov.id = 'm10-hs'; ov.className = 'm8-ov';
     ov.innerHTML = '<div class="m8-sheet" role="dialog" aria-modal="true" aria-labelledby="m10-hs-t">' +
-      '<div class="m8-sheet-h"><div><b id="m10-hs-t">Haptics &amp; screen</b><small>Saved on this device</small></div><button type="button" class="m8-ib" data-x aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="m8-sheet-h"><div><b id="m10-hs-t">Vibration</b><small>Saved on this device</small></div><button type="button" class="m8-ib" data-x aria-label="Close">' + icon('x') + '</button></div>' +
       '<div class="m8-sheet-b" id="m10-hs-b"></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function(e){
@@ -27987,6 +28017,7 @@ AMCViewport.onSettle(function(){
   function openSettings(){ buildSettings(); paintSettings(); $('m10-hs').classList.add('open'); document.body.classList.add('m8-lock'); }
   function closeSettings(){ var o = $('m10-hs'); if(o) o.classList.remove('open'); document.body.classList.remove('m8-lock'); }
   M8.openHaptics = openSettings;
+  M8.hapticLabel = function(){ if(!S.hap) return 'Off'; for(var i = 0; i < LEVELS.length; i++) if(LEVELS[i][0] === S.level) return LEVELS[i][1]; return ''; };
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('m10-hs') && $('m10-hs').classList.contains('open')) closeSettings(); });
 
   /* ── 9 · MONTH PICKER ─────────────────────────────────────────────────
@@ -31126,9 +31157,11 @@ AMCViewport.onSettle(function(){
   /* (Dec 8) a coloured round icon in front of each row, like a phone's own Settings app */
   var IC = { company:['building','#e8613a'], invset:['invoice','#f59e0b'], vat:['percent','#10b981'], vatreport:['report','#0ea5e9'],
     backup:['download','#3b82f6'], backups:['clock','#6366f1'], restore:['restore','#14b8a6'], xlsx:['excel','#16a34a'], trash:['trash','#ef4444'], health:['check','#8b5cf6'],
-    lockset:['lock','#2563eb'], reminders:['bell','#f97316'], locknow:['lock','#64748b'],
-    theme:['moon','#6d28d9'], themecol:['palette','#ec4899'], applogo:['grid','#1B1815'], doclogo:['stamp','#E8501A'], motion:['clock','#a855f7'], haptics:['phone','#0891b2'], keys:['keyboard','#64748b'], install:['download','#2563eb'] };
-  function ic(act){ var x = IC[act]; return x ? '<span class="m46-ic" style="--c:' + x[1] + '">' + icon(x[0]) + '</span>' : ''; }
+    lockset:['finger','#2563eb'], island:['island','#111214'], update:['sync','#16a34a'], reminders:['bell','#f97316'], locknow:['lock','#64748b'],
+    theme:['moon','#6d28d9'], themecol:['palette','#ec4899'], applogo:['grid','#1B1815'], doclogo:['stamp','#E8501A'], motion:['clock','#a855f7'], haptics:['vibe','#0891b2'], keys:['keyboard','#64748b'], install:['download','#2563eb'] };
+  function ic(act){ var x = IC[act];
+    /* the lock screen's own fingerprint, not a drawn padlock */
+    if(x && x[0] === 'finger') return '<span class="m46-ic" style="--c:' + x[1] + '">' + (window.amFinger ? amFinger() : icon('lock')) + '</span>'; return x ? '<span class="m46-ic" style="--c:' + x[1] + '">' + icon(x[0]) + '</span>' : ''; }
   function r2(title, sub, act, right){
     return '<button type="button" class="m22-row m46-row" data-act="' + act + '">' + ic(act) + '<span class="m46-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
       (right != null ? right : '') + '<span class="m46-chev">' + icon('right') + '</span></button>';
@@ -31152,6 +31185,7 @@ AMCViewport.onSettle(function(){
     var online = navigator.onLine !== false;
     var inv = co && co.inv ? co.inv() : null;
     var vatOn = co ? co.vatOn() : false;
+    var lockOn = false, bioOn = false; try{ lockOn = LOCK.hasPin(); bioOn = lockOn && LOCK.bioEnabled(); }catch(e){}
     var hero = '<button type="button" class="m46-hero" data-act="company">' +
       '<span class="m46-logo' + (logo ? ' img' : '') + '">' + mark + '</span>' +
       '<span class="m46-who"><b>' + esc(name) + '</b>' + (email ? '<small>' + esc(email) + '</small>' : '') +
@@ -31159,36 +31193,38 @@ AMCViewport.onSettle(function(){
       '<span class="m46-chev">' + icon('right') + '</span></button>';
     b.innerHTML = '<div class="m46">' + hero +
       '<div class="m46-cols">' +
-      (co ? grp('Business', [
-        r2('Company profile', 'Logo, stamp, address, TRN, phones', 'company'),
-        r2('Invoice settings', 'Number code, bank details, terms', 'invset', inv && inv.prefix ? v2(esc(inv.prefix)) : null),
+      /* (Dec 28) what you touch most is at the top, things of the same kind sit together, backup is always last */
+      grp('Lock &amp; alerts', [
+        r2('App lock', 'PIN, fingerprint, when it locks', 'lockset', v2(lockOn ? (bioOn ? 'PIN + finger' : 'PIN') : 'Off', lockOn ? 'on' : '')),
+        r2('Cheque reminders', 'Get told before a cheque is due', 'reminders'),
+        touch && window.AMIsland && AMIsland.canAdjust && AMIsland.canAdjust() ? r2('Notice island', 'Line it up with the front camera', 'island') : ''
+      ]) +
+      grp('Look &amp; feel', [
+        swr('Dark mode', '', 'theme', isDark()),
+        r2('Theme colour', 'Buttons, pages and prints', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
+        r2('App logo', 'Top bar, menu, lock screen, opening', 'applogo', window.AMLogo ? v2(AMLogo.label('app')) : null),
+        r2('Motion &amp; speed', 'How fast pages, popups and lists move', 'motion', v2(window.AMMotion && AMMotion.label ? AMMotion.label() : 'Normal')),
+        touch ? r2('Vibration', 'The small tap you feel', 'haptics', v2(M8.hapticLabel ? M8.hapticLabel() : '')) : ''
+      ]) +
+      (co ? grp('Business &amp; documents', [
+        r2('Company profile', 'Name, address, TRN, phones, stamp', 'company'),
         r2('Logo on documents', 'Invoices, statements, receipts', 'doclogo', window.AMLogo ? v2(AMLogo.label('doc')) : null),
+        r2('Invoice settings', 'Number code, bank details, terms', 'invset', inv && inv.prefix ? v2(esc(inv.prefix)) : null),
         r2('VAT', vatOn ? '5% on sales and purchases' : 'Not added to bills', 'vat', v2(vatOn ? 'On' : 'Off', vatOn ? 'on' : '')),
         r2('VAT report', 'Output and input VAT for any period', 'vatreport')
       ]) : '') +
+      grp('App', [
+        r2('App update', 'See your version, get the newest', 'update', v2(window.AMUpdate ? AMUpdate.label() : '')),
+        canInstall ? r2('Install app', 'Open am. nexus like any other app', 'install') : '',
+        r2('Shortcuts &amp; gestures', 'Every key and swipe in one list', 'keys')
+      ]) +
       grp('Backup &amp; data', [
         r2('Download full backup', 'One file with everything', 'backup'),
         r2('Daily copies', 'Last 7 days, kept on this phone', 'backups'),
-        r2('Restore a backup', 'Put a backup file back into the app', 'restore'),
         r2('Export to Excel', 'Bills, payments and cheques', 'xlsx'),
         r2('Trash', 'Bring back anything you deleted', 'trash'),
-        r2('Data health check', 'Find duplicates and mistakes', 'health')
-      ]) +
-      grp('Security &amp; alerts', [
-        r2('App lock &amp; fingerprint', 'PIN and fingerprint to open the app', 'lockset'),
-        r2('Cheque reminders', 'Get told before a cheque is due', 'reminders'),
-        r2('Lock now', touch ? 'Locks the app straight away' : 'Ctrl + L', 'locknow')
-      ]) +
-      grp('Appearance', [
-        swr('Dark mode', '', 'theme', isDark()),
-        r2('App logo', 'Top bar, menu, lock screen, opening', 'applogo', window.AMLogo ? v2(AMLogo.label('app')) : null),
-        r2('Theme colour', 'Buttons, pages and prints', 'themecol', '<span class="m46-col"><i style="background:var(--am-acc)"></i>' + esc(themeName()) + '</span>'),
-        r2('Motion &amp; speed', 'How fast pages, popups and lists move', 'motion', v2(window.AMMotion && AMMotion.label ? AMMotion.label() : 'Normal')),
-        touch ? r2('Haptics &amp; screen', 'Vibration strength, camera island', 'haptics') : ''
-      ]) +
-      grp('Help', [
-        r2('Shortcuts &amp; gestures', 'Every key and swipe in one list', 'keys'),
-        canInstall ? r2('Install app', 'Open am. nexus like any other app', 'install') : ''
+        r2('Data health check', 'Find duplicates and mistakes', 'health'),
+        r2('Restore a backup', 'Put a backup file back into the app', 'restore')
       ]) +
       '</div>' +
       (email ? '<button type="button" class="m46-out" data-act="signout">Sign out</button>' : '') +
@@ -31201,6 +31237,8 @@ AMCViewport.onSettle(function(){
     applogo:function(){ if(window.AMLogo) AMLogo.open('app'); },
     doclogo:function(){ if(window.AMLogo) AMLogo.open('doc'); },
     motion:function(){ if(window.AMMotion) AMMotion.open(); },
+    island:function(){ if(window.AMIsland && AMIsland.adjust) AMIsland.adjust(); },
+    update:function(){ if(window.AMUpdate && AMUpdate.open) AMUpdate.open(); },
     vat:function(){ if(window.AMSet) AMSet.open('vat'); },
     invset:function(){ if(window.AMSet) AMSet.open('invoice'); },
     vatreport:function(){ if(window.AMSet) AMSet.open('vatreport'); },
@@ -31224,7 +31262,7 @@ AMCViewport.onSettle(function(){
     if($('page-settings')) return;
     var ref = $('page-reports') || $('page-cheques'); if(!ref) return;
     var pg = document.createElement('div'); pg.className = 'page'; pg.id = 'page-settings';
-    pg.innerHTML = '<div class="page-header m22-head"><div><h1>Settings</h1><p>Your business, backups, security and how the app looks</p></div></div><div id="m22-set-b" class="m22-set"></div>';
+    pg.innerHTML = '<div class="page-header m22-head"><div><h1>Settings</h1><p>Lock, look, your business, updates and backups</p></div></div><div id="m22-set-b" class="m22-set"></div>';
     ref.parentNode.insertBefore(pg, ref.nextSibling);
     pg.addEventListener('click', function(e){
       var b = e.target.closest('[data-act]'); if(!b || !pg.contains(b)) return;
@@ -31279,7 +31317,7 @@ AMCViewport.onSettle(function(){
   function btns(c){ return [].filter.call(c.children, function(k){ return k.tagName === 'BUTTON' || k.getAttribute('role') === 'tab' || k.getAttribute('role') === 'radio'; }); }
   function activeOf(c){ var b = btns(c); for(var i = 0; i < b.length; i++) if(b[i].matches(ONSEL)) return b[i]; return null; }
   function place(c, instant){
-    var k = c.__g22, a = activeOf(c); if(!k || k === 1) return;
+    var k = c.__g22, a = activeOf(c); if(!k || k === 1 || c.__gs) return;
     if(!a || a.offsetWidth === 0){ k.style.opacity = '0'; return; }
     /* the pill wears the chosen button's own colour (it can change, e.g. Sales is orange) */
     c.classList.remove('m22-glide'); var L = look(a); c.classList.add('m22-glide');
@@ -31295,6 +31333,7 @@ AMCViewport.onSettle(function(){
   /* moving on screen: ease-in-out, 260ms; the press: 150ms ease-out with no bounce (m31 motion rules) */
   /* (Nov 30) the glass slider tells us where the pill was let go, so a redrawn switch starts there */
   M8.segMem = function(c, t){ try{ var k = c && (c.__g22key || keyOf(c)); if(k && t) mem[k] = { x:t.offsetLeft, y:t.offsetTop, w:t.offsetWidth, h:t.offsetHeight }; }catch(e){} };
+  M8.segPlace = function(c){ place(c, true); };
   var EASE = 'cubic-bezier(.77,0,.175,1)';
   var TR = 'transform .26s ' + EASE + ', width .26s ' + EASE + ', height .26s ' + EASE + ', background-color .15s ease, opacity .15s ease, scale .15s cubic-bezier(.32,.72,0,1), box-shadow .15s ease';
   /* set inline (with !important) so no older "transition:none" rule can switch the slide off */
@@ -31569,12 +31608,12 @@ AMCViewport.onSettle(function(){
   var draft = null;
   function openCompany(){
     var d = AMCo.raw();
-    if(!AMCo.custom()){ d.logo = svgData(AMCo.logoHTML()); d.stamp = window.__AMQ_STAMP_DEF || ''; }
+    if(!AMCo.custom()){ if(!window.AMLogo) d.logo = svgData(AMCo.logoHTML()); d.stamp = window.__AMQ_STAMP_DEF || ''; }
     d.phones = (d.phones || []).concat(['', '', '']).slice(0, 3); d.emails = (d.emails || []).concat(['', '', '']).slice(0, 3);
     draft = d;
     var blk = function(t, inner){ return '<div class="m46-blk"><h3>' + t + '</h3><div class="m46-box">' + inner + '</div></div>'; };
     var body = '<div class="m46-s">' +
-      '<div class="m46-pics">' + imgBox('logo', 'Logo', 'On invoices and statements') + imgBox('stamp', 'Stamp', 'Above your signature') + '</div>' +
+      '<div class="m46-pics">' + imgBox('logo', 'Logo', 'On all documents') + imgBox('stamp', 'Stamp', 'Above your signature') + '</div>' +
       blk('Name', field('amc-name', 'Company name *', d.name, { ph:'e.g. Highland Trading LLC', wide:true }) +
         field('amc-nameUr', 'In Arabic / Urdu', d.nameUr, { rtl:true, ph:'Optional' }) +
         field('amc-owner', 'Your name (greeting)', d.owner || (AMCo.custom() ? '' : 'Ziad'), { ph:'Optional' })) +
@@ -31593,6 +31632,11 @@ AMCViewport.onSettle(function(){
     b.onclick = function(e){
       var a = e.target.closest('[data-img]'); if(!a) return;
       var k = a.dataset.img, act = a.dataset.do;
+      if(k === 'logo' && window.AMLogo){
+        if(act === 'up') AMLogo.choose(function(){ paintImgs(); buzz('success'); });
+        else { draft.logo = ''; AMLogo.remove(); paintImgs(); buzz(); say('Logo removed from all documents'); }
+        return;
+      }
       if(act === 'up') pickImage(k === 'logo' ? 360 : 420, function(u){ draft[k] = u; paintImgs(); buzz('success'); });
       else if(act === 'rm'){ draft[k] = ''; paintImgs(); buzz(); }
     };
@@ -31619,6 +31663,10 @@ AMCViewport.onSettle(function(){
     ['logo', 'stamp'].forEach(function(k){
       var p = $('am-img-' + k); if(!p) return;
       var src = draft[k];
+      if(k === 'logo' && window.AMLogo){
+        var lh = AMLogo.docHTML(); p.classList.toggle('has', !!lh); p.classList.toggle('wide', /aml-long/.test(lh)); p.innerHTML = lh || '<span>No logo</span>';
+        var rm0 = document.querySelector('[data-img="logo"][data-do="rm"]'); if(rm0) rm0.disabled = !lh; return;
+      }
       if(k === 'logo' && src && !AMCo.custom()){ var hl = document.querySelector('#m5-logo svg, .m5-logo svg'); if(hl && src === svgData(AMCo.logoHTML())){ p.classList.remove('has'); p.innerHTML = hl.outerHTML; } else { p.classList.add('has'); p.innerHTML = '<img src="' + esc(src) + '" alt="">'; } }
       else { p.classList.toggle('has', !!src); p.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + (k === 'logo' ? 'No logo' : 'No stamp') + '</span>'; }
       var rm = document.querySelector('[data-img="' + k + '"][data-do="rm"]'); if(rm) rm.disabled = !src;
@@ -32350,114 +32398,61 @@ AMCViewport.onSettle(function(){
   }, true);
   ['pointerup', 'pointercancel'].forEach(function(ev){ document.addEventListener(ev, function(){ if(held){ lensOff(held, held.classList.contains('m10-sw') ? 480 : 140); held = null; } }, true); });
 
-  /* ══ 1d · EVERY SEGMENTED SWITCH IS THE SAME LIQUID GLASS SLIDER AS THE TAB BAR ═══════
-     Purchase / Sales (top and Home), Auto / Manual, Month / Year, report tabs …
-     Touch: the switch swells a little and its pill rises into a clear glass drop.
-     Slide: the drop follows your finger — taller and narrower when fast, wide and flat when it
-       slows, with a small jelly wobble — and magnifies the word under it.
-     Let go: it lands on the option under your finger and melts back into the pill. */
-  /* (Nov 30) rebuilt like the tab bar's drop: a clear glass drop with a bright rim and a soft rainbow,
-     and inside it a SHARP copy of the words, magnified. No backdrop filter, so on Android nothing goes
-     grainy or blank, and there is only ever one pill (the resting pill fades out under the drop). */
-  var GS = { c:null }, gsLens = null, gsRow = null, gsSys = null, gX, gW, gP, gE, gB, gsDrag = null, gsSinkT = 0, gsPass = false, gsSwallow = 0, gsMask = [];
+  /* ══ 1d · EVERY SEGMENTED SWITCH: ONE SOLID BUBBLE THAT SLIDES (Dec 28, Ziad) ════════════════
+     Purchase / Sales, English / Urdu, Month / Year, vibration strength …
+     No glass any more. The white pill that marks the choice is the thing that moves: it sits BEHIND the
+     words, so it never hides anything (the glass drop cut words out of the rows it passed over).
+     Touch: it swells like a bubble. Slide: it follows the finger, stretches with the speed and wobbles a
+     little as it lands. Works on one row and on several rows (vibration strength has two). */
+  var GS = { c:null }, gsSys = null, gX, gY, gW, gP, gE, gsDrag = null, gsSinkT = 0, gsPass = false, gsSwallow = 0;
   function gsBtns(c){ return [].filter.call(c.children, function(k){ return k.tagName === 'BUTTON' || k.getAttribute('role') === 'tab' || k.getAttribute('role') === 'radio'; }); }
   function gsPill(c){ return c.querySelector(':scope > .m22-k, :scope > .m8-switch-thumb'); }
   function gsOn(b){ return b.matches('.on, .active, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]'); }
   function gsMid(b){ return b.offsetLeft + b.offsetWidth / 2; }
-  function gsNear(px){ var best = null, bd = 1e9; (GS.b || []).forEach(function(b){ var d = Math.abs(gsMid(b) - px); if(d < bd){ bd = d; best = b; } }); return best; }
+  function gsMidY(b){ return b.offsetTop + b.offsetHeight / 2; }
+  function gsNear(px, py){ var best = null, bd = 1e9; (GS.b || []).forEach(function(b){ var d = Math.abs(gsMid(b) - px) + (GS.rows > 1 ? Math.abs(gsMidY(b) - py) * 1.6 : 0); if(d < bd){ bd = d; best = b; } }); return best; }
   function gsEnsure(){
-    if(gsLens) return;
-    gsLens = document.createElement('div'); gsLens.className = 'm45-lens'; gsLens.setAttribute('aria-hidden', 'true'); gsLens.style.visibility = 'hidden';
-    gsLens.innerHTML = '<i class="m45-clip"><span class="m45-row"></span></i><i class="m45-rb"></i><i class="m45-gl"></i><i class="m45-ring"></i><i class="m45-rim"></i>';
-    document.body.appendChild(gsLens);
-    gsRow = gsLens.querySelector('.m45-row');
+    if(gsSys) return;
     gsSys = new Sys(gsPaint);
-    gX = gsSys.add(420, 40, 0.1); gW = gsSys.add(420, 40, 0.1); gP = gsSys.add(400, 25, 0.002); gE = gsSys.add(190, 13, 0.003); gB = gsSys.add(300, 34, 0.0005);
+    gX = gsSys.add(560, 40, 0.1); gY = gsSys.add(560, 44, 0.1); gW = gsSys.add(480, 42, 0.1); gP = gsSys.add(420, 26, 0.002); gE = gsSys.add(210, 13, 0.003);
   }
-  /* a sharp copy of the switch's words (no pill), drawn inside the drop */
-  function gsCopy(c){
-    gsRow.textContent = '';
-    var k = c.cloneNode(true);
-    k.removeAttribute('id'); k.setAttribute('aria-hidden', 'true');
-    [].forEach.call(k.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); });
-    [].forEach.call(k.querySelectorAll(':scope > .m22-k, :scope > .m8-switch-thumb'), function(x){ x.remove(); });
-    k.classList.remove('m23-live', 'm23-lens'); k.classList.add('m45-copy');
-    k.style.cssText = 'position:absolute;left:0;top:0;margin:0;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px;scale:none;transform:none;box-shadow:none;background:transparent;border-color:transparent;pointer-events:none';
-    gsBtns(k).forEach(function(x, i){ var o = GS.b[i]; x.removeAttribute('onclick'); x.style.removeProperty('-webkit-mask-image'); x.style.removeProperty('mask-image'); if(o) x.style.width = o.offsetWidth + 'px'; });
-    gsRow.appendChild(k);
-  }
-  function gsUnmask(){ gsMask.forEach(function(b){ b.style.removeProperty('-webkit-mask-image'); b.style.removeProperty('mask-image'); }); gsMask = []; }
-  /* the page redraws some switches when you pick an option: follow the new one */
+  /* the page redraws some switches when you pick an option: carry on with the new one */
   function gsRelink(){
     var old = GS.c; if(!old || old.isConnected || !GS.r) return false;
-    var cls = String(old.className).split(/\s+/).filter(function(x){ return x && x.indexOf('m23-') !== 0; }).join('.');
+    var cls = String(old.className).split(/\s+/).filter(function(x){ return x && x.indexOf('m23-') !== 0 && x !== 'm22-glide'; }).join('.');
     var cand = cls ? document.querySelectorAll('.' + cls) : [], best = null, bd = 1e9;
     [].forEach.call(cand, function(x){ var r = x.getBoundingClientRect(); var d = Math.abs(r.left - GS.r.left) + Math.abs(r.top - GS.r.top); if(r.width && d < bd){ bd = d; best = x; } });
     if(!best || bd > 60) return false;
-    GS.c = best; GS.b = gsBtns(best); GS.k = gsPill(best); gsMask = [];
-    gsCopy(best);
+    GS.c = best; best.__gs = 1; GS.b = gsBtns(best); GS.k = null;
     return true;
   }
   function gsPaint(){
     var c = GS.c; if(!c) return;
-    if(!c.isConnected && !gsRelink()){ gsLens.style.visibility = 'hidden'; if(GS.end && !gsSys.raf){ var f0 = GS.end; GS.end = null; f0(); } return; }
+    if(!c.isConnected && !gsRelink()){ if(GS.end && !gsSys.raf){ GS.end = null; GS.c = null; } return; }
     c = GS.c;
-    var p = Math.max(0, gP.x), e = gE.x, bw = gW.x, bh = GS.bh;
-    if(gsDrag) gE.to = Math.min(1, Math.abs(gX.v) / 600);
-    var sp = Math.min(1, Math.abs(gX.v) / 900);
-    var wl = bw + 14 - 8 * e, hl = bh + 14 + 8 * e;
-    var w = bw + (wl - bw) * p, h = bh + (hl - bh) * p;
-    c.style.scale = (1 + 0.03 * Math.max(0, gB.x)).toFixed(4);
-    var r = c.getBoundingClientRect(), s = r.width / (c.offsetWidth || 1); GS.r = r; GS.s = s;
-    /* the resting pill and the drop never show together */
-    if(GS.k && GS.k.isConnected) GS.k.style.setProperty('opacity', (1 - ss(0, 0.14, p)).toFixed(3), 'important');
-    var live = p > 0.18;
-    if(p < 0.004){ gsLens.style.visibility = 'hidden'; gsUnmask(); }
-    else {
-      var W = w * s, H = h * s;
-      var cx = r.left + (c.clientLeft + gX.x) * s, cy = r.top + (c.clientTop + GS.cy) * s, lx = cx - W / 2, ly = cy - H / 2;
-      gsLens.style.visibility = 'visible';
-      gsLens.style.width = W.toFixed(2) + 'px'; gsLens.style.height = H.toFixed(2) + 'px';
-      gsLens.style.transform = 'translate3d(' + lx.toFixed(2) + 'px,' + ly.toFixed(2) + 'px,0)';
-      var op = ss(0, 0.18, p); gsLens.style.opacity = op > 0.995 ? '' : op.toFixed(3);
-      gsLens.style.setProperty('--la', (150 + Math.max(-70, Math.min(70, gX.v * 0.05))).toFixed(1) + 'deg');
-      gsLens.style.setProperty('--sp', (0.45 + 0.55 * sp).toFixed(3));
-      gsLens.style.setProperty('--gx', Math.max(8, Math.min(70, 28 - gX.v * 0.02)).toFixed(1) + '%');
-      /* the copy of the words: magnified around the drop's middle */
-      var mg = 1 + 0.06 * ss(0.15, 1, p) + 0.02 * sp;
-      var bx = r.left - lx, by = r.top - ly;
-      gsRow.style.transform = 'translate(' + (W / 2).toFixed(2) + 'px,' + (H / 2).toFixed(2) + 'px) scale(' + mg.toFixed(4) + ') translate(' + (bx - W / 2).toFixed(2) + 'px,' + (by - H / 2).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
-      /* the real words are hidden only where the drop covers them, so nothing shows twice */
-      var L = gX.x - w / 2, R = gX.x + w / 2; gsUnmask();
-      if(live) (GS.b || []).forEach(function(btn){
-        var a = L - btn.offsetLeft, b2 = R - btn.offsetLeft;
-        if(b2 <= 0 || a >= btn.offsetWidth) return;
-        var m = 'linear-gradient(90deg,#000 ' + a.toFixed(1) + 'px,transparent ' + (a + 0.5).toFixed(1) + 'px,transparent ' + (b2 - 0.5).toFixed(1) + 'px,#000 ' + b2.toFixed(1) + 'px)';
-        btn.style.setProperty('-webkit-mask-image', m); btn.style.setProperty('mask-image', m); gsMask.push(btn);
-      });
+    var k = GS.k && GS.k.isConnected ? GS.k : (GS.k = gsPill(c));
+    if(k){
+      if(gsDrag) gE.to = Math.max(-1, Math.min(1, gX.v / 1400));
+      var p = Math.max(0, gP.x), e = Math.min(1, Math.abs(gE.x)), w = Math.max(8, gW.x), h = GS.bh;
+      /* bubble: a little bigger while held, longer and flatter the faster it goes */
+      var sx = 1 + 0.05 * p + 0.16 * e, sy = 1 + 0.13 * p - 0.13 * e;
+      var st = k.style;
+      st.setProperty('transition', 'none', 'important');
+      st.setProperty('width', w.toFixed(2) + 'px', 'important'); st.setProperty('height', h + 'px', 'important');
+      if(GS.kx == null){ GS.kx = k.offsetLeft; GS.ky = k.offsetTop; }
+      st.setProperty('transform', 'translate3d(' + (gX.x - w / 2 - GS.kx).toFixed(2) + 'px,' + (gY.x - h / 2 - GS.ky).toFixed(2) + 'px,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')', 'important');
+      st.setProperty('opacity', '1', 'important');
     }
-    c.classList.toggle('m23-live', live);
     if(GS.end && !gsSys.raf){ var f = GS.end; GS.end = null; f(); }
   }
+  /* the bubble has landed: hand the pill back to its normal place (the same spot, so nothing is seen) */
   function gsFinish(){
-    var c = GS.c;
-    if(c){ c.style.removeProperty('scale'); c.classList.remove('m23-live'); }
-    if(GS.k) GS.k.style.removeProperty('opacity');
-    gsUnmask();
-    gsLens.style.visibility = 'hidden';
-    GS.c = null;
-  }
-  /* the resting pill jumps (unseen, under the glass) to the chosen option */
-  function gsJumpPill(t){
-    var k = GS.k; if(!k || !k.isConnected) return;
-    if(k.classList.contains('m22-k')){
-      k.style.setProperty('transition', 'none', 'important');
-      k.style.width = t.offsetWidth + 'px'; k.style.height = t.offsetHeight + 'px';
-      k.style.transform = 'translate3d(' + t.offsetLeft + 'px,' + t.offsetTop + 'px,0)';
-    } else {
-      k.style.setProperty('transition', 'none', 'important');
-      setTimeout(function(){ k.style.removeProperty('transition'); }, 700);
-    }
+    var c = GS.c, k = GS.k; GS.c = null; GS.k = null; GS.end = null;
+    if(!c) return; c.__gs = 0;
+    if(!k || !k.isConnected) return;
+    ['width', 'height', 'transform', 'opacity'].forEach(function(n){ k.style.removeProperty(n); });
+    if(k.classList.contains('m22-k')){ if(M8.segPlace) M8.segPlace(c); }
+    else { void k.offsetWidth; k.style.removeProperty('transition'); }
   }
   document.addEventListener('pointerdown', function(e){
     if(e.button > 0 || reduce.matches || !e.target.closest) return;
@@ -32465,55 +32460,55 @@ AMCViewport.onSettle(function(){
     var b = gsBtns(c), k = gsPill(c); if(b.length < 2 || !k || !k.offsetWidth) return;
     gsEnsure();
     if(GS.c && GS.c !== c) gsFinish();
-    clearTimeout(gsSinkT);
+    clearTimeout(gsSinkT); GS.end = null;
     var cr = c.getBoundingClientRect(), s = cr.width / (c.offsetWidth || 1);
-    var fx = (e.clientX - cr.left) / s - c.clientLeft;
-    var fresh = GS.c !== c || gP.x < 0.01;
-    GS.b = b; GS.k = k;
-    var t = gsNear(fx), a = b.filter(gsOn)[0] || t;
-    GS.bh = t.offsetHeight; GS.cy = t.offsetTop + t.offsetHeight / 2;
-    if(fresh){ gX.x = gsMid(a); gX.v = 0; gW.x = a.offsetWidth; gW.v = 0; }
-    GS.c = c; GS.r = cr; GS.s = s;
-    if(fresh) gsCopy(c);
-    var lo = b[0].offsetLeft + b[0].offsetWidth / 2, hi = b[b.length - 1].offsetLeft + b[b.length - 1].offsetWidth / 2;
-    GS.lo = lo; GS.hi = hi;
-    gsDrag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, moved:false, fx:fx, t:t };
-    gX.to = Math.max(lo, Math.min(hi, fx)); gW.to = t.offsetWidth; gE.to = 0;
-    gP.k = 400; gP.c = 25; gP.to = 1; gB.to = 1; gsSys.hold = true; gsSys.kick();
+    var fx = (e.clientX - cr.left) / s - c.clientLeft, fy = (e.clientY - cr.top) / s - c.clientTop;
+    var fresh = GS.c !== c;
+    GS.b = b; GS.k = k; GS.r = cr; GS.s = s;
+    var ys = b.map(gsMidY), xs = b.map(gsMid);
+    GS.lo = Math.min.apply(null, xs); GS.hi = Math.max.apply(null, xs); GS.ylo = Math.min.apply(null, ys); GS.yhi = Math.max.apply(null, ys);
+    GS.rows = GS.yhi - GS.ylo > 8 ? 2 : 1;
+    var t = gsNear(fx, fy), a = b.filter(gsOn)[0] || t;
+    GS.bh = t.offsetHeight;
+    if(fresh){ GS.kx = null; k.style.removeProperty('transform'); GS.kx = k.offsetLeft; GS.ky = k.offsetTop;
+      gX.x = gsMid(a); gX.v = 0; gY.x = gsMidY(a); gY.v = 0; gW.x = a.offsetWidth; gW.v = 0; gE.x = 0; gE.v = 0; }
+    GS.c = c; c.__gs = 1;
+    gsDrag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, moved:false, fx:fx, fy:fy, t:t };
+    gX.to = gsMid(t); gY.to = gsMidY(t); gW.to = t.offsetWidth; gE.to = 0;
+    gP.to = 1; gsSys.hold = true; gsSys.kick();
   }, true);
   document.addEventListener('pointermove', function(e){
     var d = gsDrag; if(!d || e.pointerId !== d.id || !GS.c) return;
     var dx = e.clientX - d.x0, dy = e.clientY - d.y0;
     if(!d.moved){
       if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      if(Math.abs(dy) > Math.abs(dx)){ gsCancel(); return; }       /* that is a scroll */
+      if(GS.rows < 2 && Math.abs(dy) > Math.abs(dx)){ gsCancel(); return; }       /* that is a scroll */
       d.moved = true;
     }
-    var s = GS.s || 1, fx = (e.clientX - GS.r.left) / s - GS.c.clientLeft;
-    d.fx = fx;
-    gX.to = fx < GS.lo ? GS.lo - Math.min(10, (GS.lo - fx) * 0.25) : fx > GS.hi ? GS.hi + Math.min(10, (fx - GS.hi) * 0.25) : fx;
-    var t = gsNear(fx);
+    var s = GS.s || 1, give = function(v, lo, hi){ return v < lo ? lo - Math.min(6, (lo - v) * 0.2) : v > hi ? hi + Math.min(6, (v - hi) * 0.2) : v; };
+    d.fx = (e.clientX - GS.r.left) / s - GS.c.clientLeft; d.fy = (e.clientY - GS.r.top) / s - GS.c.clientTop;
+    gX.to = give(d.fx, GS.lo, GS.hi); if(GS.rows > 1) gY.to = give(d.fy, GS.ylo, GS.yhi);
+    var t = gsNear(d.fx, d.fy);
     if(t && t !== d.t){ d.t = t; gW.to = t.offsetWidth; if(M8.haptic) try{ M8.haptic('select'); }catch(_){} }
     gsSys.kick();
   }, true);
   function gsSink(wait){
     clearTimeout(gsSinkT);
-    gsSinkT = setTimeout(function(){ gP.k = 900; gP.c = 60; gP.to = 0; gE.to = 0; gB.to = 0; GS.end = gsFinish; gsSys.kick(); }, wait || 0);
+    gsSinkT = setTimeout(function(){ gP.to = 0; gE.to = 0; GS.end = gsFinish; gsSys.hold = false; gsSys.kick(); }, wait || 0);
   }
-  function gsCancel(){ gsDrag = null; gsSys.hold = false; var a = (GS.b || []).filter(gsOn)[0]; if(a){ gX.to = gsMid(a); gW.to = a.offsetWidth; } gsSink(0); }
+  function gsCancel(){ gsDrag = null; gsSys.hold = false; var a = (GS.b || []).filter(gsOn)[0]; if(a){ gX.to = gsMid(a); gY.to = gsMidY(a); gW.to = a.offsetWidth; } gsSink(0); }
   function gsUp(e){
     var d = gsDrag; if(!d || (e && e.pointerId !== d.id)) return;
     gsDrag = null; gsSys.hold = false;
     if(e && e.type === 'pointercancel'){ gsCancel(); return; }
-    var t = d.moved ? gsNear(d.fx) : d.t;
+    var t = d.moved ? gsNear(d.fx, d.fy) : d.t;
     if(t){
-      gX.to = gsMid(t); gW.to = t.offsetWidth; gE.to = 0;
+      gX.to = gsMid(t); gY.to = gsMidY(t); gW.to = t.offsetWidth; gE.to = 0;
       gsSwallow = performance.now() + 450; gsUpXY = e ? [e.clientX, e.clientY] : null;
       if(M8.segMem) M8.segMem(GS.c, t);
-      if(!gsOn(t)){ gsJumpPill(t); gsPass = true; try{ t.click(); } finally { gsPass = false; } }
+      if(!gsOn(t)){ gsPass = true; try{ t.click(); } finally { gsPass = false; } }
     }
-    /* a short hold so a quick tap still shows the drop landing, like the tab bar */
-    gsSink(d.moved ? 0 : 90);
+    gsSink(d.moved ? 0 : 70);
   }
   document.addEventListener('pointerup', gsUp, true);
   document.addEventListener('pointercancel', gsUp, true);
@@ -33254,45 +33249,19 @@ AMCViewport.onSettle(function(){
   var EASE_M = 'cubic-bezier(.32,.72,0,1)';
   function openX(){ return Math.min(innerWidth * 0.68, 340); }
   function tf(q){ return 'translate3d(' + (X0 * q).toFixed(2) + 'px,0,0) scale(' + (1 - 0.14 * q).toFixed(4) + ')'; }
-  /* the card's corners follow its place (Nov 23): fully round when open, square when closed, and every step
-     in between while it moves — before, they stayed round until the card had landed, then snapped square */
-  /* (Nov 26) the corners turn round over the first ~12% of the slide and stay round after that: a corner
-     that changes on every frame makes the browser rebuild the screen's layers each frame, which was the
-     stutter on big pages (Statement). Still gradual, never a snap. */
-  var CUTR = 1;   /* (Dec 18) corners follow the card all the way: square when closed, 34px when open */
-  function rad(q){ return (34 * Math.max(0, Math.min(1, q / CUTR))).toFixed(2) + 'px'; }
-  /* the card's keyframes from one place to another, with a stop where the corners finish turning */
-  function scrKF(from, to){
-    var k = [{ offset:0, transform:tf(from), borderRadius:rad(from) }];
-    if((from - CUTR) * (to - CUTR) < 0) k.push({ offset:Math.abs((CUTR - from) / (to - from)), transform:tf(CUTR), borderRadius:rad(CUTR) });
-    k.push({ offset:1, transform:tf(to), borderRadius:rad(to) }); return k;
-  }
-  /* (Nov 30) the slide and the corners are two separate animations. Together in one, the browser could not
-     hand the slide to the graphics chip (corners can't run there), so the whole card moved on the main thread
-     and stuttered whenever a big page (Cheque register, Statement) was busy painting — the lag when closing.
-     Now the card's move runs on the graphics chip; only the corners use the main thread. */
+  /* (Dec 28) THE CORNERS. A rounded corner that changes while the card moves makes the browser work out and
+     re-paint the whole page on every single frame (Statement and Cheques: hundreds of times per slide) — that
+     was the stutter that kept coming back. Now the card itself never changes shape. Two small caps in the
+     menu's own colour sit in its left corners and simply grow from nothing to 34px as it opens. Growing is a
+     plain "scale", done by the graphics chip at the screen's full speed (120 a second), and the corners still
+     turn round and square with your finger. (The right corners are always off the screen.)
+     The card is also solid now — before it was see-through, so the orange menu showed through the sides and
+     the bottom of the page the moment it started to move, and went white again when it closed. */
+  var CAP1 = null, CAP2 = null, CAPS = null;
+  function capT(q){ return 'scale(' + Math.max(0.001, Math.min(1, q)).toFixed(4) + ')'; }
+  function capKF(from, to){ return [{ transform:capT(from) }, { transform:capT(to) }]; }
   function scrT(from, to){ return [{ transform:tf(from) }, { transform:tf(to) }]; }
-  function scrR(from, to){ return scrKF(from, to).map(function(k){ return { offset:k.offset, borderRadius:k.borderRadius }; }); }
-  /* (Nov 30, Ziad: "blinking border lines" while the menu moves) The corners no longer animate at all. Any
-     change to them makes the browser re-draw the whole card on that frame, at whatever size the card has
-     just then, so its thin lines (row dividers, the card's edge) jumped by a pixel from frame to frame and
-     flickered. Now the card is simply round from the first frame of a move until it is fully closed again.
-     Right at the start and end the menu behind is not shown yet (it fades in over the first 15%) and the page
-     behind the card is the card's own colour, so nobody sees the corners turn round or square. */
-  function roundOn(){ if(SCREEN && !SCREEN.__rd){ SCREEN.__rd = 1; SCREEN.style.borderRadius = '34px'; } }
-  function roundOff(){ if(SCREEN && SCREEN.__rd){ SCREEN.__rd = 0; SCREEN.style.borderRadius = ''; } }
-  /* the orange menu fades in over the first 15% of the slide (and out over the last 15%): the card's
-     corners are round only while it moves, and at the very start / end the menu is not yet / no longer
-     behind them, so the corners turn round / square where nothing can see it (the page behind the card
-     is the same colour as the card) */
-  var SB = null, CUT = 0.15;
-  /* the menu is fully shown the whole time the card moves (no fade-in / fade-out of the menu) */
-  function sbo(q){ return 1; }
-  function sbKF(from, to){
-    var k = [{ offset:0, opacity:sbo(from) }];
-    if((from - CUT) * (to - CUT) < 0) k.push({ offset:Math.abs((CUT - from) / (to - from)), opacity:1 });
-    k.push({ offset:1, opacity:sbo(to) }); return k;
-  }
+  var SB = null;
   function so(q){ return Math.max(0, Math.min(1, q * 3)); }
   function isOpen(){ return D.body.classList.contains('mobile-sidebar-open'); }
   function stopRun(){ RUN.forEach(function(a){ try{ a.cancel(); }catch(e){} }); RUN = []; }
@@ -33311,8 +33280,7 @@ AMCViewport.onSettle(function(){
       stopRun();
       try{
         var o = { duration:1000, fill:'both' };
-        HOLD = [ SCREEN.animate(scrT(0, 1), o), SCREEN.animate(scrR(0, 1), o),
-                 SB.animate([{ opacity:1 }, { opacity:1 }], o),
+        HOLD = [ SCREEN.animate(scrT(0, 1), o), CAPS.animate(scrT(0, 1), o), CAP1.animate(capKF(0, 1), o), CAP2.animate(capKF(0, 1), o),
                  SHADE.animate([{ transform:tf(0), opacity:0 }, { offset:1 / 3, opacity:1 }, { transform:tf(1), opacity:1 }], o) ];
         HOLD.forEach(function(a){ a.pause(); });
       }catch(e){ HOLD = []; }
@@ -33355,15 +33323,14 @@ AMCViewport.onSettle(function(){
     var id = ++RUNID, o = { duration:T, easing:cv.e, fill:'forwards' };
     var next = [];
     try{
-      next = [ SCREEN.animate(scrT(from, to), o), SCREEN.animate(scrR(from, to), o),
-               SB.animate(sbKF(from, to), o),
+      next = [ SCREEN.animate(scrT(from, to), o), CAPS.animate(scrT(from, to), o), CAP1.animate(capKF(from, to), o), CAP2.animate(capKF(from, to), o),
                SHADE.animate([{ transform:tf(from), opacity:so(from) }, { transform:tf(to), opacity:so(to) }], o) ];
     }catch(e){ next = []; }
     /* start one frame in: the very next frame already moves (a new slide used to show its first
        position twice, which read as a short stop) */
     next.forEach(function(a){ try{ a.currentTime = Math.min(8, T - 1); }catch(e){} });
     unhold(); stopRun(); RUN = next;
-    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to){ peek(false); } roundOff(); };
+    var fin = function(){ if(id !== RUNID) return; if(done) done(); stopRun(); if(!to){ peek(false); } };
     if(next[0]) next[0].finished.then(fin, function(){}); else fin();
   }
   function buildScreen(){
@@ -33375,6 +33342,10 @@ AMCViewport.onSettle(function(){
     SHADE = D.createElement('div'); SHADE.id = 'm24-shade'; SHADE.setAttribute('aria-hidden', 'true');
     sc.parentNode.insertBefore(SHADE, sc); sc.parentNode.insertBefore(SCREEN, sc);
     SCREEN.appendChild(tb); SCREEN.appendChild(sc);
+    CAP1 = D.createElement('i'); CAP1.className = 'm24-cap a'; CAP2 = D.createElement('i'); CAP2.className = 'm24-cap b';
+    /* (they sit in their own see-through frame just above the card and move with it, 2px over its edge, so no thin line is left at the corner) */
+    CAPS = D.createElement('div'); CAPS.id = 'm24-caps'; CAPS.setAttribute('aria-hidden', 'true'); CAPS.appendChild(CAP1); CAPS.appendChild(CAP2);
+    SCREEN.parentNode.insertBefore(CAPS, SCREEN.nextSibling);
     var dock = D.getElementById('m10-dock'); if(dock) SCREEN.appendChild(dock);
     /* the bottom bar is built a little later: keep it inside the card */
     new MutationObserver(function(){
@@ -34675,6 +34646,9 @@ AMCViewport.onSettle(function(){
     i.value += k; if(typeof onLockInputChange === 'function') onLockInputChange();
   }
   document.addEventListener('mousedown', function(e){ if(e.target && e.target.closest && e.target.closest('#lock-pad')) e.preventDefault(); }, true);
+  /* a finger resting on a key: no long-press menu, no long-press buzz from the phone */
+  document.addEventListener('contextmenu', function(e){ if(e.target && e.target.closest && e.target.closest('#lock-pad, #lock-bio-btn')) e.preventDefault(); }, true);
+  document.addEventListener('touchstart', function(e){ if(e.target && e.target.closest && e.target.closest('#lock-pad .lk-k') && e.cancelable) e.preventDefault(); }, { capture:true, passive:false });
   /* keys fire the moment the finger lands (no waiting for it to lift), so fast typing never misses */
   document.addEventListener('pointerdown', function(e){
     var k = e.target && e.target.closest && e.target.closest('#lock-pad .lk-k'); if(!k) return;
@@ -37048,7 +37022,8 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     r.innerHTML = '<div><b>Camera island</b><small>Notices grow out of the front camera. Adjust it if it does not sit exactly on the camera.</small></div><button type="button" class="m41-adj">Adjust</button>';
     var note = b.querySelector('.m10-note'); if(note) b.insertBefore(r, note); else b.appendChild(r);
   }
-  function watchSettings(){
+  /* (Dec 28) the island has its own row in Settings now; it has nothing to do with vibration */
+  function watchSettings(){ return true;
     var hs = D.getElementById('m10-hs'); if(!hs || hs.__m41) return !!hs;
     hs.__m41 = 1;
     var b = D.getElementById('m10-hs-b');
@@ -37163,7 +37138,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #m41 .m41-side.m.k{ padding:0 13px; }
     /* hide(tag): only puts the island away when it is showing that notice */
     hide:function(tag){ if(tag && (!cur || cur.tag !== tag)) return; hide(); },
     showing:function(){ return cur ? (cur.tag || cur.type || 'on') : ''; },
-    adjust:openCal,
+    adjust:openCal, canAdjust:function(){ try{ geo(); }catch(e){} return !!G.cam; },
     geo:function(){ return geo(); },
     /* (Dec 24) other parts can add an icon (the update notice uses the app's own m) */
     icon:function(name, html){ if(name && html) IC[name] = html; }
@@ -38519,6 +38494,9 @@ body.dark-mode .m66-ds{ background:#2a2a2e; }
   }
   function enter(pg, dir){
     var kk = k(); if(!kk || !pg) return;
+    /* (Dec 28) opened from the side menu: the page slides in as a whole, already complete. Its blocks used to
+       fade in one by one during that slide — an empty white page, and twice the work at the worst moment. */
+    if(D.body.classList.contains('mobile-sidebar-open') || D.body.classList.contains('m24-peek')) return;
     var list = blocks(pg), dx = (dir < 0 ? -26 : 26) + 'px 0', t0 = performance.now();
     var go = function(els){
       var dt = performance.now() - t0;
@@ -39456,14 +39434,14 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) .m70.m70-n
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46{ max-width:none !important; }
 }
 @media (min-width:1500px){
-  /* three even columns: Business + Help · Backup & data · Security + Appearance */
+  /* three even columns: Lock + Look · Business + App · Backup */
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols{ columns:auto !important; display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:18px; align-items:start; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec{ display:block !important; width:auto !important; }
   html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(1){ grid-column:1; grid-row:1; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(5){ grid-column:1; grid-row:2; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(2){ grid-column:2; grid-row:1 / span 2; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(3){ grid-column:3; grid-row:1; }
-  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(4){ grid-column:3; grid-row:2; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(2){ grid-column:1; grid-row:2; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(3){ grid-column:2; grid-row:1; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(4){ grid-column:2; grid-row:2; }
+  html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #page-settings .m46-cols > .m46-sec:nth-child(5){ grid-column:3; grid-row:1 / span 2; }
 }
 
 /* the menu's "+" on the open row stays visible (white on white before) */
@@ -39813,7 +39791,16 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
   function custom(){ try{ return !!(window.AMCo && AMCo.custom()); }catch(e){ return false; } }
   /* (Dec 23) the Madhi logos are the default for everyone, also once a company profile has been saved */
   function appMode(){ var m = S.app || 'madhi'; return (m === 'img' && !S.appImg) ? 'madhi' : m; }
-  function docMode(){ var m = S.doc || 'madhi'; return (m === 'img' && !S.docImg) ? 'madhi' : m; }
+  /* (Dec 28) ONE logo for documents. The Company profile had its own "Logo" box beside this setting, so removing
+     it there changed nothing on paper: the Madhi logo still printed. Now both are the same thing. A profile whose
+     logo was removed prints no logo — just the company name — until a logo is picked again. */
+  function profileLogo(){ try{ return !!(origLogoSrc && origLogoSrc.call(AMCo)); }catch(e){ return false; } }
+  function docMode(){
+    if(!S.one && custom() && !profileLogo() && S.doc !== 'img') return 'none';
+    var m = S.doc || 'madhi';
+    if(m === 'company' && !profileLogo()) return 'none';
+    return (m === 'img' && !S.docImg) ? 'madhi' : m;
+  }
 
   /* ── drawings ── */
   /* the m inside a 1254 square (same box as the old logo), 64% wide, centred */
@@ -39834,12 +39821,14 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
   function wideImg(){ return (+S.docRatio || 1) >= 1.45; }
   function docHTML(){
     var m = docMode();
+    if(m === 'none') return '';
     if(m === 'madhi') return longSVG(INK, ' class="aml-long" aria-label="Madhi Carpentry" style="display:block;height:52px;width:auto;max-width:none;aspect-ratio:2448/930"');
     if(m === 'img') return '<img class="' + (wideImg() ? 'aml-long' : 'aml-sq') + '" src="' + esc(S.docImg) + '" alt="" style="display:block;' + (wideImg() ? 'height:52px;width:auto;max-width:240px' : 'width:100%;height:100%') + ';object-fit:contain">';
     return origLogoHTML ? origLogoHTML.call(AMCo) : '';
   }
   function docSrc(){
     var m = docMode();
+    if(m === 'none') return '';
     if(m === 'madhi') return LONG_URL;
     if(m === 'img') return S.docImg;
     if(m === 'classic') return window.__AMQ_LOGO_DEF || '';
@@ -39888,6 +39877,9 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
   }
   function paint(){ try{ paintApp(); }catch(e){} try{ paintDoc(); }catch(e){} }
   window.AMLogo = {
+    /* the Company profile's Logo box uses these */
+    remove:function(){ S.doc = 'none'; S.one = 1; save(); },
+    choose:function(done){ which = 'doc'; onPick = done || null; pick(); },
     app:appMode, doc:docMode, docHTML:docHTML, docSrc:docSrc, longSVG:longSVG, badge:badge, paint:paint,
     open:function(which){ openSheet(which === 'doc' ? 'doc' : 'app'); }
   };
@@ -39942,7 +39934,7 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
 
   /* ── Settings sheets ── */
   function icon(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
-  var which = 'app';
+  var which = 'app', onPick = null;
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
   function classicApp(){ var b = D.querySelector('#m5-logo'); return (b && b.__amlOrig) || (b && b.querySelector(':scope > svg') ? b.querySelector(':scope > svg').outerHTML : ''); }
@@ -39973,12 +39965,13 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
       var d = docMode(), co = custom();
       if(t) t.textContent = 'Logo on documents'; if(st) st.textContent = 'Invoices, statements, receipts, quotations';
       b.innerHTML =
-        '<div class="aml-stage aml-doc"><div class="aml-paper"><span class="aml-plogo">' + docHTML() + '</span><span class="aml-ptag"><b>INVOICE</b><small>INV-0001</small></span>' +
+        '<div class="aml-stage aml-doc"><div class="aml-paper"><span class="aml-plogo">' + (docHTML() || '<b class="aml-cn">' + esc(window.AMCo ? AMCo.name() : '') + '</b>') + '</span><span class="aml-ptag"><b>INVOICE</b><small>INV-0001</small></span>' +
           '<i class="aml-ln w1"></i><i class="aml-ln w2"></i><span class="aml-ptab"><i></i><i></i><i></i></span></div></div>' +
         '<div class="aml-opts">' +
           opt('madhi', d === 'madhi', longSVG(INK, ' class="aml-l"'), 'Madhi Carpentry', 'The new long logo', 'wide') +
           opt('classic', d === 'classic', '<span class="aml-sqb">' + classicDoc() + '</span>', 'Classic', 'The old am.') +
-          (co ? opt('company', d === 'company', '<span class="aml-sqb">' + classicDoc() + '</span>', 'Company profile', 'Logo from your profile') : '') +
+          (co && profileLogo() ? opt('company', d === 'company', '<span class="aml-sqb">' + classicDoc() + '</span>', 'Company profile', 'Logo from your profile') : '') +
+          opt('none', d === 'none', '<span class="aml-no">Aa</span>', 'No logo', 'Only the company name') +
           opt('img', d === 'img', S.docImg ? '<img alt="" src="' + esc(S.docImg) + '">' : '<span class="aml-up">' + UP + '</span>', 'Your picture', S.docImg ? 'Tap to use · change below' : 'Upload a logo') +
         '</div>' +
         (S.docImg ? '<button type="button" class="aml-link" data-aml="up">Choose another picture</button>' : '') +
@@ -39992,8 +39985,8 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
         var f = file.files && file.files[0]; file.value = '';
         loadPic(f, function(im){
           if(file.__for === 'app'){ S.appImg = appPic(im); S.app = 'img'; }
-          else { var r = docPic(im); S.docImg = r.src; S.docRatio = +r.ratio.toFixed(3); S.doc = 'img'; }
-          save(); paintSheet(); if(window.M8 && M8.haptic) M8.haptic('success');
+          else { var r = docPic(im); S.docImg = r.src; S.docRatio = +r.ratio.toFixed(3); S.doc = 'img'; S.one = 1; }
+          save(); paintSheet(); if(onPick){ var f0 = onPick; onPick = null; f0(); } if(window.M8 && M8.haptic) M8.haptic('success');
         });
       });
     }
@@ -40012,7 +40005,7 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
       var k = o.getAttribute('data-aml');
       if(k === 'up'){ pick(); return; }
       if(k === 'img' && !(which === 'app' ? S.appImg : S.docImg)){ pick(); return; }
-      if(which === 'app') S.app = k; else S.doc = k;
+      if(which === 'app') S.app = k; else { S.doc = k; S.one = 1; }
       save(); paintSheet(); if(window.M8 && M8.haptic) M8.haptic('select');
     });
   }
@@ -40021,7 +40014,7 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
   D.addEventListener('keydown', function(e){ var o = D.getElementById('aml-ov'); if(e.key === 'Escape' && o && o.classList.contains('open')) closeSheet(); });
 
   /* the two Settings rows show what is picked */
-  var NAME = { madhi:'Madhi', classic:'Classic', img:'Picture', company:'Profile' };
+  var NAME = { madhi:'Madhi', classic:'Classic', img:'Picture', company:'Profile', none:'None' };
   function refreshRows(){
     D.querySelectorAll('[data-act="applogo"] .m46-val').forEach(function(v){ v.textContent = NAME[appMode()] || ''; });
     D.querySelectorAll('[data-act="doclogo"] .m46-val').forEach(function(v){ v.textContent = NAME[docMode()] || ''; });
@@ -40036,7 +40029,7 @@ html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) .m56 :is(#pm-manual-list, 
     var secs = [].filter.call(cols.children, function(x){ return x.classList.contains('m46-sec'); });
     secs.forEach(function(x){ x.style.removeProperty('margin-top'); });
     if(innerWidth < 1500 || secs.length < 5 || getComputedStyle(cols).display !== 'grid') return;
-    var pairs = [[secs[0], secs[4]], [secs[2], secs[3]]].filter(function(p){ return p[0].offsetParent && p[1].offsetParent; });
+    var pairs = [[secs[0], secs[1]], [secs[2], secs[3]]].filter(function(p){ return p[0].offsetParent && p[1].offsetParent; });
     var gaps = pairs.map(function(p){ return p[1].getBoundingClientRect().top - p[0].getBoundingClientRect().bottom; });
     if(!gaps.length) return;
     var g = Math.min.apply(null, gaps);
@@ -40373,8 +40366,208 @@ html.am-black:not(#_#_#_#_#_#_) body:not(#_#_#_#_#_#_) :is(#m41, #m41-m) .m41-li
   setInterval(function(){ check(false); }, 10 * 60000);
   setTimeout(function(){ check(false); }, 25000);
 
-  window.AMUpdate = { build:B, check:check, test:function(){ showNotes(notesSince(B - 3).length ? notesSince(B - 3) : ['Small fixes and polish']); }, ready:function(){ told = 0; island({ type:'info', icon:'upd', title:'Update ready', text:'Softer notices · Update notes', sticky:true, actions:[{ label:'Update now', onClick:function(){} }, { label:'Later', onClick:function(){} }] }); } };
+  window.AMUpdate = { build:B, check:check, notes:CH, reload:reload,
+    label:function(){ return this.newer ? 'New' : 'Build ' + B; }, newer:0, test:function(){ showNotes(notesSince(B - 3).length ? notesSince(B - 3) : ['Small fixes and polish']); }, ready:function(){ told = 0; island({ type:'info', icon:'upd', title:'Update ready', text:'Softer notices · Update notes', sticky:true, actions:[{ label:'Update now', onClick:function(){} }, { label:'Later', onClick:function(){} }] }); } };
   if(D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<style id="m76-css">
+/* ══ M76 (Dec 28) · smooth side menu, solid tab bubbles, App lock and App update sheets ═══════════ */
+
+/* ── 1 · the side menu card (phone and Fold) ──
+   SOLID: the page area was see-through, so when the orange menu switched on behind it the sides and the
+   bottom of every page turned orange while sliding and white again after. The card keeps its own colour now.
+   NEVER CHANGES SHAPE: no rounded corner on the card (that re-painted the whole page on every frame). The
+   round look comes from two small caps in the menu's colour that grow in the left corners (see m24). */
+@media screen and (max-width:900px){
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m24-screen{ background:#EFEFEF !important; border-radius:0 !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body.dark-mode:not(#_#_#_#_#_#_#_#_#_#_#_) #m24-screen{ background:#0C0C0D !important; }
+  /* the menu waits behind the solid card, already drawn: nothing has to switch on when the slide starts */
+  html.m24-ready:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #sidebar{ opacity:1 !important; visibility:visible !important; }
+  #m24-caps{ position:fixed; inset:0; z-index:6; pointer-events:none; transform-origin:0 50%; will-change:transform; --m24-x:min(68vw, 340px); }
+  body.mobile-sidebar-open #m24-caps{ transform:translate3d(var(--m24-x), 0, 0) scale(.86); }
+  .m24-cap{ position:absolute; left:-2px; width:36px; height:36px; display:block; transform:scale(.001); will-change:transform; }
+  .m24-cap.a{ top:-2px; transform-origin:0 0; background:radial-gradient(circle at 36px 36px, transparent 33.4px, var(--am-acc) 34.1px); }
+  .m24-cap.b{ bottom:-2px; transform-origin:0 100%; background:radial-gradient(circle at 36px 0, transparent 33.4px, var(--am-acc) 34.1px); }
+  body.mobile-sidebar-open .m24-cap{ transform:scale(1); }
+  /* the bottom bar's frost is off while the card moves (heavy for the phone): a touch more solid then, so its look does not jump */
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:is(.m24-peek, .mobile-sidebar-open):not(#_#_#_#_#_#_#_#_#_#_#_):not(.dark-mode) #m24-screen :is(#m10-bar, .m10-bar){ background:rgba(255,255,255,.9) !important; }
+}
+@media not screen, (min-width:901px){ #m24-caps{ display:none !important; } }
+
+/* ── 2 · tab pills: one solid soft bubble, no outline, no glass ── */
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) :is(.m22-glide > .m22-k, .m8-switch > .m8-switch-thumb){ z-index:0 !important; scale:none !important; background-image:none !important; border:0 !important; box-shadow:2px 4px 12px rgba(0,0,0,.08) !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) :is(.m22-glide, .m8-switch) > :is(button, [role="tab"], [role="radio"]){ z-index:1; }
+/* two rows of choices: the finger moves the bubble in every direction, the sheet does not scroll under it */
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m10-seg.m10-lv, html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m10-seg.m10-lv > button{ touch-action:none !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m10-seg.m10-lv{ border-radius:24px !important; padding:5px !important; margin:10px 0 0 !important; }
+
+/* ── 3 · documents without a logo ── */
+:is(.ref-logo-wrap, .logo-wrap, .rcpt-logo, .inv-x-logo):empty{ display:none !important; }
+#aml-ov .aml-no{ font:700 17px/1 var(--k-font, system-ui); color:var(--k-ink3, #999); }
+#aml-ov .aml-cn{ font:700 15px/1.2 var(--k-font, system-ui); color:#141414; white-space:nowrap; }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) .m46-pv.lg.wide{ width:100% !important; border-radius:18px !important; background:#fff !important; padding:0 12px !important; box-sizing:border-box; display:grid; place-items:center; overflow:hidden; }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) .m46-pv.lg.wide > .aml-long{ width:100% !important; height:auto !important; max-height:70px !important; }
+
+/* the Urdu statement on screen: minus amounts stay on one line */
+.urs-table td.amt, .urs-table td.bal{ white-space:nowrap; }
+
+/* ── 4 · settings rows: the real fingerprint ── */
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #page-settings .m46-ic svg.am-fing{ width:21px !important; height:21px !important; fill:currentColor !important; stroke:none !important; }
+
+/* ── 5 · App lock and App update sheets ── */
+.m76-hero{ display:flex; align-items:center; gap:14px; padding:16px; border-radius:22px; background:var(--k-card); margin-bottom:10px; }
+.m76-hi{ flex:none; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:rgba(120,120,128,.16); color:var(--k-ink3); overflow:hidden; transition:background-color .3s, color .3s; }
+.m76-hi.on{ background:var(--am-acc); color:#fff; }
+.m76-hi svg.am-fing{ width:32px; height:32px; fill:currentColor; stroke:none; display:block; }
+.m76-hi.logo{ background:none; } .m76-hi.logo svg{ width:54px; height:54px; display:block; border-radius:50%; }
+.m76-hero b{ display:block; font-size:17px; font-weight:650; letter-spacing:-.01em; } .m76-hero small{ display:block; margin-top:3px; font-size:13px; line-height:1.4; color:var(--k-ink3); }
+.m76-card{ border-radius:22px; background:var(--k-card); margin-bottom:10px; overflow:hidden; }
+.m76-row{ display:flex; align-items:center; gap:13px; width:100%; min-height:64px; padding:11px 16px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; box-sizing:border-box; position:relative; }
+button.m76-row{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.m76-row + .m76-row::before{ content:""; position:absolute; left:64px; right:16px; top:0; height:1px; background:var(--k-line); }
+.m76-row > span.t{ flex:1; min-width:0; } .m76-row b{ display:block; font-size:15px; font-weight:600; } .m76-row small{ display:block; margin-top:2px; font-size:12.5px; line-height:1.35; color:var(--k-ink3); }
+.m76-ic{ flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--c); color:#fff; } .m76-ic svg{ width:19px; height:19px; } .m76-ic svg.am-fing{ width:22px; height:22px; fill:currentColor; stroke:none; }
+.m76-row .cv{ flex:none; color:var(--k-ink3); } .m76-row .cv svg{ width:18px; height:18px; display:block; }
+.m76-blk{ padding:14px 16px 16px; } .m76-blk > b{ display:block; font-size:15px; font-weight:600; } .m76-blk > small{ display:block; margin-top:2px; font-size:12.5px; line-height:1.35; color:var(--k-ink3); }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) .m76-seg.m10-seg{ grid-template-columns:repeat(4, 1fr) !important; margin:12px 0 0 !important; }
+.m76-off{ opacity:.45; pointer-events:none; }
+.m76-big{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%; height:52px; border:0; border-radius:999px; background:var(--am-acc); color:#fff; font:600 15.5px/1 var(--k-font); cursor:pointer; margin:2px 0 10px; -webkit-tap-highlight-color:transparent; }
+.m76-big.soft{ background:rgba(120,120,128,.14); color:var(--k-ink); } .m76-big.red{ background:rgba(229,72,77,.1); color:var(--k-neg, #d33); }
+.m76-big[disabled]{ opacity:.6; } .m76-big svg{ width:19px; height:19px; }
+.m76-new h4{ margin:6px 16px 8px; font:600 12.5px/1.2 var(--k-font); color:var(--k-ink3); }
+.m76-new .m76-card{ padding:4px 0; } .m76-new p{ margin:0; padding:10px 16px; font-size:14px; line-height:1.4; display:flex; gap:12px; } .m76-new p em{ flex:none; width:52px; font-style:normal; color:var(--k-ink3); font-size:13px; }
+
+/* the "Set PIN" box: same soft look as the rest */
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting-btn{ height:48px !important; border:0 !important; border-radius:999px !important; font-size:15px !important; padding:0 16px !important; }
+html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting-btn:not(.gold){ background:rgba(120,120,128,.14) !important; }
+
+/* phone: "Total outstanding" sits on the same side as its amount */
+@media screen and (max-width:599px){ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #statement-area .ref-bill-grid > div, html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #statement-area .ref-bill-grid .ref-lbl{ text-align:left !important; } }
+
+/* no hairline between the menu's orange and the header's orange while the card moves: a 1px strip of the same
+   colour covers the card's top edge and the top of its left edge (it lies in the caps' frame, so the page itself
+   is not touched — changing the page's own background made it re-draw on every frame) */
+@media screen and (max-width:900px){
+  body:is(.m24-peek, .mobile-sidebar-open) #m24-caps::before{ content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:var(--am-acc); }
+  body:is(.m24-peek, .mobile-sidebar-open) #m24-caps::after{ content:""; position:absolute; left:-1px; width:2px; top:0; height:110px; background:var(--am-acc); }
+}
+</style>
+<script id="m76-js">
+/* M76 (Dec 28) · App lock sheet, App update sheet (styles: m76-css) */
+(function(){
+  'use strict';
+  if(window.__m76) return; window.__m76 = 1;
+  var D = document;
+  function icon(n){ return window.M8 && M8.icon ? M8.icon(n) : ''; }
+  function hap(k){ try{ if(window.M8 && M8.haptic) M8.haptic(k || 'select'); }catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function say(t, k){ if(typeof toast === 'function') toast(t, k || 'success'); }
+
+  /* the lock screen's own fingerprint drawing, used everywhere a fingerprint is shown */
+  window.amFinger = function(){ var s = D.getElementById('lock-bio-icon'); return s ? '<svg class="am-fing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + s.innerHTML + '</svg>' : icon('lock'); };
+
+  /* one small sheet maker: same sheet as everywhere (drag down, X or tap outside to close) */
+  function sheet(id, title, sub, onClick){
+    var ov = D.getElementById(id); if(ov) return ov;
+    ov = D.createElement('div'); ov.id = id; ov.className = 'm8-ov';
+    ov.innerHTML = '<div class="m8-sheet" role="dialog" aria-modal="true" aria-label="' + title + '"><div class="m8-sheet-h"><div><b>' + title + '</b><small>' + sub + '</small></div><button type="button" class="m8-ib" data-x aria-label="Close">' + icon('x') + '</button></div><div class="m8-sheet-b"></div></div>';
+    D.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target === ov || e.target.closest('[data-x]')){ shut(ov); return; } onClick(e); });
+    return ov;
+  }
+  function show(ov){ ov.classList.add('open'); D.body.classList.add('m8-lock'); }
+  function shut(ov){ ov.classList.remove('open'); D.body.classList.remove('m8-lock'); if(window.paintSettingsPage) setTimeout(paintSettingsPage, 60); }
+  D.addEventListener('keydown', function(e){ if(e.key !== 'Escape') return; ['m76-lock', 'm76-upd'].forEach(function(i){ var o = D.getElementById(i); if(o && o.classList.contains('open')) shut(o); }); });
+  function sw(on, k, l){ return '<button type="button" class="m10-sw" role="switch" data-k="' + k + '" aria-label="' + l + '" aria-checked="' + (on ? 'true' : 'false') + '"></button>'; }
+  function row(col, ic, t, s, right, k){ var tag = k ? 'button type="button" data-k="' + k + '"' : 'div'; return '<' + tag + ' class="m76-row"><span class="m76-ic" style="--c:' + col + '">' + ic + '</span><span class="t"><b>' + t + '</b><small>' + s + '</small></span>' + (right || (k ? '<span class="cv">' + icon('right') + '</span>' : '')) + '</' + (k ? 'button' : 'div') + '>'; }
+
+  /* ══ 1 · APP LOCK ══ */
+  var MIN = [[0, 'At once'], [1, '1 min'], [5, '5 min'], [15, '15 min']];
+  function paintLock(){
+    var b = D.querySelector('#m76-lock .m8-sheet-b'); if(!b) return;
+    var pin = LOCK.hasPin(), bio = pin && LOCK.bioEnabled(), can = typeof _bioSupported === 'undefined' ? false : _bioSupported !== false, af = LOCK.after();
+    b.innerHTML =
+      '<div class="m76-hero"><span class="m76-hi' + (pin ? ' on' : '') + '">' + amFinger() + '</span><div><b>' + (pin ? 'The app is locked for others' : 'The app is open to anyone') + '</b><small>' + (pin ? (bio ? 'Opens with your fingerprint or PIN' : 'Opens with your PIN') : 'Set a PIN so only you can open it') + '</small></div></div>' +
+      '<div class="m76-card">' +
+        row('#2563eb', icon('lock'), 'PIN lock', pin ? 'On' : 'Off', sw(pin, 'pin', 'PIN lock')) +
+        '<div class="' + (pin && can ? '' : 'm76-off') + '">' + row('#16a34a', amFinger(), 'Fingerprint', can ? 'Tap the button on the lock screen' : 'Not set up on this phone', sw(bio, 'bio', 'Fingerprint')) + '</div>' +
+        (pin ? row('#f59e0b', icon('edit'), 'Change PIN', 'Choose a new one', '', 'change') : '') +
+      '</div>' +
+      '<div class="m76-card m76-blk' + (pin ? '' : ' m76-off') + '"><b>Lock when I leave</b><small>Closing the app fully always locks it.</small>' +
+        '<div class="m10-seg m76-seg" role="radiogroup" aria-label="Lock when I leave">' + MIN.map(function(m){ return '<button type="button" role="radio" data-m="' + m[0] + '" aria-checked="' + (af === m[0]) + '" class="' + (af === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+      (pin ? '<button type="button" class="m76-big" data-k="now">' + icon('lock') + 'Lock now</button>' : '<button type="button" class="m76-big" data-k="set">Set a PIN</button>');
+  }
+  /* the PIN box sits on top; when it is done the sheet shows the new state */
+  function afterPin(){ var n = 0, t = setInterval(function(){ var m = D.getElementById('pin-setup-modal'); if(++n > 600 || !m || m.style.display === 'none'){ clearInterval(t); paintLock(); } }, 200); }
+  function onLock(e){
+    var m = e.target.closest('[data-m]');
+    if(m){ LOCK.setAfter(+m.dataset.m); [].forEach.call(m.parentNode.querySelectorAll('[data-m]'), function(x){ var on = x === m; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); return; }
+    var k = e.target.closest('[data-k]'); if(!k) return; k = k.dataset.k; hap();
+    if(k === 'set' || (k === 'pin' && !LOCK.hasPin())){ openPinSetup('set'); afterPin(); }
+    else if(k === 'pin'){ lockSettingsRemovePin(); paintLock(); }
+    else if(k === 'change'){ openPinSetup('change'); afterPin(); }
+    else if(k === 'bio'){ Promise.resolve(lockToggleBio(!LOCK.bioEnabled())).then(paintLock, paintLock); }
+    else if(k === 'now'){ shut(D.getElementById('m76-lock')); lockNow(); }
+  }
+  window.AMLockSheet = { open:function(){ var ov = sheet('m76-lock', 'App lock', 'Who can open am. nexus on this phone', onLock); paintLock(); show(ov); } };
+
+  /* ══ 2 · APP UPDATE ══
+     The app itself (pages, buttons, reports) updates without installing anything. The Android shell around it
+     changes rarely; when it does, it is downloaded and put in place from here too. */
+  var ST = { state:'idle', build:0, apk:null, pct:0, err:'' };
+  function U(){ return window.AMUpdate || {}; }
+  function ver(v){ var p = String(v || '0').split('.'); return (+p[0] || 0) * 1000 + (+p[1] || 0); }
+  function shell(){ return window.AMNative ? String(AMNative.version || '1.0') : ''; }
+  function apkNew(){ return !!(ST.apk && shell() && ver(ST.apk.version) > ver(shell())); }
+  function paintUpd(){
+    var b = D.querySelector('#m76-upd .m8-sheet-b'); if(!b) return;
+    var B = +window.AM_BUILD || 0, CH = (window.AM_CHANGES || []).slice().sort(function(x, y){ return y.v - x.v; }), d = CH[0] && CH[0].d;
+    var web = ST.build > B, apk = apkNew(), busy = ST.state === 'check' || ST.state === 'apk';
+    var day = ''; try{ day = d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : ''; }catch(e){}
+    var line = ST.state === 'check' ? 'Looking for a newer version…' : ST.state === 'apk' ? (ST.pct >= 100 ? 'Opening the installer…' : 'Downloading… ' + ST.pct + '%') : web || apk ? 'A newer version is ready' : ST.err ? ST.err : ST.state === 'done' ? 'You have the newest version' : 'Updates come by themselves';
+    var logo = D.querySelector('#m5-logo > svg');
+    b.innerHTML =
+      '<div class="m76-hero"><span class="m76-hi logo">' + (logo ? logo.outerHTML : '') + '</span><div><b>Build ' + B + (day ? ' · ' + day : '') + '</b><small aria-live="polite">' + esc(line) + '</small></div></div>' +
+      '<button type="button" class="m76-big' + (web || apk ? '' : ' soft') + '" data-k="' + (web ? 'web' : apk ? 'apk' : 'check') + '"' + (busy ? ' disabled' : '') + '>' + icon(web || apk ? 'download' : 'sync') + (web ? 'Update now' : apk ? 'Update the Android app' : 'Check for update') + '</button>' +
+      (shell() ? '<div class="m76-card">' + row('#16a34a', icon('phone'), 'Android app ' + esc(shell()), apk ? 'Version ' + esc(ST.apk.version) + ' is ready' + (ST.apk.notes ? ': ' + esc(ST.apk.notes) : '') : 'Pages and features update without installing again', '') + '</div>' : '') +
+      '<div class="m76-new"><h4>What changed lately</h4><div class="m76-card">' + CH.slice(0, 4).map(function(c){ return '<p><em>' + c.v + '</em><span>' + (c.n || []).map(esc).join('. ') + '</span></p>'; }).join('') + '</div></div>';
+  }
+  function getJSON(u){ return fetch(u + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }); }
+  function look(){
+    if(navigator.onLine === false){ ST.state = 'idle'; ST.err = 'No internet right now'; paintUpd(); return Promise.resolve(); }
+    ST.state = 'check'; ST.err = ''; paintUpd();
+    return Promise.all([getJSON('version.json').catch(function(){ return null; }), shell() ? getJSON('app.json').catch(function(){ return null; }) : null]).then(function(r){
+      ST.build = r[0] ? +r[0].build || 0 : 0; ST.apk = r[1] || null;
+      ST.state = r[0] ? 'done' : 'idle'; if(!r[0]) ST.err = 'Could not check. Try again';
+      U().newer = ST.build > (+window.AM_BUILD || 0) || apkNew() ? 1 : 0;
+      paintUpd();
+    });
+  }
+  function apkGo(){
+    var a = ST.apk; if(!a) return;
+    if(!AMNative.installApk){ AMNative.call('openUrl', { url:a.url }); say('Chrome downloads it. Open the file when it is done'); return; }   /* app 1.0 */
+    ST.state = 'apk'; ST.pct = 0; paintUpd();
+    AMNative.installApk(a, function(p){ ST.pct = p; paintUpd(); }).then(function(){ ST.state = 'done'; paintUpd(); }, function(e){ ST.state = 'idle'; ST.err = (e && e.message) || 'Could not update. Try again'; paintUpd(); });
+  }
+  function onUpd(e){
+    var k = e.target.closest('[data-k]'); if(!k) return; k = k.dataset.k; hap();
+    if(k === 'check') look(); else if(k === 'web'){ if(U().reload) U().reload(); else location.reload(); } else if(k === 'apk') apkGo();
+  }
+  function openUpd(){ var ov = sheet('m76-upd', 'App update', 'Nothing to install for normal updates', onUpd); paintUpd(); show(ov); look(); }
+  if(window.AMUpdate) AMUpdate.open = openUpd;
+  /* a newer Android shell: one notice in the island, once a day at most */
+  if(window.AMNative) setTimeout(function(){
+    getJSON('app.json').then(function(a){
+      ST.apk = a; if(!apkNew()) return; U().newer = 1;
+      var K = 'am_apk_told', t = new Date().toISOString().slice(0, 10) + a.version; try{ if(localStorage.getItem(K) === t) return; localStorage.setItem(K, t); }catch(e){}
+      if(window.AMIsland) AMIsland.show({ type:'info', icon:'upd', title:'Android app update', text:a.notes || 'Version ' + a.version + ' is ready', sticky:true, tag:'am-apk', actions:[{ label:'See', onClick:openUpd }, { label:'Later', onClick:function(){} }] });
+    }).catch(function(){});
+  }, 12000);
+
+  /* the vibration sheet closes: the row shows the new strength */
+  D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#m10-hs')) setTimeout(function(){ var o = D.getElementById('m10-hs'); if(o && !o.classList.contains('open') && window.paintSettingsPage) paintSettingsPage(); }, 80); });
+  if(window.paintSettingsPage) paintSettingsPage();
 })();
 </script>
 </body>
