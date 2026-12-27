@@ -13396,7 +13396,7 @@ const update = (r, v) => {
   return _fbUpdate0(r, o);
 };
 
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 /* ── Sign-in (Firebase Authentication, Google account) ────────────────────
    Real protection comes from the database rules: once they are switched on,
    only the Google accounts listed there can read or write anything.
@@ -13497,7 +13497,9 @@ async function amGate(app, db, getFn, refFn){
           err.textContent = ''; b.disabled = true;
           const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt:'select_account' });
           try{
-            const res = await signInWithPopup(auth, prov);
+            /* (Dec 27) Android app (APK): Google sign-in happens in Chrome (signin.html) and the token comes back here */
+            const res = window.AMNative ? await signInWithCredential(auth, GoogleAuthProvider.credential(await AMNative.googleToken()))
+                                        : await signInWithPopup(auth, prov);
             const v = await probe();
             if(v === 'denied'){ wipeAll(); el.remove(); screen('noaccess'); return; }
             if(v === 'ok') okSet(res.user);
@@ -24479,7 +24481,8 @@ AMCViewport.onSettle(function(){
   var PUSH_SW = 'sw-push.js', PUSH_SCOPE = './m8-push/';
   function perm(){ return ('Notification' in window) ? Notification.permission : 'unsupported'; }
   function secure(){ return !!window.isSecureContext && /^https?:$/.test(location.protocol); }
-  function pushSupported(){ return secure() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  /* (Dec 27) Android app (APK): window.AMNative sets the phone's own alarms for the reminders — no web push needed */
+  function pushSupported(){ if(window.AMNative) return true; return secure() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function toastMsg(m, t){ if(typeof toast==='function') toast(m, t||'success'); }
   function askPermission(){
     if(!secure()){ toastMsg('Open am. nexus from its home-screen icon (not a downloaded file) to use notifications', 'error'); return Promise.resolve('unsupported'); }
@@ -24544,6 +24547,7 @@ AMCViewport.onSettle(function(){
   function pushStatus(){
     if(!secure()){ PS.state = 'nosecure'; return Promise.resolve(PS); }
     if(!pushSupported()){ PS.state = 'unsupported'; return Promise.resolve(PS); }
+    if(window.AMNative){ PS.state = perm() === 'granted' ? (M8.store.get('m8.pushWant', null) === false ? 'off' : 'on') : perm() === 'denied' ? 'denied' : 'off'; PS.lastRun = null; return Promise.resolve(PS); }
     var id = M8.store.get('m8.pushId', null);
     return navigator.serviceWorker.getRegistration(PUSH_SCOPE).then(function(reg){
       if(!reg) return null; return reg.pushManager.getSubscription();
@@ -24556,6 +24560,8 @@ AMCViewport.onSettle(function(){
   function enablePush(){
     if(!pushSupported()){ toastMsg(secure() ? 'This browser cannot get notifications when the app is closed. Use “Add to phone calendar”.' : 'Open am. nexus from its home-screen icon to turn this on', 'error'); return; }
     PS.state = 'busy'; paintCenter();
+    if(window.AMNative){ Notification.requestPermission().then(function(p){ if(p === 'granted') M8.store.set('m8.pushWant', true); return pushStatus(); }).then(function(){ paintCenter(); AMNative.sync(true);
+      toastMsg(PS.state === 'on' ? 'Done — reminders will reach this phone even when the app is closed' : 'Notifications are blocked — allow them in the phone settings for this app', PS.state === 'on' ? 'success' : 'error'); }); return; }
     Notification.requestPermission().then(function(p){
       if(p !== 'granted') throw new Error(p === 'denied' ? 'blocked' : 'not allowed');
       return pushReg();
@@ -24577,6 +24583,7 @@ AMCViewport.onSettle(function(){
     });
   }
   function disablePush(){
+    if(window.AMNative){ M8.store.set('m8.pushWant', false); PS.state = 'off'; paintCenter(); AMNative.sync(true); toastMsg('Turned off for this phone'); return; }
     var id = M8.store.get('m8.pushId', null);
     navigator.serviceWorker.getRegistration(PUSH_SCOPE).then(function(reg){ return reg && reg.pushManager.getSubscription(); }).then(function(s){ return s && s.unsubscribe(); }).catch(function(){})
       .then(function(){ if(id) return fbWriteRaw('almadhi/push/subs/' + id, null).catch(function(){}); })
@@ -24586,6 +24593,7 @@ AMCViewport.onSettle(function(){
      off, make sure the phone has a push address and the reminder service knows it — no tapping needed */
   var healAt = 0;
   function healPush(force){
+    if(window.AMNative){ AMNative.sync(); return; }
     if(!pushSupported() || perm() !== 'granted' || M8.store.get('m8.pushWant', null) === false) return;
     if(!force && Date.now() - healAt < 10 * 60e3) return; healAt = Date.now();
     pushReg().then(function(reg){
@@ -24602,6 +24610,7 @@ AMCViewport.onSettle(function(){
   M8.healPush = healPush;
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) healPush(); });
   function syncPushCfg(){
+    if(window.AMNative){ AMNative.sync(true); return; }
     var id = M8.store.get('m8.pushId', null); if(!id) return;
     fbWriteRaw('almadhi/push/subs/' + id + '/cfg', pushCfg()).catch(function(){});
   }
@@ -24755,6 +24764,7 @@ AMCViewport.onSettle(function(){
     }catch(e){}
     var next = list.filter(function(x){ return x.t.getTime() > now; })[0];
     if(next) timer = setTimeout(schedule, Math.min(next.t.getTime() - now + 500, 6*3600e3));
+    if(window.AMNative) AMNative.sync();   /* the phone app keeps its own list for when it is closed */
     paintBell();
   }
   M8.chqSchedule = schedule;
@@ -24811,7 +24821,7 @@ AMCViewport.onSettle(function(){
   function ago(ms){ var m = Math.round((Date.now()-ms)/60000); return m < 1 ? 'just now' : m < 60 ? m+' min ago' : m < 1440 ? Math.round(m/60)+' h ago' : Math.round(m/1440)+' days ago'; }
   function channels(){
     var c = cfg(), s = PS.state;
-    var pushTxt = s==='on' ? (PS.lastRun ? 'On · arrives even when the app is closed · checked '+ago(PS.lastRun) : 'On for this phone · waiting for the reminder service to start') :
+    var pushTxt = s==='on' && window.AMNative ? 'On · arrives even when the app is closed' : s==='on' ? (PS.lastRun ? 'On · arrives even when the app is closed · checked '+ago(PS.lastRun) : 'On for this phone · waiting for the reminder service to start') :
       s==='busy' ? 'Turning on…' :
       s==='nosecure' ? 'Open am. nexus from its home-screen icon (not a downloaded file) to use this.' :
       s==='unsupported' ? 'This browser can’t do this — use the phone calendar below.' :
@@ -24865,6 +24875,7 @@ AMCViewport.onSettle(function(){
     else if(k === 'push-on') enablePush();
     else if(k === 'push-off') disablePush();
     else if(k === 'tone'){ c.sound = a.dataset.t; save(c); paintCenter(); if(c.sound !== 'off') ring(c.sound); }
+    else if(k === 'test-server' && window.AMNative){ if(PS.state !== 'on'){ toastMsg('Turn on phone notifications first', 'error'); return; } AMNative.testReminder(); toastMsg('Close the app now — the test notification arrives in 15 seconds.'); }
     else if(k === 'test-server'){ var pid2 = M8.store.get('m8.pushId', null); if(PS.state !== 'on' || !pid2){ toastMsg('Turn on phone notifications first', 'error'); return; } fbWriteRaw('almadhi/push/test/' + pid2, Date.now()).then(function(){ toastMsg('Sent. Close the app — the test notification arrives within 5 minutes.'); }).catch(function(){ toastMsg('Could not reach the database — check the internet', 'error'); }); }
     else if(k === 'test'){ if(perm()==='default' && secure()) askPermission(); var q = all().filter(function(x){ return !x.cleared; }).sort(function(a,b){ return a.date.localeCompare(b.date); })[0]; if(q){ var m = message(q); show(m.title, m.body, 'm8-test', q); } else show('Cheque reminders are working', 'You will see your next cheque here.', 'm8-test', null); }
     else if(k === 'add-rule'){ c.rules.push({ days:2, time:'10:00' }); save(c); paintCenter(); }
