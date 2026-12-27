@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+app/src/main/assets/www/
+app/src/main/assets/ext/
+*.jks
+*.apk
+out/
+__pycache__/

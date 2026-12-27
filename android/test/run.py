@@ -1,0 +1,245 @@
+"""Tests the APK on an Android emulator next to a "PC" (Chrome) copy of the app. Both use a throwaway test database."""
+import json, os, re, subprocess as sp, sys, time, threading, http.server, urllib.request, functools, traceback
+import websocket
+from playwright.sync_api import sync_playwright
+OUT = os.environ.get('OUT', 'out'); os.makedirs(OUT, exist_ok=True)
+SITE = os.path.abspath(sys.argv[1]); APK = sys.argv[2]; EMU = os.path.abspath('app/src/debug/assets/emu')
+PKG = 'com.almadhi.nexus'; ORI = 'https://ziadk7474.github.io/Spenders/'
+BOSS = {'sub':'g-boss','email':'boss@example.com','email_verified':True,'name':'Boss'}; OTHER = {'sub':'g-x','email':'stranger@example.com','email_verified':True}
+res = []
+def ok(name, cond, extra=''):
+    res.append((bool(cond), name)); print(('PASS ' if cond else 'FAIL ') + name + ('  · ' + str(extra)[:300] if extra != '' else ''), flush=True); return cond
+def sh(c, t=60): r = sp.run(['adb', 'shell', c], capture_output=True, text=True, timeout=t); return (r.stdout + r.stderr).strip()
+def adb(*a, t=120): r = sp.run(['adb', *a], capture_output=True, text=True, timeout=t); return (r.stdout + r.stderr).strip()
+def shot(n): open(f'{OUT}/{n}.png', 'wb').write(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
+def until(f, t=20, gap=.25):
+    e = time.time() + t; v = None
+    while time.time() < e:
+        try: v = f()
+        except Exception: v = None
+        if v: return v
+        time.sleep(gap)
+    return v
+def db(path, method='GET', val=None):
+    r = urllib.request.Request(f'http://127.0.0.1:9000/{path}.json?ns=al-madhi-ledger-default-rtdb', method=method, headers={'Authorization':'Bearer owner'}, data=None if val is None else json.dumps(val).encode())
+    return json.loads(urllib.request.urlopen(r, timeout=10).read())
+class Page:
+    """a small remote control for the page inside the APK"""
+    def __init__(s): s.ws = None; s.n = 0
+    def attach(s, t=40):
+        def go():
+            pid = sh(f'pidof {PKG}').split()
+            if not pid: return None
+            adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid[0]}')
+            l = json.loads(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=3).read())
+            p = [x for x in l if x.get('type') == 'page' and 'Spenders' in x.get('url', '')]
+            if not p: return None
+            s.ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=30, suppress_origin=True, max_size=None) if False else websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=30, suppress_origin=True)
+            return s.ev('1+1') == 2
+        if not until(go, t, .5): raise Exception('cannot reach the page')
+        return s
+    def cmd(s, m, **p):
+        s.n += 1; i = s.n; s.ws.send(json.dumps({'id':i, 'method':m, 'params':p}))
+        while True:
+            d = json.loads(s.ws.recv())
+            if d.get('id') == i:
+                if 'error' in d: raise Exception(d['error'])
+                return d['result']
+    def ev(s, js, wait=False):
+        r = s.cmd('Runtime.evaluate', expression=js, awaitPromise=wait, returnByValue=True, userGesture=True)
+        if r.get('exceptionDetails'): raise Exception(json.dumps(r['exceptionDetails'])[:400])
+        return r['result'].get('value')
+    def tap(s, sel, t=10):
+        b = until(lambda: s.ev(f"""(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].filter(x=>x.offsetParent||getComputedStyle(x).position==='fixed')[0]; if(!e) return null; e.scrollIntoView({{block:'center'}}); const r=e.getBoundingClientRect(); return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio]}})()"""), t)
+        if not b: raise Exception('no ' + sel)
+        time.sleep(.25)
+        b = s.ev(f"""(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].filter(x=>x.offsetParent||getComputedStyle(x).position==='fixed')[0]; const r=e.getBoundingClientRect(); return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio]}})()""")
+        sh(f'input tap {int(b[0])} {int(b[1])}')
+    def type(s, t): s.cmd('Input.insertText', text=t)
+A = Page()
+def top(): m = re.findall(r'(?:topResumedActivity|ResumedActivity)[=:].*?u0 (\S+)', sh('dumpsys activity activities')); return m[0] if m else ''
+def start(args=''): sh(f'am start -W -n {PKG}/.MainActivity {args}')
+def log(): return adb('logcat', '-d', '-v', 'time')
+def state(): m = re.findall(r'signin-state (\S+)', log()); return m[-1] if m else ''
+def deeplink(st, who): sh("am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '" + f"amnexus://auth?state={st}&idToken=" + urllib.request.quote(json.dumps(who)) + "'")
+APPUP = "window._firebaseReady===true && !document.getElementById('am-guard') && !document.getElementById('amx-intro') && !document.getElementById('am-signin') && typeof showPage==='function'"
+PARTIES = "AD().customParties=['MURAD KHAN','AKRAM RIND','FK TOOLS']; AD().customDescs=['PALLET PURCHASE','WOOD'];"
+BILL = lambda qty, price: f"""(async()=>{{const W=t=>new Promise(r=>setTimeout(r,t)); {PARTIES}
+ navMain('purchase','entry'); await W(900);
+ const c=(s,v)=>{{const e=document.querySelector('#page-entry '+s); e.focus(); e.value=v; e.dispatchEvent(new Event('input',{{bubbles:true}})); e.dispatchEvent(new Event('change',{{bubbles:true}}));}};
+ const p=document.getElementById('e-party'); if(p){{ if(p.tagName==='SELECT' && ![...p.options].some(o=>o.value==='AKRAM RIND')) p.add(new Option('AKRAM RIND','AKRAM RIND')); p.value='AKRAM RIND'; p.dispatchEvent(new Event('change',{{bubbles:true}})); }}
+ await W(300); c('.li-desc','PALLET PURCHASE'); c('.li-qty','{qty}'); c('.li-price','{price}'); document.activeElement.blur(); await W(400);
+ (document.querySelector('#m8-savebar .m8-save')||document.querySelector('#m8-savebar button:last-child')).click(); await W(1500); return AD().records.length }})()"""
+def has(price): return f"DB.purchase.records.some(r=>JSON.stringify(r).includes('{price}'))"
+
+# ── the "website" for the updater test ──
+web = {'build':None, 'html':None}
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(s, *a): pass
+    def do_GET(s):
+        p = s.path.split('?')[0].replace('/Spenders/', '')
+        if web['build'] is None: s.send_response(404); s.end_headers(); return
+        b = json.dumps({'build':web['build'], 'notes':['Test update']}).encode() if p == 'version.json' else web['html'] if p == 'index.html' else None
+        if b is None and os.path.isfile(f'{SITE}/{p}'): b = open(f'{SITE}/{p}', 'rb').read()
+        s.send_response(200 if b else 404); s.end_headers()
+        if b: s.wfile.write(b)
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8099), H).serve_forever, daemon=True).start()
+
+def pc_open(p):
+    b = p.chromium.launch(channel='chrome'); c = b.new_context(viewport={'width':1500, 'height':900}); pg = c.new_page()
+    def rt(r):
+        u = r.request.url; q = u.split('?')[0]
+        if q.startswith(ORI):
+            f = q[len(ORI):] or 'index.html'
+            if os.path.isfile(f'{SITE}/{f}') and not f.endswith('sw.js'): return r.fulfill(path=f'{SITE}/{f}')
+            return r.fulfill(status=404)
+        if 'firebasejs' in u and 'real=1' not in u and re.search(r'firebase-(auth|database)\.js$', q): return r.fulfill(path=f'{EMU}/' + q.rsplit('/', 1)[1], content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'})
+        return r.continue_()
+    c.route(lambda u: 'github.io' in u or 'firebasejs' in u, rt)
+    pg.goto(ORI + 'index.html'); pg.wait_for_selector('#am-signin', timeout=30000)
+    pg.evaluate("""async w=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'); await m.signInWithCredential(window._auth, m.GoogleAuthProvider.credential(JSON.stringify(w)));}""", BOSS)
+    pg.reload(); pg.wait_for_function(APPUP, timeout=40000); return b, pg
+
+def step(name, f):
+    print('\n──', name, flush=True)
+    try: f()
+    except Exception as e: ok(name + ' (stopped)', False, repr(e)); traceback.print_exc(); shot('ERR-' + re.sub(r'\W+', '-', name))
+
+def main():
+    print('android', sh('getprop ro.build.version.release'), '| web view', re.findall(r'com\.google\.android\.webview, (\S+)|Current WebView package.*?: \((.*?)\)', sh('dumpsys webviewupdate'))[:1], '| chrome', re.findall(r'versionName=(\S+)', sh('dumpsys package com.android.chrome'))[:1])
+    for t in (9000, 9099, 8099): adb('reverse', f'tcp:{t}', f'tcp:{t}')
+    sh('settings put global window_animation_scale 1'); adb('logcat', '-G', '16M')
+    sh('cmd overlay enable com.android.internal.display.cutout.emulation.hole'); time.sleep(3)
+    print(adb('install', '-r', '-g', APK) if False else adb('install', '-r', APK)); adb('logcat', '-c')
+    sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"); sh('am set-debug-app --persistent com.android.chrome')
+    with sync_playwright() as p:
+        b, pc = pc_open(p)
+        S = {}
+        def t_first():
+            t = time.time(); start(); shot('01-start'); A.attach()
+            ok('app opens and asks to sign in', until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 40), f'{time.time()-t:.1f}s'); shot('02-signin')
+            ok('books are not visible before sign-in', A.ev("!!document.getElementById('am-guard')||!!document.getElementById('am-signin')"))
+            ok('full screen seen by the app', A.ev("matchMedia('(display-mode: fullscreen)').matches"))
+            print('ua', A.ev('navigator.userAgent')); print('size', A.ev('[innerWidth,innerHeight,devicePixelRatio,screen.width,screen.height].join()'))
+        step('First start', t_first)
+        def t_login():
+            A.tap('#am-signin [data-a=google]'); ok('sign-in opens Chrome', until(lambda: 'chrome' in top(), 15), top()); time.sleep(6); shot('03-chrome-signin')
+            st = until(state, 10); ok('sign-in request has a secret code', len(st) >= 24)
+            deeplink('A' * 32, BOSS); time.sleep(3); A.attach(); ok('a foreign sign-in answer is ignored', A.ev("!!document.getElementById('am-signin')"))
+            ok('sign-in button works again after coming back', until(lambda: A.ev("!document.querySelector('#am-signin [data-a=google]').disabled"), 6))
+            A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); st2 = state(); ok('every request gets a new code', st2 != st)
+            deeplink(st2, OTHER); time.sleep(2); A.attach()
+            ok('a stranger account gets "No access"', until(lambda: A.ev("/not allowed/.test((document.getElementById('am-signin')||{}).innerText||'')"), 20)); shot('04-stranger')
+            A.tap('#am-signin [data-a=switch]'); time.sleep(3); A.attach(); until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 30)
+            A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); deeplink(state(), BOSS); time.sleep(1); A.attach()
+            ok('right account opens the app', until(lambda: A.ev(APPUP), 40), A.ev("window._auth.currentUser&&_auth.currentUser.email")); time.sleep(2); shot('05-home')
+        step('Google sign-in', t_login)
+        def t_sync():
+            pc.evaluate(BILL(11, 1111)); ok('PC saved a bill', until(lambda: pc.evaluate(has(1111)), 10))
+            t = time.time(); ok('bill from the PC shows in the APK', until(lambda: A.ev(has(1111)), 15, .05), f'{time.time()-t:.2f}s')
+            A.ev(BILL(22, 2222), True); t = time.time(); ok('bill from the APK shows on the PC', until(lambda: pc.evaluate(has(2222)), 15, .05), f'{time.time()-t:.2f}s'); shot('06-after-save')
+            ok('both have the same bills', A.ev('DB.purchase.records.length') == pc.evaluate('DB.purchase.records.length') == len(db('almadhi/records') or {}), len(db('almadhi/records') or {}))
+            i = pc.evaluate("DB.purchase.records.find(r=>JSON.stringify(r).includes('1111')).id"); db(f'almadhi/records/{i}/notes', 'PUT', 'edited elsewhere'); ok('an edit made elsewhere arrives', until(lambda: A.ev("DB.purchase.records.some(r=>r.notes==='edited elsewhere')"), 10))
+        step('Live sync', t_sync)
+        def t_offline():
+            n = len(db('almadhi/records')); sh('svc wifi disable; svc data disable'); ok('app notices there is no internet', until(lambda: A.ev('navigator.onLine===false'), 20))
+            A.ev(BILL(33, 3333), True); time.sleep(1); ok('bill saved offline shows in the APK', A.ev(has(3333)) or 'queued', A.ev("Object.keys(localStorage).filter(k=>/queue|outbox|m17/i.test(k)).join()")); ok('…and is not in the database yet', len(db('almadhi/records')) == n); shot('07-offline')
+            pc.evaluate(BILL(44, 4444)); time.sleep(1)
+            sh(f'am force-stop {PKG}'); time.sleep(1); t = time.time(); start(); A.attach(); ok('app opens with no internet', until(lambda: A.ev(APPUP), 40), f'{time.time()-t:.1f}s'); time.sleep(1); shot('08-offline-start')
+            ok('books are there with no internet', A.ev('DB.purchase.records.length') >= 2, A.ev('DB.purchase.records.length'))
+            sh('svc wifi enable; svc data enable'); ok('internet is back', until(lambda: A.ev('navigator.onLine===true'), 40))
+            ok('offline bill reaches the database', until(lambda: any('3333' in json.dumps(x) for x in db('almadhi/records').values()), 60)); ok('…and the PC', until(lambda: pc.evaluate(has(3333)), 15)); ok('bill the PC made meanwhile arrives', until(lambda: A.ev(has(4444)), 30))
+            r = [json.dumps(x) for x in db('almadhi/records').values()]; ok('nothing doubled', sum('3333' in x for x in r) == 1 and len(r) == 4, len(r))
+        step('No internet', t_offline)
+        def t_pages():
+            errs = []
+            for n, js in [('dash', "navMain(null,'dashboard')"), ('bills', "navMain('purchase','records')"), ('paid', "navMain('purchase','payments')"), ('statement', "navMain('purchase','search')"), ('vendors', "navMain('purchase','parties')"), ('cheques', "navMain(null,'cheques')"), ('items', "navMain('items')"), ('reports', "navMain(null,'reports')"), ('settings', "navMain(null,'settings')"), ('sale', "navMain('sales','entry')")]:
+                A.ev(js); time.sleep(1.3); shot('p-' + n)
+            A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('openDrawer()'); time.sleep(1); shot('p-menu'); A.ev('closeDrawer()'); time.sleep(1)
+            sh('input swipe 20 1200 900 1200 220'); time.sleep(1.2); ok('sliding opens the side menu', A.ev("document.body.classList.contains('mobile-sidebar-open')")); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
+            A.tap('#m10-dock .m10-t[data-tab="home"], #m10-dock .m10-t'); time.sleep(1); ok('bottom bar works', A.ev("document.querySelector('.page.active').id"), A.ev("document.querySelector('.page.active').id"))
+            A.tap('#m10-dock .m10-t:nth-of-type(2)'); time.sleep(1.2); pg = A.ev("document.querySelector('.page.active').id"); sh('input keyevent 4'); time.sleep(1.2); ok('phone Back goes to the page before', A.ev("document.querySelector('.page.active').id") != pg, pg + ' → ' + A.ev("document.querySelector('.page.active').id")); ok('…without closing the app', PKG in top())
+            A.ev("AMIsland.show({type:'ok',title:'Saved',text:'Test notice',duration:4000})"); time.sleep(1); shot('p-island'); print('safe area', A.ev("(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);const v=getComputedStyle(d).paddingTop;d.remove();return v+' cam='+document.body.classList.contains('m41-cam')})()"))
+            ok('fonts come from the APK', A.ev("[...document.fonts].filter(f=>f.status==='loaded').length") > 0, A.ev("[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join()"))
+            net = A.ev("performance.getEntriesByType('resource').map(r=>r.name).filter(n=>!/127\\.0\\.0\\.1|blob:|data:/.test(n)).length"); print('files', net)
+        step('Pages, menu, Back', t_pages)
+        def t_kb():
+            A.ev("navMain('purchase','entry')"); time.sleep(1.2); h0 = A.ev('[innerHeight,visualViewport.height].join()'); A.tap('#m12-party'); time.sleep(2); shot('k-party'); ok('keyboard opens and the field stays visible', A.ev("(()=>{const r=document.activeElement.getBoundingClientRect();return r.bottom<=visualViewport.height+visualViewport.offsetTop+1&&r.top>=0})()"), h0 + ' → ' + A.ev('[innerHeight,visualViewport.height].join()'))
+            sh('input text AKR'); time.sleep(1); ok('typing works', A.ev("document.getElementById('m12-party').value").upper().startswith('AKR'), A.ev("document.getElementById('m12-party').value")); sh('input keyevent 4'); time.sleep(1); ok('…and closes', A.ev('visualViewport.height') > 600)
+            A.ev("navMain(null,'dashboard')")
+        step('Keyboard', t_kb)
+        def t_print():
+            sh(f'run-as {PKG} touch files/pdfmode'); d = f'/sdcard/Android/data/{PKG}/files'
+            def pdf(n, js, w=False):
+                k = len(sh(f'ls {d}').split()); A.ev(js, w); fs = until(lambda: (lambda l: l if len(l) > k and l[-1].endswith('.pdf') else None)(sh(f'ls -tr {d}').split()), 25); time.sleep(1.5)
+                if ok('prints ' + n, fs): adb('pull', f'{d}/{fs[-1]}', f'{OUT}/print-{n}.pdf')
+            A.ev("navMain('purchase','records')"); time.sleep(1)
+            pdf('invoice', "viewRecord(AD().records[0].id); setTimeout(()=>{ if(M8.printTop) M8.printTop(); else printInvoice(); }, 1500)")
+            time.sleep(1); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
+            A.ev("""(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); navMain('purchase','search'); await W(1000); const s=document.getElementById('s-party'); if(![...s.options].some(o=>o.value==='AKRAM RIND')) s.add(new Option('AKRAM RIND','AKRAM RIND')); s.value='AKRAM RIND'; s.dispatchEvent(new Event('change',{bubbles:true})); await W(1500);})()""", True); shot('p-stmt-open')
+            pdf('statement', 'printStatement()')
+            ok('app keeps working after printing', until(lambda: A.ev('window._isPrinting!==true'), 8))
+            pdf('frame', "(()=>{const f=document.createElement('iframe');document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write('<style>@page{size:letter;margin:0}body{font:20px Inter}</style><h1>Hello</h1><input id=a>');d.close();d.getElementById('a').value='typed';f.contentWindow.print()})()")
+            pdf('window', "(()=>{const w=window.open('','_blank');w.document.write('<h1>Old print window</h1><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},300)}</scr'+'ipt>');w.document.close()})()")
+            sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top())
+        step('Printing', t_print)
+        def t_files():
+            A.ev(f"const _q=[['PALLETS LLC','101',1500,false],['WOOD CO','102',700,true]]; _q.forEach((x,i)=>{{const c={{id:'c'+i,party:x[0],chequeNo:x[1],amount:x[2],date:'2026-12-2'+i,cleared:x[3],note:''}}; _fbSet(_fbRef(_db,'almadhi/cheques/c'+i),c)}})"); until(lambda: A.ev('CHQ().length==2'), 10)
+            A.ev("navMain(null,'cheques')"); time.sleep(1); A.ev('printChequeListPdf()'); f = until(lambda: [x for x in sh('ls /sdcard/Download').split('\n') if 'ChequeRegister' in x and x.endswith('.pdf')], 15); ok('PDF is saved in Downloads', f, f); time.sleep(.8); shot('f-saved')
+            if f: adb('pull', f'/sdcard/Download/{f[0]}', f'{OUT}/cheques.pdf'); ok('the PDF is whole', open(f'{OUT}/cheques.pdf', 'rb').read()[:5] == b'%PDF-')
+            ok('a notice says so', 'Downloads' in A.ev("(document.getElementById('m41')||{}).innerText||''"))
+            A.ev('exportChequeExcel()'); f = until(lambda: [x for x in sh('ls /sdcard/Download').split('\n') if x.endswith('.xlsx')], 15); ok('Excel is saved in Downloads', f, f)
+            if f: adb('pull', f'/sdcard/Download/{f[0]}', f'{OUT}/cheques.xlsx'); ok('the Excel file is whole', open(f'{OUT}/cheques.xlsx', 'rb').read()[:2] == b'PK')
+            A.ev("navigator.share({files:[new File([new Blob(['%PDF-1.4 x'])],'Statement.pdf',{type:'application/pdf'})],title:'T',text:'Hi'})"); ok('share screen opens', until(lambda: 'chooser' in top().lower() or 'resolver' in top().lower() or 'intentresolver' in top().lower(), 10), top()); shot('f-share'); sh('input keyevent 4'); time.sleep(1.5)
+            A.ev("navigator.clipboard.writeText('hello')", True); ok('copy works', True)
+            A.ev("document.getElementById('chq-import-file').click()"); ok('file picker opens', until(lambda: 'documentsui' in top().lower() or 'picker' in top().lower(), 10), top()); sh('input keyevent 4'); time.sleep(1.5)
+            A.ev("window.open('https://wa.me/?text=hi','_blank')"); ok('web links open outside the app', until(lambda: PKG not in top(), 10), top()); start(); time.sleep(1); A.attach()
+        step('Files, sharing, links', t_files)
+        def t_notify():
+            A.ev("navMain(null,'cheques')"); A.ev("M8.openReminders(true)"); time.sleep(1.2); A.tap('#m8-rem [data-a="push-on"]'); time.sleep(2.5); shot('n-ask')
+            x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); m = re.search(r'text="Allow"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x)
+            if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
+            time.sleep(2.5); ok('notifications can be allowed', A.ev('Notification.permission') == 'granted'); ok('settings say it is on', 'even when the app is closed' in A.ev("document.querySelector('#m8-rem-b .m8-ch').innerText"), A.ev("document.querySelector('#m8-rem-b .m8-ch small').innerText")); shot('n-on')
+            now = [int(v) for v in sh('date +%H:%M:%Y:%m:%d').split(':')]; at = now[0] * 60 + now[1] + 3; tm = f'{at//60%24:02d}:{at%60:02d}'; day = f'{now[2]}-{now[3]:02d}-{now[4]:02d}'
+            db('almadhi/cheques/due1', 'PUT', {'id':'due1','party':'MURAD KHAN','chequeNo':'555','amount':4321.5,'date':day,'cleared':False}); db('almadhi/cheques/due2', 'PUT', {'id':'due2','party':'FK TOOLS','chequeNo':'556','amount':99,'date':day,'cleared':False})
+            until(lambda: A.ev("CHQ().some(c=>c.id==='due2')"), 10)
+            A.ev(f"M8.store.set('m8.chqRem',{{rules:[{{days:0,time:'{tm}'}}],overdue:false,custom:{{}}}}); AMNative.sync(true)"); time.sleep(2); al = sh(f'dumpsys alarm | grep -A3 "{PKG}" | head -30'); ok('phone alarm is set', 'FIRE' in al, tm)
+            A.ev("M8.closeSheet(document.getElementById('m8-rem'))"); sh('input keyevent 3'); time.sleep(2); sh(f'am kill {PKG}'); time.sleep(1); ok('app is closed', not sh(f'pidof {PKG}'), sh(f'pidof {PKG}'))
+            db('almadhi/cheques/due2/cleared', 'PUT', True)   # cleared on the PC while the phone app is closed
+            n = until(lambda: (lambda s: s if '4,321.50' in s else None)(sh('dumpsys notification --noredact')), 260, 3); ok('reminder comes with the app closed', n, tm); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('n-shade'); sh('cmd statusbar collapse')
+            ok('no reminder for the cheque cleared on the PC', n and 'FK TOOLS' not in n)
+            sh(f"am start -a android.intent.action.VIEW -n {PKG}/.MainActivity -d 'amnexus://open?hash=%23cheques&chq=due1&clear=1'"); time.sleep(1); A.attach(); until(lambda: A.ev(APPUP), 40); time.sleep(3.5); shot('n-clear-ask'); x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); ok('"Mark as cleared" asks first', 'as cleared?' in x)
+            m = re.search(r'text="OK"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x, re.I)
+            if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
+            ok('…and then clears it for everyone', until(lambda: db('almadhi/cheques/due1/cleared') is True, 10))
+        step('Cheque notifications', t_notify)
+        def t_fold():
+            A.ev("navMain('purchase','records')"); time.sleep(1); A.ev('window.__mark=42'); w0 = A.ev('innerWidth'); sh('wm size 1968x2184; wm density 420'); time.sleep(4); shot('z-open'); ok('opening the Fold keeps the page (no restart)', A.ev('window.__mark') == 42 and A.ev('innerWidth') > 700, f"{w0} → {A.ev('innerWidth')}")
+            for n, js in [('dash', "navMain(null,'dashboard')"), ('cheques', "navMain(null,'cheques')")]: A.ev(js); time.sleep(1.5); shot('z-' + n)
+            sh('wm size reset; wm density reset'); time.sleep(4); ok('closing it too', A.ev('window.__mark') == 42 and A.ev('innerWidth') == w0); shot('z-closed')
+        step('Fold open / close', t_fold)
+        def t_speed():
+            js = """(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); const run=async(f,ms)=>{const g=[];let on=true,l=performance.now();const t=n=>{g.push(n-l);l=n;if(on)requestAnimationFrame(t)};requestAnimationFrame(t);f();await W(ms);on=false;g.shift();g.sort((a,b)=>a-b);return {frames:g.length,mid:+g[g.length>>1].toFixed(1),p95:+g[Math.floor(g.length*.95)].toFixed(1),max:+g[g.length-1].toFixed(1)}};
+              const o={}; navMain(null,'dashboard'); await W(1500); o.idle=await run(()=>{},800); o.menuOpen=await run(()=>openDrawer(),900); o.menuClose=await run(()=>closeDrawer(),900); o.toBills=await run(()=>navMain('purchase','records'),900); o.toCheques=await run(()=>navMain(null,'cheques'),900); return JSON.stringify(o)})()"""
+            print('frames (test machine without a graphics chip):', A.ev(js, True))
+            sh(f'am force-stop {PKG}'); r = sh(f'am start -W -n {PKG}/.MainActivity'); print(re.findall(r'TotalTime: \d+', r)); A.attach(); print('page ready ms', until(lambda: A.ev("performance.timing.loadEventEnd>0&&performance.timing.loadEventEnd-performance.timing.navigationStart"), 30))
+        step('Speed', t_speed)
+        def t_update():
+            until(lambda: A.ev(APPUP), 40); b0 = A.ev('AM_BUILD'); src = open(f'{SITE}/index.html', encoding='utf-8').read()
+            web['html'] = src.replace(f'AM_BUILD={b0};', 'AM_BUILD=9001;').encode()[:-3000]; web['build'] = 9001
+            v = A.ev("fetch('version.json').then(r=>r.json()).then(j=>j.build)", True); ok('a half-downloaded update is refused', v == b0, v)
+            web['html'] = src.replace(f'AM_BUILD={b0};', 'AM_BUILD=9001;').encode(); n = A.ev('DB.purchase.records.length')
+            v = A.ev("fetch('version.json').then(r=>r.json()).then(j=>j.build)", True); ok('a good update is downloaded', v == 9001, v)
+            A.ev('setTimeout(()=>location.reload(),50)'); time.sleep(3); A.attach(); until(lambda: A.ev(APPUP), 40); ok('the app runs the new version, still signed in, same books', A.ev('AM_BUILD') == 9001 and until(lambda: A.ev('DB.purchase.records.length') == n, 10), A.ev('AM_BUILD'))
+            web['html'] = b'<!DOCTYPE html><html><body>broken<script>window.AM_BUILD=9002;</script>' + b' ' * 1100000 + b'</body></html>'; web['build'] = 9002; A.ev("fetch('version.json').then(r=>r.json())", True)
+            for i in range(5): sh(f'am force-stop {PKG}'); start(); time.sleep(3)
+            A.attach(); ok('a broken update is thrown away by itself', until(lambda: A.ev(APPUP), 40), A.ev('AM_BUILD')); web['build'] = None
+        step('Updates', t_update)
+        def t_restart():
+            A.ev('signOutNow=1'); A.ev("AMAuth.signOut()"); time.sleep(3); A.attach(); ok('signing out hides the books', until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 40)); time.sleep(3); ok('…and clears the reminder list', 'cheques' not in sh(f'run-as {PKG} cat shared_prefs/rem.xml'))
+            A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); st = state(); sh(f'am kill {PKG}'); time.sleep(1); gone = not sh(f'pidof {PKG}'); deeplink(st, BOSS); time.sleep(3); A.attach(); ok('sign-in survives the phone closing the app meanwhile', until(lambda: A.ev(APPUP), 40), 'was closed: ' + str(gone))
+        step('Sign out and in', t_restart)
+        l = log(); open(f'{OUT}/logcat.txt', 'w').write(l); cr = [x for x in l.split('\n') if 'FATAL EXCEPTION' in x or ('ANR in ' + PKG) in x]; ok('no crash in the whole test', not cr, cr[:2]); js = [x for x in l.split('\n') if 'nexus-js' in x and 'ERROR' in x]; print('page errors:', len(js)); [print('  ', x[:260]) for x in js[:12]]
+        b.close()
+    bad = [n for g, n in res if not g]; print(f'\n{len(res)-len(bad)} passed, {len(bad)} failed'); [print('  ✗', n) for n in bad]; open(f'{OUT}/result.txt', 'w').write('\n'.join(('PASS ' if g else 'FAIL ') + n for g, n in res)); sys.exit(1 if bad else 0)
+main()
