@@ -25,7 +25,7 @@
   if(window.AMBridge) window.AMBridge.onmessage = onmsg;
 
   var EV = {
-    afterprint: function(){ window.dispatchEvent(new Event('afterprint')); },
+    afterprint: function(){ window.dispatchEvent(new Event('afterprint')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
     perm: function(d){ INIT.perm = d.perm; },
     open: function(d){ openAt(d); }
   };
@@ -119,10 +119,10 @@
 
   /* ── printing ── */
   function pageSize(doc){
-    var out = { size:'A4', land:false, m:null };
+    var out = { size:'A4', land:false, own:false };   /* own: the page sets its own margin; otherwise the usual 1 cm of Chrome */
     function rd(txt){
       var m = /@page\s*(?::\w+\s*)?\{([^}]*)\}/gi, x;
-      while((x = m.exec(txt))){ var b = x[1].toLowerCase(), z = /size\s*:\s*([^;]+)/.exec(b);
+      while((x = m.exec(txt))){ var b = x[1].toLowerCase(); if(/margin/.test(b)) out.own = true; var z = /size\s*:\s*([^;]+)/.exec(b);
         if(z){ if(/letter/.test(z[1])) out.size = 'LETTER'; else if(/legal/.test(z[1])) out.size = 'LEGAL'; else if(/a5/.test(z[1])) out.size = 'A5'; else if(/a4/.test(z[1])) out.size = 'A4'; out.land = /landscape/.test(z[1]); } }
     }
     [].forEach.call(doc.querySelectorAll('style'), function(s){ if(/@page/.test(s.textContent)) rd(s.textContent); });

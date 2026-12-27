@@ -209,7 +209,7 @@ def main():
             A.ev("navigator.share({files:[new File([new Blob(['%PDF-1.4 x'])],'Statement.pdf',{type:'application/pdf'})],title:'T',text:'Hi'})"); ok('share screen opens', until(lambda: 'chooser' in top().lower() or 'resolver' in top().lower() or 'intentresolver' in top().lower(), 10), top()); shot('f-share'); sh('input keyevent 4'); time.sleep(1.5)
             A.ev("navigator.clipboard.writeText('hello')", True); ok('copy works', True)
             A.ev("document.getElementById('chq-import-file').click()"); ok('file picker opens', until(lambda: 'documentsui' in top().lower() or 'picker' in top().lower(), 10), top()); sh('input keyevent 4'); time.sleep(1.5)
-            A.ev("window.open('https://wa.me/?text=hi','_blank')"); ok('web links open outside the app', until(lambda: PKG not in top(), 10), top()); start(); time.sleep(1); A.attach()
+            A.ev("window.open('https://wa.me/?text=hi','_blank')"); ok('web links open outside the app', until(lambda: 'chrome' in top(), 15), top()); time.sleep(6); sh('am force-stop com.android.chrome'); time.sleep(1); start(); time.sleep(2); A.attach()
         step('Files, sharing, links', t_files)
         def t_notify():
             A.ev("navMain(null,'cheques')"); A.ev("M8.openReminders(true)"); time.sleep(1.2); A.tap('#m8-rem [data-a="push-on"]'); time.sleep(2.5); shot('n-ask')

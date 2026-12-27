@@ -60,6 +60,6 @@ final class Printer {
         String s = p == null ? "A4" : p.optString("size", "A4");
         PrintAttributes.MediaSize m = s.equals("LETTER") ? PrintAttributes.MediaSize.NA_LETTER : s.equals("LEGAL") ? PrintAttributes.MediaSize.NA_LEGAL : s.equals("A5") ? PrintAttributes.MediaSize.ISO_A5 : PrintAttributes.MediaSize.ISO_A4;
         if (p != null && p.optBoolean("land")) m = m.asLandscape();
-        return new PrintAttributes.Builder().setMediaSize(m).setColorMode(PrintAttributes.COLOR_MODE_COLOR).setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600)).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build();
+        return new PrintAttributes.Builder().setMediaSize(m).setColorMode(PrintAttributes.COLOR_MODE_COLOR).setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600)).setMinMargins(p != null && !p.optBoolean("own") ? new PrintAttributes.Margins(394, 394, 394, 394) : PrintAttributes.Margins.NO_MARGINS).build();
     }
 }
