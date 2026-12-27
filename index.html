@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=187;window.AM_CHANGES=[{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=188;window.AM_CHANGES=[{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -24891,6 +24891,9 @@ AMCViewport.onSettle(function(){
   var VIEW = !!window.M8_VIEWER;
   var DEF_V = { st:'pending', per:'all', ym:'', from:'', to:'', day:'', q:'' };
   var V = JSON.parse(JSON.stringify(DEF_V));
+  /* (Dec 27) switch: with Pending / All and a date filter, also show cheques still not cleared from before
+     the chosen dates. Off = only cheques inside the dates. Remembered on this device. */
+  var CARRY = false; try{ CARRY = localStorage.getItem('m8-chq-carry') === '1'; }catch(e){}
   var ST_L = { pending:'Pending', overdue:'Overdue', cleared:'Cleared', all:'All cheques' };
   var PER = [['all','Any date'],['7d','Next 7 days'],['month','This month'],['next','Next month'],['last','Last month'],['pick','Pick a month'],['range','From – to']];
   function monthBounds(off){ var d = localToday(); d.setDate(1); d.setMonth(d.getMonth()+off); var e = new Date(d.getFullYear(), d.getMonth()+1, 0); return [iso(d), iso(e)]; }
@@ -24920,7 +24923,7 @@ AMCViewport.onSettle(function(){
       if(V.st === 'cleared' && !c.cleared) return false;
       /* (Dec 27) Pending / All: a cheque still not cleared from before the chosen dates is still owed,
          so it shows too (only the end date limits it). Cleared cheques keep the exact dates. */
-      var carry = (V.st === 'pending' || V.st === 'all') && !c.cleared;
+      var carry = CARRY && (V.st === 'pending' || V.st === 'all') && !c.cleared;
       if(r && ((c.date < r[0] && !carry) || c.date > r[1])) return false;
       if(q && [c.party, c.chequeNo, c.note, String(c.amount), money(c.amount)].join(' ').toLowerCase().indexOf(q) < 0 && !(qd && c.date === qd)) return false;
       return true;
@@ -24945,6 +24948,7 @@ AMCViewport.onSettle(function(){
       if(e.target.id === 'm8-chq-ym'){ V.ym = e.target.value; paintList(); }
       else if(e.target.id === 'm8-chq-from'){ V.from = e.target.value; paintList(); }
       else if(e.target.id === 'm8-chq-to'){ V.to = e.target.value; paintList(); }
+      else if(e.target.id === 'm8-chq-carry'){ CARRY = !!e.target.checked; try{ localStorage.setItem('m8-chq-carry', CARRY ? '1' : '0'); }catch(x){} paintList(); }
     });
   }
   function onRegClick(e){
@@ -24982,7 +24986,7 @@ AMCViewport.onSettle(function(){
       else if(k === 'export'){ if(typeof exportChequeExcel==='function') exportChequeExcel(); }
       else if(k === 'print'){
         if(typeof printChequeListPdf!=='function') return;
-        window.__m8ChqPrint = { list:filtered().slice().sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); }), label: ST_L[V.st]+' · '+perLabel()+(V.q ? ' · “'+V.q+'”' : '') };
+        window.__m8ChqPrint = { list:filtered().slice().sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); }), label: ST_L[V.st]+' · '+perLabel()+(CARRY && (V.st==='pending'||V.st==='all') && V.per!=='all' ? ' · with older pending' : '')+(V.q ? ' · “'+V.q+'”' : '') };
         try{ printChequeListPdf(); } finally { window.__m8ChqPrint = null; }
       }
       else if(k === 'ics') exportCalendar();
@@ -25133,6 +25137,7 @@ AMCViewport.onSettle(function(){
           return '<button type="button" class="m8-chip'+(V.per===x[0]?' on':'')+'" data-per="'+x[0]+'">'+(x[0]==='pick'||x[0]==='range'?icon('cal'):'')+x[1]+'</button>'; }).join('')+'</div></div>'+
         (V.per==='pick' ? '<div class="m8-filt-x"><label>Month<input type="month" id="m8-chq-ym" value="'+esc(V.ym)+'"></label></div>' : '')+
         (V.per==='range' ? '<div class="m8-filt-x two"><label>From<input type="date" id="m8-chq-from" value="'+esc(V.from)+'"></label><label>To<input type="date" id="m8-chq-to" value="'+esc(V.to)+'"></label></div>' : '')+
+        ((V.st==='pending'||V.st==='all') && V.per!=='all' ? '<label class="m8-tog m8-chq-carry"><input type="checkbox" id="m8-chq-carry"'+(CARRY?' checked':'')+'><span class="m8-tog-s"></span><span>Also show older pending cheques</span></label>' : '')+
         '<label class="m8-search">'+icon('search')+'<input type="search" id="m8-chq-q" placeholder="Search party, cheque no., amount or note" value="'+esc(V.q)+'" autocomplete="off"></label>'+
       '</div>'+
       '<div class="m8-sumline" id="m8-chq-sumline"></div>'+
