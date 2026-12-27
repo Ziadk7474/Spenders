@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=188;window.AM_CHANGES=[{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=189;window.AM_CHANGES=[{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -18016,6 +18016,14 @@ function printChequeListPdf() {
   doc.setFontSize(9.5); doc.setFont(undefined,'bold'); doc.setTextColor(20,20,20);
   doc.text('Total:', pageWidth-marginX-75, finalY);
   doc.text(fmt(list.reduce((s,c)=>s+Number(c.amount||0),0)) + ' AED', pageWidth-marginX, finalY, { align:'right' });
+  /* (Dec 27) a list with both pending and cleared cheques also shows each part */
+  const _pd = list.filter(c=>!c.cleared), _cl = list.filter(c=>c.cleared);
+  if(_pd.length && _cl.length){
+    if(finalY + 14 > doc.internal.pageSize.getHeight() - 14){ doc.addPage(); finalY = 20; }
+    doc.setFontSize(9); doc.setFont(undefined,'normal');
+    finalY += 5.5; doc.text('Pending (' + _pd.length + '):', pageWidth-marginX-75, finalY); doc.text(fmt(_pd.reduce((s,c)=>s+Number(c.amount||0),0)) + ' AED', pageWidth-marginX, finalY, { align:'right' });
+    finalY += 5;   doc.text('Cleared (' + _cl.length + '):', pageWidth-marginX-75, finalY); doc.text(fmt(_cl.reduce((s,c)=>s+Number(c.amount||0),0)) + ' AED', pageWidth-marginX, finalY, { align:'right' });
+  }
   const pageCount = doc.internal.getNumberOfPages();
   for(let i=1;i<=pageCount;i++) {
     doc.setPage(i);
@@ -25159,7 +25167,10 @@ AMCViewport.onSettle(function(){
     V.last = list.slice();
     var isDef = V.st === DEF_V.st && V.per === DEF_V.per;
     var sl = $('m8-chq-sumline');
-    if(sl) sl.innerHTML = '<div><b>'+list.length+' cheque'+(list.length===1?'':'s')+' · AED '+money(tot)+'</b><small>'+ST_L[V.st]+' · '+esc(perLabel())+(V.q?' · “'+esc(V.q)+'”':'')+'</small></div>'+
+    /* (Dec 27) with All, the still-pending part of the total is shown on its own line */
+    var pd = list.filter(function(c){ return !c.cleared; }), pdTot = pd.reduce(function(s,c){ return s + (+c.amount||0); }, 0);
+    var pdLine = (V.st === 'all' && list.length) ? '<em class="m8-sum-pd">Pending AED '+money(pdTot)+' · '+pd.length+' cheque'+(pd.length===1?'':'s')+(pd.length < list.length ? '<span>Cleared AED '+money(tot - pdTot)+'</span>' : '')+'</em>' : '';
+    if(sl) sl.innerHTML = '<div><b>'+list.length+' cheque'+(list.length===1?'':'s')+' · AED '+money(tot)+'</b>'+pdLine+'<small>'+ST_L[V.st]+' · '+esc(perLabel())+(V.q?' · “'+esc(V.q)+'”':'')+'</small></div>'+
       (isDef ? '' : '<button type="button" class="m8-chip" data-reset>'+icon('x')+'Reset</button>');
     if(!list.length){
       host.innerHTML = '<div class="m8-empty-c">'+icon('cheque')+'<b>'+(V.q ? 'No cheque matches “'+esc(V.q)+'”' : V.st==='overdue' ? 'Nothing overdue' : 'No cheques here')+'</b><small>'+(V.st==='overdue' ? 'Every past cheque is cleared.' : 'Try another date or tap Reset.')+'</small></div>';
@@ -40171,6 +40182,10 @@ html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) :is(#m12-plist, #m
   /* the line under Settings: a soft white line on the colour in both modes (it was dark grey in dark mode) */
   html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #sidebar .zm-divider{ background:rgba(255,255,255,.38) !important; border-color:transparent !important; }
 }
+
+/* (Dec 27) cheque register summary: the pending part of an "All" total */
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #m8-chq-sumline .m8-sum-pd{ display:block; margin:3px 0 2px; font-style:normal; font-size:14px; font-weight:600; color:var(--k-acc, #e8613a); }
+html:not(#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_) #m8-chq-sumline .m8-sum-pd span{ display:block; margin-top:1px; font-size:13px; font-weight:500; color:var(--k-mute, #8a8a8a); }
 </style>
 <style id="m75-css">
 /* ══ M75 (Dec 24) · island polish (iOS-style) + "App updated" notes ═══════════════════════════
