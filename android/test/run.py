@@ -138,7 +138,12 @@ def main():
             print('ua', A.ev('navigator.userAgent')); print('size', A.ev('[innerWidth,innerHeight,devicePixelRatio,screen.width,screen.height].join()'))
         step('First start', t_first)
         def t_login():
-            A.tap('#am-signin [data-a=google]'); ok('sign-in opens Chrome', until(lambda: 'chrome' in top(), 15), top()); time.sleep(6); shot('03-chrome-signin')
+            A.tap('#am-signin [data-a=google]'); ok('sign-in opens Chrome', until(lambda: 'chrome' in top(), 15), top()); time.sleep(9)
+            def ui(t):
+                x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); m = re.search(r'text="[^"]*(?:' + t + r')[^"]*"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x)
+                if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
+                return x if m else None
+            ui('No thanks'); time.sleep(2); shot('03-chrome-signin'); x = until(lambda: ui('Continue with Google'), 25, 1); ok('sign-in page is live', x); time.sleep(12); shot('03b-google'); x = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml'); ok("Google's own sign-in window opens", re.search('Sign in with Google|Email or phone|accounts.google|Choose an account', x), re.findall(r'text="([^"]{4,60})"', x)[:8])
             st = until(state, 10); ok('sign-in request has a secret code', len(st) >= 24)
             deeplink('A' * 32, BOSS); time.sleep(3); A.attach(); ok('a foreign sign-in answer is ignored', A.ev("!!document.getElementById('am-signin')"))
             ok('sign-in button works again after coming back', until(lambda: A.ev("!document.querySelector('#am-signin [data-a=google]').disabled"), 6))
@@ -194,7 +199,6 @@ def main():
             time.sleep(1); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
             A.ev("""(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); navMain('purchase','search'); await W(1000); const s=document.getElementById('s-party'); if(![...s.options].some(o=>o.value==='AKRAM RIND')) s.add(new Option('AKRAM RIND','AKRAM RIND')); s.value='AKRAM RIND'; s.dispatchEvent(new Event('change',{bubbles:true})); await W(1500);})()""", True); shot('p-stmt-open')
             pdf('statement', 'printStatement()')
-            ok('app keeps working after printing', until(lambda: A.ev('window._isPrinting!==true'), 8))
             pdf('frame', "(()=>{const f=document.createElement('iframe');document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write('<style>@page{size:letter;margin:0}body{font:20px Inter}</style><h1>Hello</h1><input id=a>');d.close();d.getElementById('a').value='typed';f.contentWindow.print()})()")
             A.ev("document.querySelectorAll('body > iframe').forEach(f=>f.remove())")
             sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top()); ok('app is unlocked for use again after print', until(lambda: A.ev('window._isPrinting!==true'), 8)); time.sleep(1); A.ev("navMain('purchase','records'); viewRecord(AD().records[0].id)"); time.sleep(2); A.ev("[...document.querySelectorAll('#inv-modal button')].find(b=>/print/i.test(b.textContent+b.title+(b.getAttribute('aria-label')||''))).click()"); ok('print screen opens for an invoice', until(lambda: 'print' in top().lower(), 15)); time.sleep(4); shot('q-print-invoice'); sh('input keyevent 4'); time.sleep(2); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")

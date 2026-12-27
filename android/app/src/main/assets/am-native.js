@@ -138,6 +138,8 @@
       else if(el.tagName === 'TEXTAREA') t.textContent = el.value; else t.setAttribute('value', el.value); });
     return call('printHtml', { html:'<!DOCTYPE html>' + c.outerHTML, title:doc.title || D.title || 'am. nexus', page:pageSize(doc) }).then(function(){ try{ w.dispatchEvent(new Event('afterprint')); }catch(e){} }, function(e){ if(typeof toast === 'function') toast('Could not open print: ' + (e.message || e), 'error'); });
   }
+  /* whatever happens with the print screen: once you are back in the app, printing counts as finished */
+  window.addEventListener('focus', function(){ setTimeout(function(){ if(window._isPrinting && D.hasFocus()) window._isPrinting = false; }, 4000); });
   window.print = function(){
     window.dispatchEvent(new Event('beforeprint'));
     call('printPage', { title:D.title || 'am. nexus', page:pageSize(D) }).catch(function(e){ window.dispatchEvent(new Event('afterprint')); if(typeof toast === 'function') toast('Could not open print: ' + (e.message || e), 'error'); });
