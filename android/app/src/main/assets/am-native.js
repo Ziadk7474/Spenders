@@ -25,7 +25,8 @@
   if(window.AMBridge) window.AMBridge.onmessage = onmsg;
 
   var EV = {
-    afterprint: function(){ window.dispatchEvent(new Event('afterprint')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
+    printed: function(){ window.dispatchEvent(new Event('amprinted')); setTimeout(function(){ window._isPrinting = false; }, 1200); },
+    afterprint: function(){ window.dispatchEvent(new Event('afterprint')); window.dispatchEvent(new Event('amprinted')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
     perm: function(d){ INIT.perm = d.perm; },
     open: function(){ takeOpen(); },
     apk: function(d){ if(apkCb) apkCb(+d.pct || 0); }

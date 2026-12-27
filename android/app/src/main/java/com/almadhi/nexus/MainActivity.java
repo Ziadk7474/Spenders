@@ -268,6 +268,7 @@ public class MainActivity extends Activity {
                     @Override public void onAuthenticationError(int code, CharSequence m) { r.fail("bio", String.valueOf(m)); }
                 });
     }
+    void printed() { bridge.event("printed", null); }
     void bioStop() { if (bioCancel != null) { bioCancel.cancel(); bioCancel = null; } }
 
     /* ── page ── */

@@ -33,7 +33,7 @@ final class Printer {
                 if (v != keep) { r.fail("error", "print was replaced"); return; }
                 v.evaluateJavascript("!!document.fonts&&document.fonts.status==='loaded'&&[].every.call(document.images,function(i){return i.complete})", x -> {
                     if (n < 2 || (!"true".equals(x) && n < 30)) v.postDelayed(() -> ready(v, n + 1), 120);
-                    else { page(a, v, title, page, () -> { }); r.ok(true); }
+                    else { page(a, v, title, page, a::printed); r.ok(true); }
                 });
             }
         });
