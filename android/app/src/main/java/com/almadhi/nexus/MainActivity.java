@@ -229,7 +229,7 @@ public class MainActivity extends Activity {
         final Bridge.Reply r = signReply;
         if (r != null) ui.postDelayed(() -> { if (signReply == r && onScreen) { signReply = null; r.fail("auth/popup-closed-by-user", "closed"); } }, 1200);
     }
-    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) bars(); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { bars(); ui.postDelayed(() -> { if (web != null && hasWindowFocus() && !web.hasFocus()) web.requestFocus(); }, 250); } }   /* after the print screen Android left nothing focused: the page did not know you were back */
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); bars(); WindowManager.LayoutParams lp = getWindow().getAttributes(); smooth(lp); getWindow().setAttributes(lp); }   /* fold / unfold / turn: the page stays as it is */
     @Override protected void onDestroy() { if (web != null) { box.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
