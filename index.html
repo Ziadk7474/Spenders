@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=189;window.AM_CHANGES=[{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=190;window.AM_CHANGES=[{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -13396,7 +13396,7 @@ const update = (r, v) => {
   return _fbUpdate0(r, o);
 };
 
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 /* ── Sign-in (Firebase Authentication, Google account) ────────────────────
    Real protection comes from the database rules: once they are switched on,
    only the Google accounts listed there can read or write anything.
@@ -13468,7 +13468,9 @@ async function amGate(app, db, getFn, refFn){
       const el = document.createElement('div'); el.id = 'am-signin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.dataset.kind = kind;
       const email = auth.currentUser && auth.currentUser.email;
       el.innerHTML = '<div class="ams-card">' +
-        '<div class="ams-logo">am<i></i></div>' +
+        /* (Dec 27) the new Madhi "m", as in the header (was still the old "am.") */
+        (window.__AMLP ? '<div class="ams-m" style="width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#3B342E,#1B1815 60%,#100E0C);display:grid;place-items:center"><svg viewBox="164 301 696 422" width="50" aria-hidden="true"><path fill="#FFF6EC" d="' + window.__AMLP.c + '"/><path fill="#E8501A" d="' + window.__AMLP.b.join('') + '"/></svg></div>'
+                       : '<div class="ams-logo">am<i></i></div>') +
         (kind === 'noaccess'
           ? '<h1>No access</h1><p>' + (email ? '<b>' + email.replace(/[<>&"]/g, '') + '</b> is not allowed to open these books.' : 'This account is not allowed.') + ' Ask the owner to add it, or sign out and use another Google account.</p>' +
             '<button type="button" class="ams-btn" data-a="switch">Sign out</button>'
@@ -13497,7 +13499,9 @@ async function amGate(app, db, getFn, refFn){
           err.textContent = ''; b.disabled = true;
           const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt:'select_account' });
           try{
-            const res = await signInWithPopup(auth, prov);
+            /* (Dec 27) Android app (APK): Google sign-in happens in Chrome (signin.html) and the token comes back here */
+            const res = window.AMNative ? await signInWithCredential(auth, GoogleAuthProvider.credential(await AMNative.googleToken()))
+                                        : await signInWithPopup(auth, prov);
             const v = await probe();
             if(v === 'denied'){ wipeAll(); el.remove(); screen('noaccess'); return; }
             if(v === 'ok') okSet(res.user);
@@ -13823,6 +13827,20 @@ function stripUndefined(v) {
   return v;
 }
 
+/* (Dec 27) A bill, payment or cheque saved with no internet shows in the lists at once and goes into the saved copy
+   on this phone (it only appeared after the internet came back, so it looked lost). Sending it is unchanged. */
+function showOfflineSave(path, value){
+  try{
+    const m = /^almadhi(\/sales)?\/(records|payments|cheques)\/([^/]+)$/.exec(path); if(!m || !value || typeof value !== 'object') return;
+    const mod = m[2] === 'cheques' ? DB.purchase : DB[m[1] ? 'sales' : 'purchase'], v = JSON.parse(JSON.stringify(value));
+    const list = (mod[m[2]] || []).filter(x => String(x && x.id) !== m[3]); list.push(v);
+    list.sort(m[2] === 'cheques' ? (a,b) => (a.date||'').localeCompare(b.date||'') : (a,b) => (b.date||'').localeCompare(a.date||''));
+    mod[m[2]] = list;
+    _cacheDBNow();
+    setTimeout(refreshCurrentPage, 0);
+  }catch(e){ console.warn('offline save view', e); }
+}
+
 async function fbWrite(path, value) {
   if(!window._firebaseReady) { toast('Not connected yet. Try again in a moment', 'error'); return false; }
   value = stripUndefined(value);
@@ -13830,6 +13848,7 @@ async function fbWrite(path, value) {
   if(!navigator.onLine) {
     window._writeQueue = window._writeQueue || [];
     window._writeQueue.push({ path, value });
+    showOfflineSave(path, value);
     setSyncStatus('syncing');
     toast('Saved on this phone. It will sync when you are back online', 'warn');
     return true; // optimistic
@@ -14027,10 +14046,17 @@ function getPartyBalance(party) { return Math.round((getPartyPurchased(party) - 
 
 // Next available ID — always computed from current data to avoid conflicts
 function getNextId() {
-  const maxRec = AD().records.reduce((m,r)=>Math.max(m,r.id||0),0);
-  const maxPay = AD().payments.reduce((m,p)=>Math.max(m,p.id||0),0);
+  const top = (m,x)=> (x.id||0) < OFFLINE_ID ? Math.max(m,x.id||0) : m;   /* offline numbers don't move the normal counter */
+  const maxRec = AD().records.reduce(top,0);
+  const maxPay = AD().payments.reduce(top,0);
   return Math.max(AD().nextId, maxRec+1, maxPay+1);
 }
+/* (Dec 27) A number for something saved with no internet. The normal number comes from the server, so with no
+   internet the save waited for ever, and the bill was lost if the app was closed. These come from the clock
+   (thousandths of a millisecond + chance), so two phones can never make the same one. */
+const OFFLINE_ID = 1e14;
+function offlineIds(n){ const b = Date.now()*1000 + Math.floor(Math.random()*900); return Array.from({ length:n }, (_, i) => b + i); }
+function bumpNextId(id){ if(id < OFFLINE_ID) AD().nextId = Math.max(AD().nextId||1, id+1); }
 function getNextInv() {
   const nums = AD().records.map(r=>{const m=(r.invNo||'').match(/(\d+)$/);return m?parseInt(m[1]):0;});
   return Math.max(AD().nextInv, ...(nums.length?nums:[0]))+1;
@@ -14070,18 +14096,21 @@ async function allocateRecordIds(n) {
     return out;
   };
   if(!window._firebaseReady || !window._fbTransaction) return local();
+  if(!navigator.onLine) return offlineIds(n);
   try {
-    const res = await window._fbTransaction(
+    /* internet on but no answer (weak signal): don't hold the save longer than 3 s */
+    const res = await Promise.race([ new Promise(r => setTimeout(() => r('slow'), 3000)), window._fbTransaction(
       window._fbRef(window._db, MODE_ROOT()+'/meta/nextId'),
       cur => Math.max((cur||0)+n, floor+n-1)
-    );
+    ) ]);
+    if(res === 'slow') return offlineIds(n);
     const v = res && res.snapshot ? res.snapshot.val() : null;
     const top = (typeof v === 'number' && v >= floor+n-1) ? v : (floor+n-1);
     const out = [];
     for(let i=n-1;i>=0;i--) out.push(top-i);
     AD().nextId = Math.max(AD().nextId||1, top+1);
     return out;
-  } catch(e){ return local(); }
+  } catch(e){ return offlineIds(n); }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -15622,7 +15651,7 @@ async function saveEntry() {
   const _ids   = await allocateRecordIds(_needsPayId ? 2 : 1);
   const newId  = _ids[0];
   const newInv = getNextInv();
-  AD().nextId    = Math.max(AD().nextId, _ids[_ids.length-1] + 1);
+  bumpNextId(_ids[_ids.length-1]);
   // getNextInv() = highest number in use + 1, so the counter keeps the number
   // just used (storing +1 here made every second number get skipped).
   AD().nextInv   = Math.max(AD().nextInv || 0, newInv);
@@ -17220,7 +17249,7 @@ async function savePayment() {
   _paySaveBusy = true;
   try {
   const payId = await allocateRecordId();
-  AD().nextId = payId + 1;
+  bumpNextId(payId);
   const pmMonth = document.getElementById('pm-month').value || null;
   const pay = {
     id: payId, recNo: getNextRecNo(), date, party,
@@ -24479,7 +24508,8 @@ AMCViewport.onSettle(function(){
   var PUSH_SW = 'sw-push.js', PUSH_SCOPE = './m8-push/';
   function perm(){ return ('Notification' in window) ? Notification.permission : 'unsupported'; }
   function secure(){ return !!window.isSecureContext && /^https?:$/.test(location.protocol); }
-  function pushSupported(){ return secure() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  /* (Dec 27) Android app (APK): window.AMNative sets the phone's own alarms for the reminders — no web push needed */
+  function pushSupported(){ if(window.AMNative) return true; return secure() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function toastMsg(m, t){ if(typeof toast==='function') toast(m, t||'success'); }
   function askPermission(){
     if(!secure()){ toastMsg('Open am. nexus from its home-screen icon (not a downloaded file) to use notifications', 'error'); return Promise.resolve('unsupported'); }
@@ -24544,6 +24574,7 @@ AMCViewport.onSettle(function(){
   function pushStatus(){
     if(!secure()){ PS.state = 'nosecure'; return Promise.resolve(PS); }
     if(!pushSupported()){ PS.state = 'unsupported'; return Promise.resolve(PS); }
+    if(window.AMNative){ PS.state = perm() === 'granted' ? (M8.store.get('m8.pushWant', null) === false ? 'off' : 'on') : perm() === 'denied' ? 'denied' : 'off'; PS.lastRun = null; return Promise.resolve(PS); }
     var id = M8.store.get('m8.pushId', null);
     return navigator.serviceWorker.getRegistration(PUSH_SCOPE).then(function(reg){
       if(!reg) return null; return reg.pushManager.getSubscription();
@@ -24556,6 +24587,8 @@ AMCViewport.onSettle(function(){
   function enablePush(){
     if(!pushSupported()){ toastMsg(secure() ? 'This browser cannot get notifications when the app is closed. Use “Add to phone calendar”.' : 'Open am. nexus from its home-screen icon to turn this on', 'error'); return; }
     PS.state = 'busy'; paintCenter();
+    if(window.AMNative){ Notification.requestPermission().then(function(p){ if(p === 'granted') M8.store.set('m8.pushWant', true); return pushStatus(); }).then(function(){ paintCenter(); AMNative.sync(true);
+      toastMsg(PS.state === 'on' ? 'Done — reminders will reach this phone even when the app is closed' : 'Notifications are blocked — allow them in the phone settings for this app', PS.state === 'on' ? 'success' : 'error'); }); return; }
     Notification.requestPermission().then(function(p){
       if(p !== 'granted') throw new Error(p === 'denied' ? 'blocked' : 'not allowed');
       return pushReg();
@@ -24577,6 +24610,7 @@ AMCViewport.onSettle(function(){
     });
   }
   function disablePush(){
+    if(window.AMNative){ M8.store.set('m8.pushWant', false); PS.state = 'off'; paintCenter(); AMNative.sync(true); toastMsg('Turned off for this phone'); return; }
     var id = M8.store.get('m8.pushId', null);
     navigator.serviceWorker.getRegistration(PUSH_SCOPE).then(function(reg){ return reg && reg.pushManager.getSubscription(); }).then(function(s){ return s && s.unsubscribe(); }).catch(function(){})
       .then(function(){ if(id) return fbWriteRaw('almadhi/push/subs/' + id, null).catch(function(){}); })
@@ -24586,6 +24620,7 @@ AMCViewport.onSettle(function(){
      off, make sure the phone has a push address and the reminder service knows it — no tapping needed */
   var healAt = 0;
   function healPush(force){
+    if(window.AMNative){ AMNative.sync(); return; }
     if(!pushSupported() || perm() !== 'granted' || M8.store.get('m8.pushWant', null) === false) return;
     if(!force && Date.now() - healAt < 10 * 60e3) return; healAt = Date.now();
     pushReg().then(function(reg){
@@ -24602,6 +24637,7 @@ AMCViewport.onSettle(function(){
   M8.healPush = healPush;
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) healPush(); });
   function syncPushCfg(){
+    if(window.AMNative){ AMNative.sync(true); return; }
     var id = M8.store.get('m8.pushId', null); if(!id) return;
     fbWriteRaw('almadhi/push/subs/' + id + '/cfg', pushCfg()).catch(function(){});
   }
@@ -24755,6 +24791,7 @@ AMCViewport.onSettle(function(){
     }catch(e){}
     var next = list.filter(function(x){ return x.t.getTime() > now; })[0];
     if(next) timer = setTimeout(schedule, Math.min(next.t.getTime() - now + 500, 6*3600e3));
+    if(window.AMNative) AMNative.sync();   /* the phone app keeps its own list for when it is closed */
     paintBell();
   }
   M8.chqSchedule = schedule;
@@ -24811,7 +24848,7 @@ AMCViewport.onSettle(function(){
   function ago(ms){ var m = Math.round((Date.now()-ms)/60000); return m < 1 ? 'just now' : m < 60 ? m+' min ago' : m < 1440 ? Math.round(m/60)+' h ago' : Math.round(m/1440)+' days ago'; }
   function channels(){
     var c = cfg(), s = PS.state;
-    var pushTxt = s==='on' ? (PS.lastRun ? 'On · arrives even when the app is closed · checked '+ago(PS.lastRun) : 'On for this phone · waiting for the reminder service to start') :
+    var pushTxt = s==='on' && window.AMNative ? 'On · arrives even when the app is closed' : s==='on' ? (PS.lastRun ? 'On · arrives even when the app is closed · checked '+ago(PS.lastRun) : 'On for this phone · waiting for the reminder service to start') :
       s==='busy' ? 'Turning on…' :
       s==='nosecure' ? 'Open am. nexus from its home-screen icon (not a downloaded file) to use this.' :
       s==='unsupported' ? 'This browser can’t do this — use the phone calendar below.' :
@@ -24865,6 +24902,7 @@ AMCViewport.onSettle(function(){
     else if(k === 'push-on') enablePush();
     else if(k === 'push-off') disablePush();
     else if(k === 'tone'){ c.sound = a.dataset.t; save(c); paintCenter(); if(c.sound !== 'off') ring(c.sound); }
+    else if(k === 'test-server' && window.AMNative){ if(PS.state !== 'on'){ toastMsg('Turn on phone notifications first', 'error'); return; } AMNative.testReminder(); toastMsg('Close the app now — the test notification arrives in 15 seconds.'); }
     else if(k === 'test-server'){ var pid2 = M8.store.get('m8.pushId', null); if(PS.state !== 'on' || !pid2){ toastMsg('Turn on phone notifications first', 'error'); return; } fbWriteRaw('almadhi/push/test/' + pid2, Date.now()).then(function(){ toastMsg('Sent. Close the app — the test notification arrives within 5 minutes.'); }).catch(function(){ toastMsg('Could not reach the database — check the internet', 'error'); }); }
     else if(k === 'test'){ if(perm()==='default' && secure()) askPermission(); var q = all().filter(function(x){ return !x.cleared; }).sort(function(a,b){ return a.date.localeCompare(b.date); })[0]; if(q){ var m = message(q); show(m.title, m.body, 'm8-test', q); } else show('Cheque reminders are working', 'You will see your next cheque here.', 'm8-test', null); }
     else if(k === 'add-rule'){ c.rules.push({ days:2, time:'10:00' }); save(c); paintCenter(); }
@@ -33739,7 +33777,7 @@ AMCViewport.onSettle(function(){
       refresh(); return true;
     }
     var id = (await allocateRecordIds(1))[0];
-    AD().nextId = Math.max(AD().nextId || 1, id + 1);
+    bumpNextId(id);
     if(kind === 'owe'){
       await fbSaveRecord({ id:id, date:date, invNo:'OPENING', party:party, vehicle:'Opening balance', desc:LABEL, qty:1, unit:'', price:amount,
         subtotal:amount, vatApplied:false, vatAmount:0, amount:amount, items:[{ desc:LABEL, qty:1, unit:'', price:amount, amount:amount }],
