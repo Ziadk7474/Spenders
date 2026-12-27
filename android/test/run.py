@@ -22,7 +22,8 @@ def until(f, t=20, gap=.25):
     return v
 def db(path, method='GET', val=None):
     r = urllib.request.Request(f'http://127.0.0.1:9000/{path}.json?ns=al-madhi-ledger-default-rtdb', method=method, headers={'Authorization':'Bearer owner'}, data=None if val is None else json.dumps(val).encode())
-    return json.loads(urllib.request.urlopen(r, timeout=10).read())
+    v = json.loads(urllib.request.urlopen(r, timeout=10).read())
+    return {str(i): x for i, x in enumerate(v) if x is not None} if isinstance(v, list) else v
 class Page:
     """a small remote control for the page inside the APK"""
     def __init__(s): s.ws = None; s.n = 0
@@ -41,7 +42,9 @@ class Page:
     def cmd(s, m, **p):
         s.n += 1; i = s.n; s.ws.send(json.dumps({'id':i, 'method':m, 'params':p}))
         while True:
-            d = json.loads(s.ws.recv())
+            try: d = json.loads(s.ws.recv())
+            except Exception:
+                print('   !! page did not answer:', str(p)[:140], '\n   ', sh('top -b -n1 -m6 | tail -7').replace('\n', '\n    '), flush=True); s.attach(60); raise
             if d.get('id') == i:
                 if 'error' in d: raise Exception(d['error'])
                 return d['result']
@@ -108,7 +111,7 @@ def step(name, f):
 def main():
     print('android', sh('getprop ro.build.version.release'), '| web view', re.findall(r'com\.google\.android\.webview, (\S+)|Current WebView package.*?: \((.*?)\)', sh('dumpsys webviewupdate'))[:1], '| chrome', re.findall(r'versionName=(\S+)', sh('dumpsys package com.android.chrome'))[:1])
     for t in (9000, 9099, 8099): adb('reverse', f'tcp:{t}', f'tcp:{t}')
-    sh('settings put global window_animation_scale 1'); adb('logcat', '-G', '16M')
+    sh('settings put global window_animation_scale 1'); adb('logcat', '-G', '16M'); sh('settings put secure immersive_mode_confirmations confirmed')
     sh('cmd overlay enable com.android.internal.display.cutout.emulation.hole'); time.sleep(3)
     print(adb('install', '-r', '-g', APK) if False else adb('install', '-r', APK)); adb('logcat', '-c')
     sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"); sh('am set-debug-app --persistent com.android.chrome')
@@ -142,12 +145,12 @@ def main():
             i = pc.evaluate("DB.purchase.records.find(r=>JSON.stringify(r).includes('1111')).id"); db(f'almadhi/records/{i}/notes', 'PUT', 'edited elsewhere'); ok('an edit made elsewhere arrives', until(lambda: A.ev("DB.purchase.records.some(r=>r.notes==='edited elsewhere')"), 10))
         step('Live sync', t_sync)
         def t_offline():
-            n = len(db('almadhi/records')); sh('svc wifi disable; svc data disable'); ok('app notices there is no internet', until(lambda: A.ev('navigator.onLine===false'), 20))
-            A.ev(BILL(33, 3333), True); time.sleep(1); ok('bill saved offline shows in the APK', A.ev(has(3333)) or 'queued', A.ev("Object.keys(localStorage).filter(k=>/queue|outbox|m17/i.test(k)).join()")); ok('…and is not in the database yet', len(db('almadhi/records')) == n); shot('07-offline')
+            n = len(db('almadhi/records')); sh('svc wifi disable; svc data disable'); [adb('reverse', '--remove', f'tcp:{t}') for t in (9000, 9099)]; ok('app notices there is no internet', until(lambda: A.ev('navigator.onLine===false'), 20))
+            A.ev(BILL(33, 3333), True); time.sleep(1); ok('bill saved offline shows in the APK', A.ev(has(3333)), A.ev("localStorage.getItem('am_outbox_v1')")); ok('…and is not in the database yet', len(db('almadhi/records')) == n); shot('07-offline')
             pc.evaluate(BILL(44, 4444)); time.sleep(1)
             sh(f'am force-stop {PKG}'); time.sleep(1); t = time.time(); start(); A.attach(); ok('app opens with no internet', until(lambda: A.ev(APPUP), 40), f'{time.time()-t:.1f}s'); time.sleep(1); shot('08-offline-start')
-            ok('books are there with no internet', A.ev('DB.purchase.records.length') >= 2, A.ev('DB.purchase.records.length'))
-            sh('svc wifi enable; svc data enable'); ok('internet is back', until(lambda: A.ev('navigator.onLine===true'), 40))
+            ok('books are there with no internet, also the bill just made', A.ev('DB.purchase.records.length') >= 3 and A.ev(has(3333)), A.ev('DB.purchase.records.length'))
+            [adb('reverse', f'tcp:{t}', f'tcp:{t}') for t in (9000, 9099)]; sh('svc wifi enable; svc data enable'); ok('internet is back', until(lambda: A.ev('navigator.onLine===true'), 40))
             ok('offline bill reaches the database', until(lambda: any('3333' in json.dumps(x) for x in db('almadhi/records').values()), 60)); ok('…and the PC', until(lambda: pc.evaluate(has(3333)), 15)); ok('bill the PC made meanwhile arrives', until(lambda: A.ev(has(4444)), 30))
             r = [json.dumps(x) for x in db('almadhi/records').values()]; ok('nothing doubled', sum('3333' in x for x in r) == 1 and len(r) == 4, len(r))
         step('No internet', t_offline)
@@ -159,7 +162,7 @@ def main():
             sh('input swipe 20 1200 900 1200 220'); time.sleep(1.2); ok('sliding opens the side menu', A.ev("document.body.classList.contains('mobile-sidebar-open')")); sh('input swipe 900 1200 60 1200 220'); time.sleep(1.2); ok('sliding closes it', not A.ev("document.body.classList.contains('mobile-sidebar-open')"))
             A.tap('#m10-dock .m10-t[data-tab="home"], #m10-dock .m10-t'); time.sleep(1); ok('bottom bar works', A.ev("document.querySelector('.page.active').id"), A.ev("document.querySelector('.page.active').id"))
             A.tap('#m10-dock .m10-t:nth-of-type(2)'); time.sleep(1.2); pg = A.ev("document.querySelector('.page.active').id"); sh('input keyevent 4'); time.sleep(1.2); ok('phone Back goes to the page before', A.ev("document.querySelector('.page.active').id") != pg, pg + ' → ' + A.ev("document.querySelector('.page.active').id")); ok('…without closing the app', PKG in top())
-            A.ev("AMIsland.show({type:'ok',title:'Saved',text:'Test notice',duration:4000})"); time.sleep(1); shot('p-island'); print('safe area', A.ev("(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);const v=getComputedStyle(d).paddingTop;d.remove();return v+' cam='+document.body.classList.contains('m41-cam')})()"))
+            A.ev("AMIsland.show({type:'ok',title:'Saved',text:'Test notice',duration:4000})"); time.sleep(1); shot('p-island'); print('safe area', A.ev("(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);const v=getComputedStyle(d).paddingTop;d.remove();return v+' cam='+document.body.classList.contains('m41-cam')+' coarse='+matchMedia('(pointer:coarse)').matches})()"))
             ok('fonts come from the APK', A.ev("[...document.fonts].filter(f=>f.status==='loaded').length") > 0, A.ev("[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))].join()"))
             net = A.ev("performance.getEntriesByType('resource').map(r=>r.name).filter(n=>!/127\\.0\\.0\\.1|blob:|data:/.test(n)).length"); print('files', net)
         step('Pages, menu, Back', t_pages)
