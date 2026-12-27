@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     WebView web;
     private FrameLayout box;
     private Bridge bridge;
+    Haptics haptics;
     private boolean drawn;
     private int webVer;
     private ValueCallback<Uri[]> fileCb;
@@ -72,6 +73,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         Hooks.start(this, getIntent());
         if (store == null) store = new WebStore(getApplicationContext());
+        haptics = new Haptics(this);
         getWindow().setDecorFitsSystemWindows(false);
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -114,6 +116,7 @@ public class MainActivity extends Activity {
     /** the fastest refresh rate the screen has (120 Hz on the Fold) */
     private void smooth(WindowManager.LayoutParams lp) {
         try {
+            if (Build.VERSION.SDK_INT >= 35) { getWindow().setFrameRateBoostOnTouchEnabled(true); getWindow().setFrameRatePowerSavingsBalanced(false); }
             Display d = getDisplay(); if (d == null) return;
             Display.Mode cur = d.getMode(), best = cur;
             for (Display.Mode m : d.getSupportedModes()) if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
@@ -131,6 +134,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setHapticFeedbackEnabled(false);   /* the app gives its own ticks; Android's long-press buzz on top of them felt like extra taps */
+        if (Build.VERSION.SDK_INT >= 35) web.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);   /* Android 15+: ask for the full 120 also while nothing is touched */
         web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         WebSettings s = web.getSettings();
@@ -150,7 +155,7 @@ public class MainActivity extends Activity {
         bridge = new Bridge(this);
         WebViewCompat.addWebMessageListener(web, "AMBridge", ours, bridge);
         try {
-            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("token", freshToken() != null);
+            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("token", freshToken() != null);
             String js = WebStore.str(getAssets().open("am-native.js")).replace("__AMN_INIT__", init.toString());
             WebViewCompat.addDocumentStartJavaScript(web, js, ours);
         } catch (Exception e) { throw new RuntimeException(e); }

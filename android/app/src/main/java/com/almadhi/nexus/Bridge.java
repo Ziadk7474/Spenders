@@ -70,6 +70,8 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "askNotify": a.askNotify(r); break;
             case "notify": Reminders.notify(a, o.optString("title"), o.optString("body"), o.optString("tag", "am"), o.optString("chq")); r.ok(true); break;
             case "cancelNotify": a.getSystemService(NotificationManager.class).cancel(o.optString("tag"), 1); r.ok(true); break;
+            case "haptic": a.haptics.play(o.optString("k", "tap"), o.optInt("l", 1)); r.ok(true); break;
+            case "installApk": bg.execute(() -> { try { Updater.run(a, o, r, p -> a.runOnUiThread(() -> { try { event("apk", new JSONObject().put("pct", p)); } catch (Exception ignored) { } })); } catch (Exception e) { Log.w("nexus", "update", e); r.fail("error", "Could not update. Try again"); } }); break;
             case "bio": a.bio(r); break;
             case "bioCancel": a.bioStop(); r.ok(true); break;
             case "copy": a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("am. nexus", o.optString("text"))); r.ok(true); break;

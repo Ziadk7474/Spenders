@@ -93,6 +93,9 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(s, *a): pass
     def do_GET(s):
         p = s.path.split('?')[0].replace('/Spenders/', '')
+        if p == 'app.json' or p.startswith('app/'):
+            x = web.get('app') and (json.dumps(web['app']).encode() if p == 'app.json' else web.get('apk'))
+            s.send_response(200 if x else 404); s.send_header('Content-Length', str(len(x or b''))); s.end_headers(); s.wfile.write(x or b''); return
         if web['build'] is None: s.send_response(404); s.end_headers(); return
         b = json.dumps({'build':web['build'], 'notes':['Test update']}).encode() if p == 'version.json' else web['html'] if p == 'index.html' else None
         if b is None and os.path.isfile(f'{SITE}/{p}'): b = open(f'{SITE}/{p}', 'rb').read()
@@ -202,7 +205,7 @@ def main():
             pdf('statement', 'printStatement()')
             pay = "(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); const d=new Date().toISOString(); _fbSet(_fbRef(_db,'almadhi/payments/900'),{id:900,date:'2026-12-27',party:'AKRAM RIND',paidBy:'ZAWAR',method:'CASH',amount:5000,allocMode:'manual',allocations:[{invId:DB.purchase.records[0].id,amount:5000}],recNo:1,createdAt:d}); await W(1500); navMain('purchase','payments'); await W(1000); M36.openPay(900); await W(1800); })()"
             A.ev(pay, True); pdf('voucher', "printPaymentReceipt(900); setTimeout(()=>{const f=[...document.querySelectorAll('iframe')].pop(); if(f&&!window.__pv) f.contentWindow.print()},2500)")
-            A.ev("document.querySelectorAll('.modal-overlay,.m36').forEach(m=>{m.style.display='none'}); navMain('purchase','search')"); time.sleep(1.5); pdf('urdu', "document.getElementById('ur-party')&&(document.getElementById('ur-party').value='AKRAM RIND'); printUrduStmt()"); A.ev("navMain('purchase','search')"); time.sleep(1)
+            A.ev("document.querySelectorAll('.modal-overlay,.m36').forEach(m=>{m.style.display='none'}); navMain('purchase','search')"); time.sleep(1.5); A.ev("navMain('purchase','urdu-stmt')"); time.sleep(1.5); A.ev("(()=>{const s=document.getElementById('ur-party'); if(![...s.options].some(o=>o.value==='AKRAM RIND')) s.add(new Option('AKRAM RIND','AKRAM RIND')); s.value='AKRAM RIND'; s.dispatchEvent(new Event('change',{bubbles:true})); runUrduStmt()})()"); time.sleep(1.5); pdf('urdu', "printUrduStmt()"); A.ev("navMain('purchase','search')"); time.sleep(1)
             pdf('frame', "(()=>{const f=document.createElement('iframe');document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write('<style>@page{size:letter;margin:0}body{font:20px Inter}</style><h1>Hello</h1><input id=a>');d.close();d.getElementById('a').value='typed';f.contentWindow.print()})()")
             A.ev("document.querySelectorAll('body > iframe').forEach(f=>f.remove())")
             sh(f'run-as {PKG} rm files/pdfmode'); A.ev("printStatement()"); ok("Android's print screen opens", until(lambda: 'print' in top().lower(), 15), top()); time.sleep(4); shot('q-print-screen'); sh('input keyevent 4'); time.sleep(2); ok('back in the app after print', PKG in top()); ok('app is unlocked for use again after print', until(lambda: A.ev('window._isPrinting!==true'), 8)); time.sleep(1); A.ev("navMain('purchase','records'); viewRecord(AD().records[0].id)"); time.sleep(2); A.ev("[...document.querySelectorAll('#inv-modal button')].find(b=>/print/i.test(b.textContent+b.title+(b.getAttribute('aria-label')||''))).click()"); ok('print screen opens for an invoice', until(lambda: 'print' in top().lower(), 15)); time.sleep(4); shot('q-print-invoice'); sh('input keyevent 4'); time.sleep(2); A.ev("document.querySelectorAll('.modal-overlay').forEach(m=>m.style.display='none')")
@@ -261,6 +264,26 @@ def main():
             for i in range(5): sh(f'am force-stop {PKG}'); start(); time.sleep(3)
             A.attach(); ok('a broken update is thrown away by itself', until(lambda: A.ev(APPUP), 40), A.ev('AM_BUILD')); web['build'] = None
         step('Updates', t_update)
+        def t_ticks():
+            until(lambda: A.ev(APPUP), 40); A.ev("LOCK.savePin('1234')", True); A.ev("lockNow()"); time.sleep(1.5); adb('logcat', '-c'); A.tap('#lock-input-field'); time.sleep(1); shot('t-pad'); adb('logcat', '-c')
+            for d in '789': A.tap(f'#lock-pad [data-k="{d}"]'); time.sleep(.3)
+            time.sleep(1); n = len(re.findall(r'tick key', log())); al = len(re.findall(r'nexus-test.*tick', log())); ok('PIN pad: three taps give three ticks, nothing more', n == 3 and al == 3, f'{n} of {al}')
+            A.ev("LOCK.removePin().then(()=>{hideLockScreen()})", True); time.sleep(1); print('display', re.findall(r'(?:mActiveModeId|renderFrameRate|refreshRate)[ =:]+[\d.]+', sh('dumpsys display'))[:6], 'asked', re.findall(r'preferredDisplayModeId=\d+|preferredRefreshRate=[\d.]+', sh(f'dumpsys window windows | grep -A40 {PKG}'))[:3])
+        step('Ticks', t_ticks)
+        def t_apk():
+            import hashlib
+            raw = open(APK, 'rb').read(); web['apk'] = raw; sha = hashlib.sha256(raw).hexdigest(); u = ORI + 'app/am-nexus.apk'; me = A.ev('AMNative.version')
+            go = lambda s, url=u: A.ev(f"AMNative.installApk({{url:'{url}',sha256:'{s}'}},p=>window.__p=p).then(()=>'done',e=>e.code)", True)
+            web['app'] = {'version':me, 'url':u, 'sha256':sha, 'notes':'Test'}; A.ev('AMUpdate.open()'); ok('App update says it is the newest', until(lambda: 'newest version' in A.ev("document.querySelector('#m76-upd').innerText"), 15), A.ev("document.querySelector('#m76-upd small').innerText")); shot('u-newest')
+            web['app']['version'] = '9.9'; A.tap('#m76-upd [data-k=check]'); ok('a newer Android app is offered', until(lambda: A.ev("!!document.querySelector('#m76-upd [data-k=apk]')"), 15)); time.sleep(.6); shot('u-offer')
+            ok('a file from another place is refused', go(sha, 'https://example.com/app/x.apk') == 'url')
+            sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES deny'); ok('asks for the install permission first', go(sha) == 'allow' and until(lambda: 'settings' in top().lower(), 10), top()); shot('u-allow'); sh('input keyevent 4'); time.sleep(1.5)
+            sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES allow'); time.sleep(1); A.attach(); ok('a changed file is refused', go('0' * 64) == 'check')
+            n = A.ev('DB.purchase.records.length'); t0 = sh(f"dumpsys package {PKG} | grep lastUpdateTime"); A.ev("document.querySelector('#m76-upd').classList.contains('open')||AMUpdate.open()"); time.sleep(1.5); A.tap('#m76-upd [data-k=apk]')
+            x = until(lambda: (lambda s: s if re.search(r'text="(Update|Install)"', s, re.I) else None)(sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml')), 30, 1) or ''; shot('u-install'); m = re.search(r'text="(?:Update|Install)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]', x, re.I); ok("Android's installer opens by itself", m)
+            if m: g = list(map(int, m.groups())); sh(f'input tap {(g[0]+g[2])//2} {(g[1]+g[3])//2}')
+            ok('the update is installed', until(lambda: sh(f"dumpsys package {PKG} | grep lastUpdateTime") != t0, 60, 1)); time.sleep(3); web['app'] = None; start(); A.attach(); ok('still signed in, same books after it', until(lambda: A.ev(APPUP), 60) and until(lambda: A.ev('DB.purchase.records.length') == n, 10), n)
+        step('App update', t_apk)
         def t_restart():
             A.ev('signOutNow=1'); A.ev("AMAuth.signOut()"); time.sleep(3); A.attach(); ok('signing out hides the books', until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 40)); time.sleep(3); ok('…and clears the reminder list', 'cheques' not in sh(f'run-as {PKG} cat shared_prefs/rem.xml'))
             A.tap('#am-signin [data-a=google]'); until(lambda: 'chrome' in top(), 15); time.sleep(1); st = state(); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); gone = not sh(f'pidof {PKG}'); deeplink(st, BOSS); time.sleep(3); A.attach(); ok('sign-in survives the phone closing the app meanwhile', until(lambda: A.ev(APPUP), 40), 'was closed: ' + str(gone))

@@ -7,7 +7,7 @@
   if(window.top !== window){ try{ var T = window.top; if(T.AMNative) window.print = function(){ T.AMNative.printFrame(window); }; }catch(e){} return; }
   if(window.AMNative) return;
   var INIT = __AMN_INIT__;
-  var D = document, seq = 0, wait = {};
+  var D = document, seq = 0, wait = {}, apkCb = null;
 
   /* ── talking to the phone side ── */
   function call(m, a){
@@ -27,7 +27,8 @@
   var EV = {
     afterprint: function(){ window.dispatchEvent(new Event('afterprint')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
     perm: function(d){ INIT.perm = d.perm; },
-    open: function(){ takeOpen(); }
+    open: function(){ takeOpen(); },
+    apk: function(d){ if(apkCb) apkCb(+d.pct || 0); }
   };
 
   /* ── opened from a notification or a long-press shortcut while the app is already running ── */
@@ -197,7 +198,11 @@
   function googleToken(){ return call('signIn').then(function(r){ return r; }, function(e){ throw e; }); }
 
   window.AMNative = { version:INIT.version, call:call, printFrame:printFrame, sync:sync, googleToken:googleToken,
-    testReminder:function(){ return call('testReminder'); } };
+    testReminder:function(){ return call('testReminder'); },
+    /* a newer Android app: downloaded, checked and installed over this one (books and sign-in stay) */
+    installApk:function(a, prog){ apkCb = prog || null; return call('installApk', { url:a.url, sha256:a.sha256 }); } };
+  /* the phone's own short ticks */
+  if(INIT.tick) window.AMNative.haptic = function(k, lv){ call('haptic', { k:k, l:lv }).catch(function(){}); };
 
   /* the phone was busy and restarted the app while Chrome was open for the sign-in: carry on by itself */
   if(INIT.token) (function(){ var n = 0, t = setInterval(function(){ var b = D.querySelector('#am-signin [data-a="google"]'); if(b){ clearInterval(t); b.click(); } else if(++n > 100) clearInterval(t); }, 150); })();

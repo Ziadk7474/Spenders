@@ -79,6 +79,7 @@ final class WebStore {
                 if (rel.isEmpty()) rel = "index.html";
                 if (rel.contains("..") || rel.startsWith("Cheque-viewer") || rel.equals("signin.html")) return null;
                 if (rel.equals("version.json")) return resp("application/json", new ByteArrayInputStream(update().getBytes(StandardCharsets.UTF_8)));
+                if (rel.equals("app.json")) try { return resp("application/json", get(ORIGIN + BASE + "app.json?t=" + System.currentTimeMillis())); } catch (IOException e) { return new WebResourceResponse("application/json", "utf-8", 404, "none", new HashMap<>(), new ByteArrayInputStream(new byte[0])); }
                 InputStream in = file(rel);
                 return in == null ? null : resp(mime(rel), in);
             }
