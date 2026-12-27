@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=191;window.AM_CHANGES=[{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=192;window.AM_CHANGES=[{"v":192,"d":"2026-12-28","n":["Change a customer's name everywhere","Quick swipes on the menu are not missed"]},{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -21567,7 +21567,15 @@ function closePartyEditModal() {
 document.getElementById('party-edit-modal').addEventListener('click', function(e){ if(e.target===this) closePartyEditModal(); });
 
 async function savePartyDetails() {
-  const origName = document.getElementById('pem-original-name').value;
+  let origName = document.getElementById('pem-original-name').value;
+  /* (Dec 28) the Name field: a new name is first changed everywhere (bills, payments, cheques, lists), in one write.
+     Stopped or not possible → nothing else is saved either, and the window stays open. */
+  const keyEl = document.getElementById('pem-key');
+  if(keyEl && window.AMRename && origName) {
+    const n = await AMRename.rename(origName, keyEl.value);
+    if(!n) return false;
+    origName = n; document.getElementById('pem-original-name').value = n;
+  }
   // The account's matching key (origName) is fixed and never changes from this
   // modal anymore — Contact Person is separate metadata (contactEn/contactUr), so
   // editing it can never again silently rename this customer across every past
@@ -33413,7 +33421,11 @@ AMCViewport.onSettle(function(){
     }
     D.addEventListener('touchstart', function(e){
       odr = null;
-      if(!WIDE.matches || isOpen() || OPENING || CLOSING || drag || e.touches.length !== 1) return;
+      /* (Dec 28) the card is practically closed but its soft landing is still running: finish it now, so a quick
+         second swipe is not lost (it was ignored for up to a quarter of a second) */
+      if(CLOSING && RUN[0] && liveQ() < 0.08){ try{ RUN[0].finish(); }catch(err){} }
+      else if(isOpen() || CLOSING) return;
+      if(!WIDE.matches || OPENING || drag || e.touches.length !== 1) return;
       var t = e.touches[0]; if(t.clientX > innerWidth / 2) return;
       /* (Dec 26) on the open Fold the side rail covers the left edge, where a swipe starts: it counts too */
       if(!(SCREEN.contains(e.target) || (e.target.closest && e.target.closest('#m68-rail'))) || blocked(e.target)) return;
@@ -33833,6 +33845,8 @@ AMCViewport.onSettle(function(){
       var ws = async function(){
         var name = ($('pem-original-name') || {}).value, r = read('pem'), go = name && changed('pem');
         var res = await s.apply(this, arguments);
+        if(res === false) return res;                                      /* a name change was stopped */
+        name = ($('pem-original-name') || {}).value || name;               /* …or done: the balance belongs to the new name */
         if(go){ await set(name, r.amount, r.kind, r.date); toast(r.amount ? 'Opening balance saved: AED ' + money(r.amount) : 'Opening balance removed', 'success'); }
         return res;
       };
@@ -40452,6 +40466,8 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting
   body:is(.m24-peek, .mobile-sidebar-open) #m24-caps::before{ content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:var(--am-acc); }
   body:is(.m24-peek, .mobile-sidebar-open) #m24-caps::after{ content:""; position:absolute; left:-1px; width:2px; top:0; height:110px; background:var(--am-acc); }
 }
+/* an old 1px light line down the menu's right edge showed at the top right while the card was aside */
+@media screen and (max-width:900px){ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #sidebar::after{ display:none !important; } }
 </style>
 <script id="m76-js">
 /* M76 (Dec 28) · App lock sheet, App update sheet (styles: m76-css) */
@@ -40530,7 +40546,7 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting
     b.innerHTML =
       '<div class="m76-hero"><span class="m76-hi logo">' + (logo ? logo.outerHTML : '') + '</span><div><b>Build ' + B + (day ? ' · ' + day : '') + '</b><small aria-live="polite">' + esc(line) + '</small></div></div>' +
       '<button type="button" class="m76-big' + (web || apk ? '' : ' soft') + '" data-k="' + (web ? 'web' : apk ? 'apk' : 'check') + '"' + (busy ? ' disabled' : '') + '>' + icon(web || apk ? 'download' : 'sync') + (web ? 'Update now' : apk ? 'Update the Android app' : 'Check for update') + '</button>' +
-      (shell() ? '<div class="m76-card">' + row('#16a34a', icon('phone'), 'Android app ' + esc(shell()), apk ? 'Version ' + esc(ST.apk.version) + ' is ready' + (ST.apk.notes ? ': ' + esc(ST.apk.notes) : '') : 'Pages and features update without installing again', '') + '</div>' : '') +
+      (shell() ? '<div class="m76-card">' + row('#16a34a', icon('island'), 'Android app ' + esc(shell()), apk ? 'Version ' + esc(ST.apk.version) + ' is ready' + (ST.apk.notes ? ': ' + esc(ST.apk.notes) : '') : 'Pages and features update without installing again', '') + '</div>' : '') +
       '<div class="m76-new"><h4>What changed lately</h4><div class="m76-card">' + CH.slice(0, 4).map(function(c){ return '<p><em>' + c.v + '</em><span>' + (c.n || []).map(esc).join('. ') + '</span></p>'; }).join('') + '</div></div>';
   }
   function getJSON(u){ return fetch(u + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }); }
@@ -40568,6 +40584,121 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting
   /* the vibration sheet closes: the row shows the new strength */
   D.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#m10-hs')) setTimeout(function(){ var o = D.getElementById('m10-hs'); if(o && !o.classList.contains('open') && window.paintSettingsPage) paintSettingsPage(); }, 80); });
   if(window.paintSettingsPage) paintSettingsPage();
+})();
+</script>
+<style id="m77-css">
+/* M77 (Dec 28) · rename a customer / vendor */
+.m77-name{ margin:0 0 14px; }
+.m77-name small{ display:block; margin:7px 4px 0; font-size:12.5px; line-height:1.4; color:var(--k-ink3, #8a8a8e); }
+</style>
+<script id="m77-js">
+/* M77 (Dec 28) · RENAME A CUSTOMER / VENDOR — everywhere at once
+   The name is what ties bills, payments and cheques to a customer. The details window only saved a company and a
+   contact name, so a "new name" showed on the customer's own page and nowhere else. Now the window has the Name
+   itself. Changing it changes every bill, payment, cheque and list entry in ONE write: either all of it is saved
+   or nothing is, so an account can never be split in two. Undo puts every one of them back.
+   · Only the name field of each entry is written; amounts, dates and numbers are not touched.
+   · A name you already have is refused (that would mix two accounts).
+   · Needs internet: the current list is read from the database first, so nothing is missed. */
+(function(){
+  'use strict';
+  if(window.AMRename) return;
+  var $ = function(i){ return document.getElementById(i); };
+  function clean(n){ return window.AMParty && AMParty.clean ? AMParty.clean(n) : String(n || '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  function nm(p){ return typeof p === 'object' && p ? p.name : p; }
+  function who(){ return DB.mode === 'sales' ? 'customer' : 'vendor'; }
+  function say(t, k){ if(typeof toast === 'function') toast(t, k || 'success'); }
+  function read(path){ return window._fbGet(window._fbRef(window._db, path)).then(function(s){ return s && s.val ? s.val() || {} : {}; }); }
+  function write(o){ return window._fbUpdate(window._fbRef(window._db, 'almadhi'), o); }
+  /* does the other side (vendors ↔ customers) have an account with exactly this name? then its cheques are not ours to change */
+  function otherHas(name){
+    var o = DB.mode === 'sales' ? DB.purchase : DB.sales; if(!o) return false;
+    return (o.records || []).concat(o.payments || []).some(function(r){ return r && r.party === name; }) || (o.customParties || []).some(function(p){ return nm(p) === name; });
+  }
+  /* everything that carries the name, straight from the database */
+  function find(old){
+    var sub = DB.mode === 'sales' ? 'sales/' : '', mode = DB.mode;
+    return Promise.all([read('almadhi/' + sub + 'records'), read('almadhi/' + sub + 'payments'), read('almadhi/cheques'), read('almadhi/trash').catch(function(){ return {}; }), read('almadhi/' + sub + 'custom/parties')]).then(function(r){
+      var out = { keys:[], bills:0, pays:0, chqs:0, custom:sub + 'custom/parties', parties:null };
+      Object.keys(r[0]).forEach(function(k){ if(r[0][k] && r[0][k].party === old){ out.keys.push(sub + 'records/' + k + '/party'); out.bills++; } });
+      Object.keys(r[1]).forEach(function(k){ if(r[1][k] && r[1][k].party === old){ out.keys.push(sub + 'payments/' + k + '/party'); out.pays++; } });
+      if(mode !== 'sales' || !otherHas(old)) Object.keys(r[2]).forEach(function(k){ if(r[2][k] && r[2][k].party === old){ out.keys.push('cheques/' + k + '/party'); out.chqs++; } });
+      /* deleted entries too, so one you bring back from Trash comes back under the new name */
+      Object.keys(r[3]).forEach(function(k){ var t = r[3][k]; if(t && t.party === old && (t._module ? t._module === mode : /^(cheque|chq)/.test(k) && mode !== 'sales')) out.keys.push('trash/' + k + '/party'); });
+      /* the saved list of names, plus any name this phone has that is not on the server yet: a rename must never lose one */
+      var l = r[4]; l = Array.isArray(l) ? l.filter(Boolean) : Object.keys(l).map(function(k){ return l[k]; }).filter(Boolean);
+      var got = {}; l.forEach(function(p){ got[nm(p)] = 1; });
+      (AD().customParties || []).forEach(function(p){ if(p && nm(p) && !got[nm(p)]){ got[nm(p)] = 1; l.push(typeof p === 'object' ? p : { name:p }); } });
+      out.parties = l;
+      return out;
+    });
+  }
+  function listWith(parties, from, to){
+    var hit = false, l = parties.map(function(p){ if(nm(p) !== from) return p; hit = true; return typeof p === 'object' ? Object.assign({}, p, { name:to }) : { name:to }; });
+    if(!hit) l.push({ name:to }); return l;
+  }
+  function apply(f, from, to){
+    var o = {}; f.keys.forEach(function(k){ o[k] = to; });
+    f.parties = listWith(f.parties, from, to); o[f.custom] = f.parties;
+    return write(o).then(function(){
+      /* the open lists follow at once (Firebase also tells every other device) */
+      var M = AD(); (M.records || []).concat(M.payments || []).forEach(function(r){ if(r && r.party === from) r.party = to; });
+      if(f.chqs) (CHQ() || []).forEach(function(c){ if(c && c.party === from) c.party = to; });
+      M.customParties = f.parties;
+      try{ if(typeof clearLedgerCache === 'function') clearLedgerCache(); }catch(e){}
+      try{ if(window.M25) for(var k in M25.last) delete M25.last[k]; }catch(e){}
+      try{ populateAllDropdowns(); }catch(e){}
+      try{ if(M8.page && M8.page() === 'party' && M8.partyName && M8.partyName() === from) M8.openParty(to, DB.mode); else if(typeof refreshCurrentPage === 'function') refreshCurrentPage(); }catch(e){}
+    });
+  }
+  function words(f){
+    var w = []; if(f.bills) w.push(f.bills + (DB.mode === 'sales' ? ' invoice' : ' bill') + (f.bills === 1 ? '' : 's')); if(f.pays) w.push(f.pays + ' payment' + (f.pays === 1 ? '' : 's')); if(f.chqs) w.push(f.chqs + ' cheque' + (f.chqs === 1 ? '' : 's'));
+    return w.length ? w.join(', ') : 'No bills or payments yet';
+  }
+  /* returns the new name when done, or null when stopped */
+  function rename(old, raw){
+    var to = clean(raw);
+    if(!to){ say('Type a name', 'error'); return Promise.resolve(null); }
+    if(to === clean(old)) return Promise.resolve(old);
+    if(typeof isCashPartyName === 'function' && (isCashPartyName(old) || isCashPartyName(to))){ say('The cash account keeps its own name', 'error'); return Promise.resolve(null); }
+    if(clean(old) !== to && (typeof getParties === 'function' ? getParties() : []).some(function(p){ return p !== old && clean(p) === to; })){ say(to + ' is already in the list. Two accounts cannot share a name', 'error'); return Promise.resolve(null); }
+    if(navigator.onLine === false || !window._firebaseReady){ say('Changing a name needs internet', 'error'); return Promise.resolve(null); }
+    /* something saved without internet is still waiting to go up, maybe under the old name: let it finish first */
+    var wait = 0; try{ wait = Object.keys((window.M17 && M17.outbox && M17.outbox()) || {}).length + (window._writeQueue || []).length; }catch(e){}
+    if(wait){ say('Some entries are still being sent. Try again in a moment', 'error'); return Promise.resolve(null); }
+    return find(old).then(function(f){
+      if(!confirm('Change the name?\n\n' + old + '\n→ ' + to + '\n\n' + words(f) + ' will show the new name.')) return null;
+      return apply(f, old, to).then(function(){
+        var mode = DB.mode;
+        if(typeof showUndoToast === 'function') setTimeout(function(){ showUndoToast('Now called ' + to, function(){ if(DB.mode !== mode) return say('Go back to ' + (mode === 'sales' ? 'Sales' : 'Purchase') + ' first', 'error'); find(to).then(function(g){ return apply(g, to, old); }).then(function(){ say('Name put back'); }, function(){ say('Could not undo. Try again', 'error'); }); }); }, 500);
+        return to;
+      });
+    }).catch(function(e){ console.error('[rename]', e); say('Name not changed: could not reach the database. Try again', 'error'); return null; });
+  }
+  window.AMRename = { rename:rename, find:find };
+
+  /* ── the details window ── */
+  function field(name){
+    var b = document.querySelector('#party-edit-modal .modal-body'); if(!b) return;
+    var w = $('m77-name');
+    if(!w){
+      w = document.createElement('div'); w.id = 'm77-name'; w.className = 'form-group m77-name';
+      w.innerHTML = '<label for="pem-key">Name</label><input type="text" id="pem-key" maxlength="80" autocomplete="off" style="text-transform:uppercase"><small></small>';
+      b.insertBefore(w, b.firstChild);
+    }
+    $('pem-key').value = name;
+    w.querySelector('small').textContent = 'Shown in every list, bill, payment and cheque. Changing it here changes it everywhere.';
+    var cash = typeof isCashPartyName === 'function' && isCashPartyName(name); $('pem-key').disabled = !!cash;
+  }
+  function wire(){
+    var o = window.openPartyEditModal;   /* (saving: see savePartyDetails) */
+    if(typeof o === 'function' && !o.__m77){
+      var w = function(name){ var r = o.apply(this, arguments); try{ field(name); }catch(e){} return r; };
+      for(var k in o) if(Object.prototype.hasOwnProperty.call(o, k)) w[k] = o[k];
+      w.__m77 = 1; window.openPartyEditModal = w;
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(wire, 300); }); else setTimeout(wire, 300);
 })();
 </script>
 </body>
