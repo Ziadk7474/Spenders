@@ -169,7 +169,11 @@ def main():
             A.ev("navMain('purchase','records')"); time.sleep(3.5)
             g = lambda: A.ev("[!!M80.can,M80.on,document.documentElement.classList.contains('m80-on')].join()"); ok('glass bar is drawn by the phone', until(lambda: g() == 'true,true,true', 10), g()); shot('gl-rest')
             for q in range(3): A.ev(BILL(5 + q, 700 + q), True)
-            A.ev("navMain('purchase','records')"); time.sleep(1.5); A.ev("document.getElementById('app-scroll').scrollTop=170"); time.sleep(1.5); shot('gl-text')
+            A.ev("navMain('purchase','records')"); time.sleep(1.5); A.ev("document.getElementById('app-scroll').scrollTop=170")
+            for q in range(14):
+                print('   ', q, g(), A.ev('String(M80.why)')); time.sleep(1)
+                if q > 3 and g() == 'true,true,true': break
+            shot('gl-text')
             c = json.loads(A.ev("JSON.stringify([...document.querySelectorAll('#m10-bar .m10-t')].map(t=>{const r=t.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height*.4)*devicePixelRatio]}))")); y = int(c[0][1]); X = lambda t: int(c[1][0] + (c[3][0] - c[1][0]) * t)
             sh(f'input motionevent DOWN {X(0)} {y}'); time.sleep(.8); shot('gl-press')
             for i, t in enumerate((.12, .25, .4, .5, .62, .75, .9, 1)): sh(f'input motionevent MOVE {X(t)} {y}'); time.sleep(.25); shot(f'gl-move{i}')
