@@ -1,5 +1,1 @@
-<<<<<<< HEAD
-{"build": 198, "date": "2026-12-28", "notes": ["Light theme colours: words and icons are only black or white now, no mixed shades"]}
-=======
-{"build": 199, "date": "2026-12-28", "notes": ["Bottom bar: sliding back and forth always opens the tab where you let go"]}
->>>>>>> glass3
+{"build": 200, "date": "2026-12-28", "notes": ["Android app 1.2: real liquid glass bottom bar (Settings, App update)"]}
