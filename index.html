@@ -33426,7 +33426,7 @@ AMCViewport.onSettle(function(){
       if(id !== e.pointerId) return;
       id = null;
       var wasDrag = drag; drag = false;
-      if(!wasDrag){ if(e.type !== 'pointercancel') closeDrawer(); return; }
+      if(!wasDrag){ if(e.type !== 'pointercancel' && Math.abs(e.clientY - sy) < 14) closeDrawer(); return; }
       var v = trk.v(); vel = v * 1000;
       FLING = v;
       if(dx < -X0 * 0.3 || vel < -350) closeDrawer(); else window.openDrawer();
@@ -37411,9 +37411,9 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
   var UR = ['ur-party', 'ur-from', 'ur-to', 'ur-month'];
   function val(id){ var e = $(id); return e ? e.value : ''; }
   function scroller(){ var a = $('app-scroll'); return a && a.scrollHeight > a.clientHeight + 4 ? a : document.scrollingElement; }
-  var restoring = false;
+  var restoring = false, waiting = false;                          /* waiting: the last page is still to be put back */
   function save(){
-    if(restoring) return;
+    if(restoring || waiting) return;
     try{
       var pg = M8.page();
       if(pg === 'edit-invoice') pg = 'records';                 /* an open edit comes back on the list */
@@ -37436,11 +37436,14 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
   }
   document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
   window.addEventListener('pagehide', save);
+  /* also a moment after every tap: the phone writes this to its disk a few seconds later, so a note made only
+     while leaving was lost when Android closed the app soon after */
+  var later = 0;
+  window.addEventListener('pointerup', function(){ clearTimeout(later); later = setTimeout(save, 1200); }, true);
 
   /* ── start: put things back ── */
   var st = null;
   try{ st = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
-  try{ localStorage.removeItem(KEY); }catch(e){}
   if(!st || !st.page || Date.now() - (st.t || 0) > FRESH || OK.indexOf(st.page) < 0) return;
   /* opened from a notification or a shortcut: that wins */
   if(location.hash || /[?&](clearchq|open|page)=/.test(location.search)) return;
@@ -37457,10 +37460,11 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
   var moved = false;
   function tapped(e){ if(!$('amx-intro') && !(e.target && e.target.closest && e.target.closest('#lock-overlay'))) moved = true; }
   window.addEventListener('pointerdown', tapped, true);
-  var t0 = Date.now();
+  var t0 = Date.now(); waiting = true;
   (function wait(){
-    if(moved) return;
-    if(!ready()){ if(Date.now() - t0 < 20000) setTimeout(wait, 200); return; }
+    if(moved){ waiting = false; return; }
+    if(!ready()){ if(Date.now() - t0 < 60000) setTimeout(wait, 200); else waiting = false; return; }
+    waiting = false;
     if(M8.page() !== 'dashboard') return;                         /* something else already opened a page */
     restoring = true;
     try{
@@ -40765,5 +40769,31 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-switch > .
   html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-chq .m8-ph{ gap:20px !important; }
 }
 </style>
+<script id="m78-js">
+/* M78 (Dec 28) · the lowest strip of the screen belongs to the phone.
+   The app runs full screen, so Android gives the page the whole first swipe from the bottom edge ("go home",
+   "recent apps"): the page scrolled, and a swipe curving to the right opened the side menu. A finger that lands
+   on that strip (or on the bottom bar) no longer scrolls the page or pulls the menu. Taps work as before. */
+(function(){
+  'use strict';
+  var full = matchMedia('(display-mode: fullscreen)'), alone = matchMedia('(display-mode: standalone)');
+  var edge = 0;   /* 1 = the strip, 2 = the bottom bar */
+  function own(){ return full.matches || alone.matches || !!window.AMNative; }
+  window.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1){ edge = 0; return; }
+    var t = e.touches[0], el = e.target;
+    if(el && el.closest && el.closest('#m10-dock')){ edge = 2; return; }
+    edge = own() && t.clientY > window.innerHeight - 30 && !(el && el.closest && el.closest('textarea, input, #lock-overlay')) ? 1 : 0;
+  }, { capture:true, passive:true });
+  window.addEventListener('touchmove', function(e){
+    if(!edge) return;
+    if(e.cancelable) e.preventDefault();
+    if(edge === 1) e.stopImmediatePropagation();
+  }, { capture:true, passive:false });
+  function end(){ edge = 0; }
+  window.addEventListener('touchend', function(e){ if(!e.touches.length) end(); }, true);
+  window.addEventListener('touchcancel', end, true);
+})();
+</script>
 </body>
 </html>
