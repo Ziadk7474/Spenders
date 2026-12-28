@@ -1,1 +1,1 @@
-{"build": 195, "date": "2026-12-28", "notes": ["Small fix for printing and app lock"]}
+{"build": 196, "date": "2026-12-28", "notes": ["Swiping up to go home or to recent apps no longer moves the bottom bar or opens another page", "The app opens again on the page you left, up to 12 hours later", "The Purchase / Sales pill sits in the middle on every page", "Customers and Vendors have the same big button as Bills and Payments"]}
