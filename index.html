@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script id="am-build">window.AM_BUILD=195;window.AM_CHANGES=[{"v":195,"d":"2026-12-28","n":["Small fix for printing and app lock"]},{"v":194,"d":"2026-12-28","n":["Small fix for printing and app lock"]},{"v":193,"d":"2026-12-28","n":["App lock is back right after printing"]},{"v":192,"d":"2026-12-28","n":["Change a customer's name everywhere","Quick swipes on the menu are not missed"]},{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
+<script id="am-build">window.AM_BUILD=196;window.AM_CHANGES=[{"v":196,"d":"2026-12-28","n":["Swiping up to go home or to recent apps no longer moves the bottom bar or opens another page","The app opens again on the page you left, up to 12 hours later","The Purchase / Sales pill sits in the middle on every page","Customers and Vendors have the same big button as Bills and Payments"]},{"v":195,"d":"2026-12-28","n":["Small fix for printing and app lock"]},{"v":194,"d":"2026-12-28","n":["Small fix for printing and app lock"]},{"v":193,"d":"2026-12-28","n":["App lock is back right after printing"]},{"v":192,"d":"2026-12-28","n":["Change a customer's name everywhere","Quick swipes on the menu are not missed"]},{"v":191,"d":"2026-12-28","n":["Side menu slides smoothly, colour stays the same","Tab buttons: solid bubble, no glass","Settings in a better order","New App lock and App update","Removed logo no longer prints"]},{"v":190,"d":"2026-12-27","n":["Bills save properly with no internet","Ready for the Android app"]},{"v":189,"d":"2026-12-27","n":["Cheques: pending amount shown with the total"]},{"v":188,"d":"2026-12-27","n":["Cheques: switch to add older pending ones"]},{"v":187,"d":"2026-12-27","n":["Cheques: old pending ones show in any date filter"]},{"v":186,"d":"2026-12-26","n":["Side menu same colour as the header"]},{"v":185,"d":"2026-12-26","n":["Fold: side rail removed","Bottom pill bar back on Fold"]},{"v":184,"d":"2026-12-26","n":["Rail: Reports and Settings open again","Slide from the left edge opens the menu","Smoother menu close after picking a page"]},{"v":183,"d":"2026-12-24","n":["Full amount shows in name lists"]},{"v":182,"d":"2026-12-24","n":["Settings popups all the same size","Same close button everywhere","Softer chips and buttons in sheets"]},{"v":181,"d":"2026-12-24","n":["All popups one width and style","Voucher matches the invoice design","Same titles on every page"]},{"v":180,"d":"2026-12-24","n":["Vendor box shows the picked name","Popup buttons all one size","Delete confirm fits its words"]},{"v":179,"d":"2026-12-24","n":["Bigger icons in notices","Notices look like iPhone's island"]},{"v":178,"d":"2026-12-24","n":["Update notes now show here","Cleaner iOS-style notices"]},{"v":177,"d":"2026-12-24","n":["One soft shadow everywhere"]},{"v":176,"d":"2026-12-23","n":["Soft buttons, no outlines"]}];</script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="am-frame">/* security: never run inside another site's frame (stops click-jacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
 <script id="am-clean">/* SAFE TEXT (security) — see the note in the Firebase module. Defined first, before any data is loaded. */
@@ -19472,7 +19472,7 @@ window.addEventListener('DOMContentLoaded', () => {
       slider.style.transition = SPRING;
       if(hovered) capsuleOnBtn(hovered);
       clearTint();
-      if(hovered && hovered.dataset.page) showPage(hovered.dataset.page);
+      if(hovered && hovered.dataset.page && !(e && e.type === 'pointercancel')) showPage(hovered.dataset.page);
       hovered = null; raf = null; btns = [];
     }
 
@@ -32185,7 +32185,7 @@ AMCViewport.onSettle(function(){
     bar.style.scale = kk.toFixed(4);
     sel.style.width = tw + 'px';
     sel.style.transform = 'translate3d(' + (X.x - tw / 2).toFixed(2) + 'px,0,0)';
-    sel.style.opacity = (1 - ss(0.02, 0.35, p)).toFixed(3);
+    sel.style.opacity = (!pend && !onTab()) ? '0' : (1 - ss(0.02, 0.35, p)).toFixed(3);   /* a page that is not in the bar (Cheques, Settings) has no pill */
     var live = p > 0.18;
     /* (Nov 30) back to the App Store drop of 24 Nov: sharp, the tab under it in the theme colour, no
        grainy filter (the 26 Nov bending glass went grainy on Android and lost the orange) */
@@ -32283,17 +32283,41 @@ AMCViewport.onSettle(function(){
       if(!dockQ.matches || e.button > 0) return;
       if(pend){ pend = null; clearTimeout(pendT); tabs().forEach(function(x){ x.classList.remove('m35-to'); }); bar.classList.remove('m35-wait'); }
       var fx = fingerX(e), t = nearest(fx);
-      drag = { x0:e.clientX, moved:false, id:e.pointerId, tab:t, fx:fx };
+      drag = { x0:e.clientX, y0:e.clientY, moved:false, id:e.pointerId, tab:t, fx:fx, up:false };
       dragged = false;
-      if(t) Wd.to = t.offsetWidth;
-      X.to = clampX(fx); E.to = 0; sys.hold = true; lift();
+      /* (Dec 28) the lowest strip of the screen is where the phone's own "swipe up to leave" starts. A finger
+         landing there first shows what it wants (sideways, up, or a tap) before the glass moves. */
+      if(e.clientY > window.innerHeight - 34) drag.wait = setTimeout(rise, 130); else rise();
       try{ bar.setPointerCapture(e.pointerId); }catch(_){}
     });
+    function rise(){
+      if(!drag || drag.up) return; drag.up = true; clearTimeout(drag.wait);
+      if(drag.tab) Wd.to = drag.tab.offsetWidth;
+      X.to = clampX(drag.fx); E.to = 0; sys.hold = true; lift();
+    }
+    /* not a choice after all: the phone took the finger (home, recent apps) or it is swiping up. The glass melts
+       back to the open tab and NO page opens. Before, this counted as picking the tab under the finger: you left
+       the app from Cheques and came back on Customers. */
+    function drop(){
+      var was = drag; if(!was) return; drag = null; clearTimeout(was.wait); sys.hold = false; sinkThere = false;
+      dragged = true; setTimeout(function(){ if(!pend && !drag) dragged = false; }, 400);
+      if(!was.up) return;
+      var on = onTab(); X.v = 0; E.to = 0; if(on) goTab(on, false); else X.to = X.x;
+      sink(0);
+    }
+    function goingUp(e){
+      var up = drag.y0 - e.clientY, side = Math.abs(e.clientX - drag.x0);
+      if(!drag.moved) return up > 9 && up > side * 0.9;
+      return up > 34 && up > side * 0.5 && e.clientY < bar.getBoundingClientRect().top - 8;
+    }
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) drop(); });
+    window.addEventListener('blur', drop);
     bar.addEventListener('pointermove', function(e){
       if(!drag || e.pointerId !== drag.id) return;
-      if(!drag.moved && Math.abs(e.clientX - drag.x0) < 5) return;
+      if(goingUp(e)){ drop(); return; }
+      if(!drag.moved && (Math.abs(e.clientX - drag.x0) < 5 || drag.y0 - e.clientY > Math.abs(e.clientX - drag.x0))) return;
       drag.moved = true; dragged = true;
-      drag.fx = fingerX(e);
+      drag.fx = fingerX(e); rise();
       /* (Nov 30) the drop sits right under the finger (it used to trail ~70px behind on a fast slide, because a
          soft spring was chasing the finger). The speed is measured from the finger itself, for the stretch and light. */
       var nx = clampX(drag.fx), nt = e.timeStamp || performance.now();
@@ -32306,7 +32330,9 @@ AMCViewport.onSettle(function(){
       sys.kick();
     });
     function end(e){
-      if(!drag) return;
+      if(!drag || (e && e.pointerId !== drag.id)) return;
+      if(!e || e.type !== 'pointerup' || goingUp(e)){ drop(); return; }
+      rise();
       var was = drag; drag = null; sys.hold = false;
       if(was.moved && was.vx) X.v = Math.max(-2500, Math.min(2500, was.vx));
       var t = was.moved ? nearest(was.fx) : was.tab;   /* the tab under the finger */
@@ -32616,7 +32642,7 @@ AMCViewport.onSettle(function(){
     swallowTill = performance.now() + 450;
     d.g.classList.remove('m23-drag');
     if(d.kind === 'seg'){
-      var t = d.near || d.b.filter(isOn)[0];
+      var t = (e && e.type === 'pointercancel' ? null : d.near) || d.b.filter(isOn)[0];
       if(d.tr[0]) d.k.style.setProperty('transition', d.tr[0], d.tr[1]); else d.k.style.removeProperty('transition');
       if(d.k.classList.contains('m22-k')){
         if(t && !isOn(t)) press(t);
@@ -32626,7 +32652,7 @@ AMCViewport.onSettle(function(){
         if(t && !isOn(t)) press(t);
       }
     } else {
-      var want = d.p > (d.T || 12) / 2;
+      var want = e && e.type === 'pointercancel' ? d.on : d.p > (d.T || 12) / 2;
       d.g.style.removeProperty('--m23-kx');
       if(want !== d.on){ var inp = d.g.classList.contains('ios-tgl-track') && d.g.parentNode.querySelector('input'); press(inp || d.g); }
     }
@@ -32957,16 +32983,17 @@ AMCViewport.onSettle(function(){
     var a = s.pts[0], z = s.pts[s.pts.length - 1], dt = Math.max(16, z[0] - a[0]), v = (z[1] - a[1]) / dt * 1000;
     var y = sdY.x, grew = sdH.x - s.h0, big = s.panel.__m23big;
     sheetSwallow = performance.now() + 400;
+    var cx = !!e && e.type === 'pointercancel'; if(cx) v = 0;   /* the phone took the finger (home swipe): the sheet goes back, it does not close or grow */
     sdY.v = v;
     /* the sheet stays where it is: only the drag styles go. Its opening animation stays off (bringing it
        back would replay the slide-up — the sheet looked as if it closed and opened again) until it closes. */
     var settle = function(d){ d.panel.style.setProperty('transform', 'none', 'important'); dropAnims(d.panel, d.ov); d.panel.style.removeProperty('transition'); scrimOff(d.ov); d.panel.classList.remove('m23-sheet-drag'); };
-    if(y > 0 && ((v > 900 && y > 12) || y > s.h0 * 0.4)){
+    if(!cx && y > 0 && ((v > 900 && y > 12) || y > s.h0 * 0.4)){
       /* close: it keeps your finger's speed and slides away */
       sdY.k = 240; sdY.c = 30; sdY.to = sdH.x + 40; s.closing = true;
       s.done = function(d){ d.ov.__m23skip = performance.now() + 700; closeSheet(d.ov); setTimeout(function(){ clearPanel(d.panel, d.ov); }, 360); };
       if(M8.haptic) M8.haptic('select');
-    } else if(big && y > 70){
+    } else if(!cx && big && y > 70){
       /* from full height, a shorter pull settles it back to its normal height */
       sdY.k = 380; sdY.c = 38; sdY.to = 0;
       sdH.k = 380; sdH.c = 38; sdH.to = s.panel.__m23base || s.h0; sdH.x = sdH.x + y; sdY.x = 0; sdY.v = 0;
@@ -32974,7 +33001,7 @@ AMCViewport.onSettle(function(){
       s.done = function(d){ settle(d); d.panel.style.removeProperty('height'); d.panel.style.removeProperty('max-height'); };
     } else if(grew > 0){
       sdH.v = -v;
-      if(grew > 50 || v < -500){ sdH.k = 360; sdH.c = 34; sdH.to = s.large; s.panel.__m23big = true; if(M8.haptic) M8.haptic('select'); s.done = settle; }
+      if(!cx && (grew > 50 || v < -500)){ sdH.k = 360; sdH.c = 34; sdH.to = s.large; s.panel.__m23big = true; if(M8.haptic) M8.haptic('select'); s.done = settle; }
       else { sdH.k = 420; sdH.c = 38; sdH.to = s.h0; s.done = function(d){ settle(d); d.panel.style.removeProperty('height'); d.panel.style.removeProperty('max-height'); }; }
       sdY.to = 0;
     } else {
@@ -33399,7 +33426,7 @@ AMCViewport.onSettle(function(){
       if(id !== e.pointerId) return;
       id = null;
       var wasDrag = drag; drag = false;
-      if(!wasDrag){ closeDrawer(); return; }
+      if(!wasDrag){ if(e.type !== 'pointercancel') closeDrawer(); return; }
       var v = trk.v(); vel = v * 1000;
       FLING = v;
       if(dx < -X0 * 0.3 || vel < -350) closeDrawer(); else window.openDrawer();
@@ -37372,14 +37399,14 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
    When you leave the app, Android often closes it in the background to free memory. Coming back
    from Recents then started it fresh on Home (with the party summary), so the statement you were
    reading was gone. Now the app notes the page you were on — and for a statement, the party,
-   dates and filters — each time it goes to the background, and when it starts again within 30
-   minutes it opens that page again with the same statement. Opening it later starts on Home. */
+   dates and filters — each time it goes to the background, and when it starts again within 12
+   hours it opens that page again with the same statement. Opening it later starts on Home. */
 (function(){
   'use strict';
   var M8 = window.M8; if(!M8) return;
-  var KEY = 'am_m55_resume', FRESH = 30 * 60 * 1000;
+  var KEY = 'am_m55_resume', FRESH = 12 * 3600 * 1000;
   var $ = function(id){ return document.getElementById(id); };
-  var OK = ['search', 'urdu-stmt', 'records', 'payments', 'parties', 'cheques', 'reports', 'settings', 'quotation', 'party', 'entry'];
+  var OK = ['search', 'urdu-stmt', 'records', 'payments', 'parties', 'cheques', 'reports', 'settings', 'quotation', 'party', 'entry', 'manage'];
   var EN = ['s-party', 's-inv', 's-vehicle', 's-from', 's-to', 's-keyword', 's-desc', 's-month'];
   var UR = ['ur-party', 'ur-from', 'ur-to', 'ur-month'];
   function val(id){ var e = $(id); return e ? e.value : ''; }
@@ -37389,6 +37416,7 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
     if(restoring) return;
     try{
       var pg = M8.page();
+      if(pg === 'edit-invoice') pg = 'records';                 /* an open edit comes back on the list */
       if(OK.indexOf(pg) < 0){ localStorage.removeItem(KEY); return; }
       var st = { t:Date.now(), page:pg, mode:DB.mode, y:(scroller() || {}).scrollTop || 0 };
       if(pg === 'search'){
@@ -37421,8 +37449,9 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
   function ready(){
     if($('amx-intro')) return false;                              /* the opening animation lands first */
     if(typeof navMain !== 'function' || typeof DB === 'undefined') return false;
-    var d = DB[st.mode] || {};
-    return !!((d.records || []).length || (d.payments || []).length);   /* the saved data has loaded */
+    function has(m){ var d = DB[m] || {}; return !!((d.records || []).length || (d.payments || []).length); }
+    if(st.page === 'party' || st.f) return has(st.mode);          /* the saved data has loaded */
+    return has('purchase') || has('sales');
   }
   /* (a later tap anywhere means the person has moved on: do not pull them back) */
   var moved = false;
@@ -37436,6 +37465,7 @@ body.dark-mode #m53-tip{ background:#f2f2f3; color:#111; box-shadow:2px 4px 12px
     restoring = true;
     try{
       if(st.page === 'party'){ if(M8.openParty) M8.openParty(st.name, st.mode); }
+      else if(st.page === 'manage') navMain('items');
       else navMain(st.mode, st.page);
     } catch(e){ console.error('[m55]', e); }
     restoring = false;
@@ -40712,5 +40742,28 @@ html:not(#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_) #pin-setup-modal .lock-setting
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(wire, 300); }); else setTimeout(wire, 300);
 })();
 </script>
+<style id="m78-css">
+/* M78 (Dec 28) · the Purchase / Sales pill sits in the middle · one big main button on every page */
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-switch > button{ height:32px !important; min-height:32px !important; }
+html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-switch > .m8-switch-thumb{ top:3px !important; bottom:auto !important; height:32px !important; }
+
+/* phone and open Fold: Bills, Payments, Customers / Vendors and Cheques all have the title first and the main
+   button under it, as wide as the page (its edges line up with the cards below) */
+@media (max-width:899px){
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #page-parties > .page-header{ flex-direction:column !important; align-items:stretch !important; justify-content:flex-start !important; gap:16px !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #page-parties > .page-header > .m22-ha{ width:100% !important; flex:0 0 auto !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #page-parties #m22-newp{ flex:1 1 100% !important; width:100% !important; max-width:none !important; justify-content:center !important; padding:0 16px !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-chq .m8-ph{ flex-direction:column !important; align-items:stretch !important; gap:18px !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-chq .m8-ph-a{ width:100% !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-chq .m8-ph-a .m8-ph-main{ flex:1 1 auto !important; width:auto !important; }
+}
+@media (max-width:599px){
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) :is(#page-records, #page-payments, #page-parties) > .page-header > div:last-child{ width:calc(100% + 4px) !important; max-width:none !important; flex-basis:auto !important; margin:0 -2px !important; }
+}
+@media (min-width:600px) and (max-width:899px){
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #page-parties > .page-header{ gap:14px !important; }
+  html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) #m8-chq .m8-ph{ gap:20px !important; }
+}
+</style>
 </body>
 </html>
