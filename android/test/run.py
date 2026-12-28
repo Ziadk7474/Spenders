@@ -176,11 +176,15 @@ def main():
             for n, f in [('quick swipe up', lambda: sh(f'input swipe {w//2} {h-6} {w//2} {h//2} 160')), ('quick swipe over another tab', lambda: sh(f'input swipe {int(w*.62)} {h-6} {int(w*.62)} {h//2} 160')),
                          ('slow swipe', lambda: sh(f'input swipe {int(w*.35)} {h-6} {int(w*.45)} {int(h*.4)} 700')), ('curved to the right', lambda: move(curve(w * .3, w * .35, h - 6))), ('curved to the left', lambda: move(curve(w * .7, -w * .4, h - 6))),
                          ('recent apps (up and hold)', lambda: move(curve(w * .45, w * .15, h - 6), hold=1)), ('sideways first, then up', lambda: move([(int(w * .3) + i * 40, h - 8) for i in range(6)] + [(int(w * .3) + 240, h - 8 - i * 160) for i in range(1, 6)]))]:
-                f(); time.sleep(1.8); left = PKG not in top(); shot('h-' + re.sub(r'\W+', '-', n)); start(); time.sleep(1.5); A.attach()
-                ok(n + ': back on Cheques', pg() == 'page-cheques' and A.ev('window.__mark') == 77, f"{pg()} · left the app: {left} · glass: {A.ev('(()=>{const s=document.querySelector(\"#m10-dock .m10-t.on\");return s?s.textContent:0})()')}")
-            for x in ('cheques', 'parties', 'reports'):
-                A.ev(f"navMain('purchase','{x}')"); time.sleep(1.2); sh('input keyevent 3'); time.sleep(2); sh(f'am kill {PKG}'); time.sleep(1); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); gone = not sh(f'pidof {PKG}')
-                start(); A.attach(); until(lambda: A.ev(APPUP), 40); ok(f'closed by the phone in the background: {x} opens again', gone and until(lambda: pg() == 'page-' + x, 15), f'{pg()} · was closed: {gone}')
+                A.ev("document.getElementById('app-scroll').scrollTop=0"); time.sleep(3.5); f(); time.sleep(1.2); A.attach()
+                q = A.ev("[document.querySelector('.page.active').id,document.body.classList.contains('mobile-sidebar-open'),Math.round(document.getElementById('app-scroll').scrollTop)].join()"); one = PKG not in top(); shot('h-' + re.sub(r'\W+', '-', n))
+                ok(n + ': page, menu and scroll stay still', q == 'page-cheques,false,0', q)
+                if not one: f(); time.sleep(1.5)
+                left = PKG not in top() or 'mCurrentFocus=Window{' in sh('dumpsys window | grep mCurrentFocus') and PKG not in sh('dumpsys window | grep mCurrentFocus'); start(); time.sleep(1.5); A.attach()
+                ok(n + ': back on Cheques', pg() == 'page-cheques' and A.ev('window.__mark') == 77 and not A.ev("document.body.classList.contains('mobile-sidebar-open')"), f"{pg()} · left after one swipe: {one} · left: {left}")
+            for x, wait in (('cheques', 2), ('cheques', 9), ('parties', 9), ('reports', 9)):
+                A.ev(f"navMain('purchase','{x}')"); time.sleep(1.2); sh(f'input tap {w//2} {int(h*.045)}'); time.sleep(2 if wait < 5 else 1); note = A.ev("localStorage.getItem('am_m55_resume')"); sh('input keyevent 3'); time.sleep(wait); sh(f'am kill {PKG}'); time.sleep(1); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); gone = not sh(f'pidof {PKG}')
+                start(); A.attach(); k0 = A.ev("localStorage.getItem('am_m55_resume')"); until(lambda: A.ev(APPUP), 40); ok(f'closed by the phone {wait}s after leaving: {x} opens again', gone and until(lambda: pg() == 'page-' + x, 15), f'{pg()} · was closed: {gone} · note before: {note} · after: {k0}')
             shot('h-end'); A.ev("navMain(null,'dashboard')")
         step('Home swipe', t_home)
         def t_offline():
