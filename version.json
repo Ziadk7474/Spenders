@@ -1,1 +1,1 @@
-{"build": 197, "date": "2026-12-28", "notes": ["Any theme colour works now: on light colours like yellow, words and icons turn black by themselves", "Swiping up from the bottom no longer scrolls the page or opens the menu", "The app opens on the page you left, even if the phone closed it"]}
+{"build": 198, "date": "2026-12-28", "notes": ["Light theme colours: words and icons are only black or white now, no mixed shades"]}
