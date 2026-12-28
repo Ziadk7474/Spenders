@@ -165,6 +165,24 @@ def main():
             ok('both have the same bills', A.ev('DB.purchase.records.length') == pc.evaluate('DB.purchase.records.length') == len(db('almadhi/records') or {}), len(db('almadhi/records') or {}))
             i = pc.evaluate("DB.purchase.records.find(r=>JSON.stringify(r).includes('1111')).id"); db(f'almadhi/records/{i}/notes', 'PUT', 'edited elsewhere'); ok('an edit made elsewhere arrives', until(lambda: A.ev("DB.purchase.records.some(r=>r.notes==='edited elsewhere')"), 10))
         step('Live sync', t_sync)
+        def t_home():
+            sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(3)
+            w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]); pg = lambda: A.ev("document.querySelector('.page.active').id")
+            def move(pts, ms=14, hold=0):
+                c = [f'input motionevent DOWN {pts[0][0]} {pts[0][1]}'] + [f'input motionevent MOVE {x} {y}' for x, y in pts[1:]] + ([f'sleep {hold}'] if hold else []) + [f'input motionevent UP {pts[-1][0]} {pts[-1][1]}']; sh('; '.join(c))
+            curve = lambda x0, dx, y0: [(int(x0 + dx * (i / 9) ** .7), int(y0 - (h * .42) * (i / 9) ** 1.6)) for i in range(10)]
+            A.ev("navMain('purchase','cheques'); window.__mark=77"); time.sleep(1.5); shot('h-0')
+            ok('phone uses swipe gestures', 'gestural' in sh('cmd overlay list | grep "\\[x\\].*gestural"'))
+            for n, f in [('quick swipe up', lambda: sh(f'input swipe {w//2} {h-6} {w//2} {h//2} 160')), ('quick swipe over another tab', lambda: sh(f'input swipe {int(w*.62)} {h-6} {int(w*.62)} {h//2} 160')),
+                         ('slow swipe', lambda: sh(f'input swipe {int(w*.35)} {h-6} {int(w*.45)} {int(h*.4)} 700')), ('curved to the right', lambda: move(curve(w * .3, w * .35, h - 6))), ('curved to the left', lambda: move(curve(w * .7, -w * .4, h - 6))),
+                         ('recent apps (up and hold)', lambda: move(curve(w * .45, w * .15, h - 6), hold=1)), ('sideways first, then up', lambda: move([(int(w * .3) + i * 40, h - 8) for i in range(6)] + [(int(w * .3) + 240, h - 8 - i * 160) for i in range(1, 6)]))]:
+                f(); time.sleep(1.8); left = PKG not in top(); shot('h-' + re.sub(r'\W+', '-', n)); start(); time.sleep(1.5); A.attach()
+                ok(n + ': back on Cheques', pg() == 'page-cheques' and A.ev('window.__mark') == 77, f"{pg()} · left the app: {left} · glass: {A.ev('(()=>{const s=document.querySelector(\"#m10-dock .m10-t.on\");return s?s.textContent:0})()')}")
+            for x in ('cheques', 'parties', 'reports'):
+                A.ev(f"navMain('purchase','{x}')"); time.sleep(1.2); sh('input keyevent 3'); time.sleep(2); sh(f'am kill {PKG}'); time.sleep(1); sh(f'run-as {PKG} kill -9 $(pidof {PKG})'); time.sleep(1); gone = not sh(f'pidof {PKG}')
+                start(); A.attach(); until(lambda: A.ev(APPUP), 40); ok(f'closed by the phone in the background: {x} opens again', gone and until(lambda: pg() == 'page-' + x, 15), f'{pg()} · was closed: {gone}')
+            shot('h-end'); A.ev("navMain(null,'dashboard')")
+        step('Home swipe', t_home)
         def t_offline():
             n = len(db('almadhi/records')); sh('svc wifi disable; svc data disable'); [adb('reverse', '--remove', f'tcp:{t}') for t in (9000, 9099)]; ok('app notices there is no internet', until(lambda: A.ev('navigator.onLine===false'), 20))
             A.ev(BILL(33, 3333), True); time.sleep(1); ok('bill saved offline shows in the APK', A.ev(has(3333)), A.ev("localStorage.getItem('am_outbox_v1')")); ok('…and is not in the database yet', len(db('almadhi/records')) == n); shot('07-offline')
