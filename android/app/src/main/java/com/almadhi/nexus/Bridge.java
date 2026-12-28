@@ -45,8 +45,10 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     @Override public void onPostMessage(WebView v, WebMessageCompat msg, Uri origin, boolean main, JavaScriptReplyProxy p) {
         if (!main) return;
         page = p;
+        String raw = String.valueOf(msg.getData());
+        if (raw.startsWith("G")) { if (raw.length() > 1) a.glass.frame(raw.substring(1)); else a.glass.end(); return; }   /* a frame of the glass bar: many per second, no answer */
         try {
-            JSONObject d = new JSONObject(String.valueOf(msg.getData())); final int id = d.getInt("id"); final boolean[] done = {false};
+            JSONObject d = new JSONObject(raw); final int id = d.getInt("id"); final boolean[] done = {false};
             Reply r = new Reply() {
                 public void ok(Object x) { send(true, x, null, null); }
                 public void fail(String c, String m) { send(false, null, c, m); }
@@ -72,6 +74,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "cancelNotify": a.getSystemService(NotificationManager.class).cancel(o.optString("tag"), 1); r.ok(true); break;
             case "haptic": a.haptics.play(o.optString("k", "tap"), o.optInt("l", 1)); r.ok(true); break;
             case "installApk": bg.execute(() -> { try { Updater.run(a, o, r, p -> a.runOnUiThread(() -> { try { event("apk", new JSONObject().put("pct", p)); } catch (Exception ignored) { } })); } catch (Exception e) { Log.w("nexus", "update", e); r.fail("error", "Could not update. Try again"); } }); break;
+            case "glass": r.ok(a.glass.set(o)); break;
             case "bio": a.bio(r); break;
             case "bioCancel": a.bioStop(); r.ok(true); break;
             case "copy": a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("am. nexus", o.optString("text"))); r.ok(true); break;

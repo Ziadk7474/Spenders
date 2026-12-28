@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private FrameLayout box;
     private Bridge bridge;
     Haptics haptics;
+    Glass glass;
     private boolean drawn;
     private int webVer;
     private ValueCallback<Uri[]> fileCb;
@@ -132,6 +133,7 @@ public class MainActivity extends Activity {
 
     private void makeWeb() {
         web = new WebView(this);
+        glass = new Glass(web);
         web.setBackgroundColor(Color.WHITE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setHapticFeedbackEnabled(false);   /* the app gives its own ticks; Android's long-press buzz on top of them felt like extra taps */
@@ -155,7 +157,7 @@ public class MainActivity extends Activity {
         bridge = new Bridge(this);
         WebViewCompat.addWebMessageListener(web, "AMBridge", ours, bridge);
         try {
-            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("token", freshToken() != null);
+            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("glass", Glass.can()).put("token", freshToken() != null);
             String js = WebStore.str(getAssets().open("am-native.js")).replace("__AMN_INIT__", init.toString());
             WebViewCompat.addDocumentStartJavaScript(web, js, ours);
         } catch (Exception e) { throw new RuntimeException(e); }

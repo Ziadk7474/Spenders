@@ -165,6 +165,23 @@ def main():
             ok('both have the same bills', A.ev('DB.purchase.records.length') == pc.evaluate('DB.purchase.records.length') == len(db('almadhi/records') or {}), len(db('almadhi/records') or {}))
             i = pc.evaluate("DB.purchase.records.find(r=>JSON.stringify(r).includes('1111')).id"); db(f'almadhi/records/{i}/notes', 'PUT', 'edited elsewhere'); ok('an edit made elsewhere arrives', until(lambda: A.ev("DB.purchase.records.some(r=>r.notes==='edited elsewhere')"), 10))
         step('Live sync', t_sync)
+        def t_glass():
+            A.ev("navMain('purchase','records')"); time.sleep(3.5)
+            g = lambda: A.ev("[!!M80.can,M80.on,document.documentElement.classList.contains('m80-on')].join()"); ok('glass bar is drawn by the phone', until(lambda: g() == 'true,true,true', 10), g()); shot('gl-rest')
+            for q in range(3): A.ev(BILL(5 + q, 700 + q), True)
+            A.ev("navMain('purchase','records')"); time.sleep(1.5); A.ev("document.getElementById('app-scroll').scrollTop=170"); time.sleep(1.5); shot('gl-text')
+            c = json.loads(A.ev("JSON.stringify([...document.querySelectorAll('#m10-bar .m10-t')].map(t=>{const r=t.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height*.4)*devicePixelRatio]}))")); y = int(c[0][1]); X = lambda t: int(c[1][0] + (c[3][0] - c[1][0]) * t)
+            sh(f'input motionevent DOWN {X(0)} {y}'); time.sleep(.8); shot('gl-press')
+            for i, t in enumerate((.12, .25, .4, .5, .62, .75, .9, 1)): sh(f'input motionevent MOVE {X(t)} {y}'); time.sleep(.25); shot(f'gl-move{i}')
+            sh(f'input motionevent UP {X(1)} {y}'); shot('gl-up'); time.sleep(2); ok('sliding opens the tab under the drop', A.ev("document.querySelector('.page.active').id") == 'page-parties'); shot('gl-after')
+            A.ev('openDrawer()'); time.sleep(1.5); ok('menu open: the page draws its own bar', g() == 'true,false,false', g()); shot('gl-menu'); A.ev('closeDrawer()'); ok('menu closed: glass is back', until(lambda: g() == 'true,true,true', 6), g())
+            A.ev("navMain('purchase','records')"); time.sleep(1.5); A.ev("viewRecord(DB.purchase.records[0].id)"); time.sleep(2); ok('window open: glass is off', g() == 'true,false,false', g()); shot('gl-window'); A.ev("document.getElementById('inv-modal').style.display='none'"); time.sleep(1)
+            A.ev("setTheme('dark')"); time.sleep(3); shot('gl-dark'); A.ev("setTheme('light')"); time.sleep(1.5); A.ev("navMain(null,'dashboard')"); time.sleep(2.5); shot('gl-home')
+            js = """(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); const sc=document.getElementById('app-scroll'); const run=async()=>{const g=[];let on=true,l=performance.now(),y=0;const t=n=>{g.push(n-l);l=n;sc.scrollTop=(y+=6)%400;if(on)requestAnimationFrame(t)};requestAnimationFrame(t);await W(2500);on=false;g.sort((a,b)=>a-b);return [g.length,Math.round(g[g.length>>1]*10)/10,Math.round(g[Math.floor(g.length*.95)]*10)/10]};
+              const a=await run(); M80.set(false); await W(900); const b=await run(); M80.set(true); await W(1500); return JSON.stringify({glass:a,without:b})})()"""
+            print('scrolling frames [count, middle ms, slow ms] (no graphics chip here):', A.ev(js, True)); w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors', not w, w[:2])
+            r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
+        step('Glass', t_glass)
         def t_home():
             sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(3)
             w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]); pg = lambda: A.ev("document.querySelector('.page.active').id")

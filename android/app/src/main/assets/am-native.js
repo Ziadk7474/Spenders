@@ -202,6 +202,12 @@
     testReminder:function(){ return call('testReminder'); },
     /* a newer Android app: downloaded, checked and installed over this one (books and sign-in stay) */
     installApk:function(a, prog){ apkCb = prog || null; return call('installApk', { url:a.url, sha256:a.sha256 }); } };
+  /* the liquid glass bottom bar, drawn by the phone (Android 13+) */
+  if(INIT.glass) window.AMNative.glass = {
+    set:function(o){ return call('glass', o); },
+    frame:function(csv){ window.AMBridge.postMessage('G' + csv); },
+    end:function(){ window.AMBridge.postMessage('G'); }
+  };
   /* the phone's own short ticks */
   if(INIT.tick) window.AMNative.haptic = function(k, lv){ call('haptic', { k:k, l:lv }).catch(function(){}); };
 
