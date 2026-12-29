@@ -36726,6 +36726,7 @@ html:not(#_#_#_#_) body:not(#_#_#_#_) #lock-overlay #lock-bio-btn.bio-wait{ anim
     }
     fill(l, function(){
       if(cur !== it) return;
+      it.shown = Date.now(); plan();      /* its time on the screen starts when it is really there */
       phase = 'in'; put(atCam()); put({ dx:0, dy:0, press:0, sq:0 }); A.a = 1; A.op = 0; A.opT = 1; A.opR = 6; A.rv = A.rvT = 0; F.on = F.onT = 0; C.t = 0;
       S.cx.k = 420; S.cx.z = .82;
       /* it falls first, then opens: tall a moment before wide, like a drop landing */
@@ -40722,6 +40723,14 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m80-seg > *{ 
     encode(c).then(function(u){ var o = { img:u, n:120 }; if(!okSrc) o.src = SRC; return N.set(o); }).then(function(r){ end(!!r); }, function(){ end(false); });
   }
 
+  /* where the line of the letters is inside their box (0..1), asked from the page itself: the canvas answers up to 1 px off */
+  var LINE = {};
+  function lineAt(f){
+    if(LINE[f]) return LINE[f];
+    var e = D.createElement('div'), i = D.createElement('span'), t = D.createTextNode('Hg'), g = D.createRange(); e.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap'; e.style.font = f; e.style.lineHeight = 'normal';
+    i.style.cssText = 'display:inline-block;width:0;height:0'; e.appendChild(t); e.appendChild(i); D.body.appendChild(e); g.selectNodeContents(t); var r = g.getBoundingClientRect(), v = r.height ? (i.getBoundingClientRect().bottom - r.top) / r.height : .78; e.remove();
+    return LINE[f] = v > .4 && v < 1 ? v : .78;
+  }
   /* ── draws a piece of the page (words, icons, round buttons) on a canvas. o.at = the box, o.tint = a colour for this element ── */
   function shot(root, o){
     var d = o.d || dpr(), at = o.at || root.getBoundingClientRect(), k = o.k || 1, m = o.m || 0, jobs = [], ops = [];
@@ -40761,7 +40770,7 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m80-seg > *{ 
           if(grow){ var g = grow(p.n); if(g){ x.translate(g.x, g.y); x.scale(g.k, g.k); x.translate(-g.x, -g.y); } }
           if(p.b){ x.fillStyle = p.b; x.beginPath(); x.roundRect(p.x, p.y, p.w, p.h, Math.min(p.r, p.w / 2, p.h / 2)); x.fill(); }
           else if(p.t){ x.font = p.f; x.fillStyle = p.c; x.textBaseline = 'alphabetic'; x.fontKerning = 'normal'; if(p.ls && p.ls !== 'normal') x.letterSpacing = p.ls; if(p.rtl){ x.direction = 'rtl'; x.textAlign = 'left'; }
-            var mt = x.measureText(p.t), a = mt.fontBoundingBoxAscent, b = mt.fontBoundingBoxDescent; x.fillText(p.t, p.x, p.y + p.h * a / (a + b)); }
+            var o0 = at.top / k - m; x.fillText(p.t, p.x, Math.round(p.y + o0 + p.h * lineAt(p.f)) - o0); }   /* the page puts letters on whole lines */
           else if(p.i) x.drawImage(p.i, p.x, p.y, p.w, p.h);
           x.restore();
         });
@@ -40817,12 +40826,13 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m80-seg > *{ 
   function step(){ if(API.on || SG.on || IS) send(); else if(live){ live = false; line = ''; N.end(); } }
   function ready(){ return pref() && bad < 4 && !(window.visualViewport && visualViewport.scale > 1.01); }
 
+  function scaleOf(real, whole){ var k = real / (whole || 1); return Math.abs(k - 1) * whole < 1 ? 1 : k; }   /* 159.6 wide is reported as 160: that is not a scale */
   /* ── a switch (Purchase / Sales …) ── */
   var SG = { on:false, f:null, pic:null, key:'', c:null, fill:[1, 1, 1], wait:'' }, segT = 0;
   function segKey(c, b){ var r = getComputedStyle(b[0]); return [c.offsetWidth, c.offsetHeight, COL && COL.dk, r.font, b.map(function(x){ return x.textContent + x.offsetLeft; }).join('~')].join('|'); }
   function segPic(c, b, k){
     var on = b.filter(function(x){ return x.matches('.on, .active, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]'); })[0], of = b.filter(function(x){ return x !== on; })[0] || b[0];
-    var cOn = getComputedStyle(on || b[0]).color, cOf = getComputedStyle(of).color, d = Math.min(dpr() * 1.15, 4), m = 10, at = c.getBoundingClientRect(), s = at.width / (c.offsetWidth || 1);
+    var cOn = getComputedStyle(on || b[0]).color, cOf = getComputedStyle(of).color, d = Math.min(dpr() * 1.15, 4), m = 10, at = c.getBoundingClientRect(), s = scaleOf(at.width, c.offsetWidth);
     var own = function(n){ return b.filter(function(x){ return x.contains(n); })[0]; };
     var tint = function(col){ return function(n, was){ var o = own(n); return o && was === getComputedStyle(o).color ? col : was; }; };
     var one = function(col){ return shot(c, { d:d, m:m, at:at, k:s, flat:true, tint:tint(col) }); };
@@ -40840,7 +40850,7 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_) .m80-seg > *{ 
   API.seg = function(o){
     if(!o){ segEnd(); return false; }
     if(KN) knobEnd(); if(!ready()) return false;
-    var c = o.c, r = c.getBoundingClientRect(), s = r.width / (c.offsetWidth || 1); if(!r.width) return false;
+    var c = o.c, r = c.getBoundingClientRect(), s = scaleOf(r.width, c.offsetWidth); if(!r.width) return false;
     clearTimeout(segT);
     var tw = o.w, bh = o.h + 6, u = bh / 58, ep = Math.max(0, o.e), en = Math.min(0, o.e), p = Math.max(0, o.p);
     /* the bottom bar's drop, in this switch's size */
