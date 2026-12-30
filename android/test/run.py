@@ -187,22 +187,28 @@ def main():
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
         def t_parts():
-            """each part of the menu glass alone, with a live log, so a hang can be placed"""
-            sp.Popen(f'adb logcat -v time > {OUT}/live.txt', shell=True); A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(4)
-            def part(n, js, wait=1):
-                t = time.time(); r = None
-                try: r = A.ev(js, True)
-                except Exception as e: r = 'ERR ' + str(e)[:120]
-                a = time.time() - t; time.sleep(wait); t = time.time()
-                try: p = sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=40).stdout; open(f'{OUT}/p-{n}.png', 'wb').write(p); q = len(p)
-                except Exception: q = 'NO PICTURE'
-                print(f'   part {n}: {str(r)[:160]}  {a:.1f}s, picture {q} in {time.time()-t:.1f}s', flush=True); return q != 'NO PICTURE'
+            """(only while searching a hang) one variant of the words drawing per test phone: VAR=a..h"""
+            v = os.environ.get('VAR', ''); A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(4)
+            src = open('test/menu.agsl').read(); L = src.index('    float z = clamp'); K = src.index('    if(rv > 0.0', L)
+            if v == 'c': src = src[:src.index('  if(u[3].x > 0.001){')] + '  if(u[3].x > 0.001){ float4 w = float4(words.eval(p - u[2].xy)); g = g * (1.0 - w.a) + w.rgb; }\n' + src[src.index('  return half4(half3(mix(under'):]
+            if v == 'f': src = src[:L] + '    float2 at = pp - u[2].xy;\n' + src[K:]
+            if v == 'g': src = src.replace('  if(u[3].x > 0.001){', '  float4 w0 = float4(words.eval(pp - u[2].xy)); if(u[3].x > 0.001){').replace('float4 w = float4(words.eval(at));', 'float4 w = w0;')
+            if v == 'h': i2 = src.index('      if(rv < 0.97)'); src = src[:i2] + src[src.index('\n', i2) + 1:]
+            A.ev('window.__s=' + json.dumps(src)); print('   shader', A.ev("AMNative.glass.menu.set({src:__s,n:112})", True))
+            if v == 'e': A.ev("AMNative.glass.end()"); time.sleep(2)
+            if v != 'd': print('   snap', A.ev("AMNative.glass.menu.snap(30)", True))
+            w, h = (64, 64) if v == 'b' else (800, 1100)
+            if v != 'a': print('   words', A.ev("(async()=>{const c=document.createElement('canvas');c.width=%d;c.height=%d;const x=c.getContext('2d');x.font='60px sans-serif';for(let i=0;i<9;i++)x.fillText('Row number '+i,8,20+i*90);return await AMNative.glass.menu.set({img:c.toDataURL()})})()" % (w, h), True))
             F = "(n,rv,a)=>{const d=devicePixelRatio,u=new Array(112).fill(0),p=(i,v)=>v.forEach((x,j)=>u[i*4+j]=x*1);p(0,[d,1,.25,.07]);p(1,[n,3*d,34*d,a]);p(2,[80*d,300*d,300*d,440*d]);p(3,[rv,0,1]);[[113,333,33,33],[190,333,33,33],[267,333,33,33],[344,333,33,33],[230,540,148,160],[230,730,148,26]].slice(0,n).forEach((q,i)=>{p(6+i,q.map(x=>x*d));p(13+i,[0,0,1,0]);p(21+i,q.map(x=>x*d))});p(20,[30*d,250*d,430*d,820*d]);AMNative.glass.menu.frame(u.join(','))}"
-            for n, js in (('snap', "AMNative.glass.menu.snap(30)"), ('empty', f"({F})(0,0,0)"), ('one', f"({F})(1,0,1)"), ('six', f"({F})(6,0,1)"), ('end', "AMNative.glass.menu.end()"),
-                          ('words', "(async()=>{const c=document.createElement('canvas');c.width=800;c.height=1100;const x=c.getContext('2d');x.font='60px sans-serif';for(let i=0;i<9;i++)x.fillText('Row number '+i,80,200+i*90);return await AMNative.glass.menu.set({img:c.toDataURL()})})()"),
-                          ('full', f"({F})(6,1,1)"), ('end2', "AMNative.glass.menu.end()")):
-                if not part(n, js): break
-        step('Menu parts', t_parts)
+            for n, js in (('six', f"({F})(6,0,1)"), ('full', f"({F})(6,1,1)"), ('move', f"(async()=>{{for(let i=0;i<20;i++){{({F})(6,i/20,1);await new Promise(r=>setTimeout(r,150))}}}})()")):
+                A.ev(js, True); time.sleep(1); t = time.time()
+                try: p = sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout; q = len(p)
+                except Exception: q = 0
+                ok(f'VAR {v} {n}', q > 1000, f'{q} in {time.time()-t:.1f}s')
+                if q: open(f'{OUT}/v-{v}-{n}.png', 'wb').write(p)
+                else: os._exit(1)
+            os._exit(0)
+        step('Parts', t_parts)
         def t_menu():
             """(1.4) the 3-dot menu on its own glass layer"""
             A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(5); adb('logcat', '-c')
