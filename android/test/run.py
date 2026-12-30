@@ -186,6 +186,19 @@ def main():
             print('scrolling frames [count, middle ms, slow ms] (no graphics chip here):', A.ev(js, True)); w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors', not w, w[:2])
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
+        def t_menu():
+            """(1.4) the 3-dot menu on its own glass layer"""
+            A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(5); adb('logcat', '-c')
+            A.ev("window.__q=[];['set','snap'].forEach(n=>{const m=AMNative.glass.menu,f=m[n];m[n]=function(){const t=performance.now();return f.apply(m,arguments).then(r=>{__q.push(n+' '+r+' '+Math.round(performance.now()-t)+'ms');return r})}})")
+            at = lambda i: json.loads(A.ev("(()=>{const r=document.querySelectorAll('#all-records-table .row-menu-btn')[%d].getBoundingClientRect();return JSON.stringify([(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio].map(Math.round))})()" % i))
+            for i in range(2):
+                x, y = at(i); sh(f'input motionevent DOWN {x} {y}'); time.sleep(3); sh(f'input motionevent UP {x} {y}'); time.sleep(.1); shot(f'mn-{i}a'); time.sleep(6); shot(f'mn-{i}b')
+                k = A.ev("[AMMenu.isOpen(),m83.className,document.getElementById('m83-s').className].join('~')"); ok('the 3-dot menu opens on its own glass layer', k == 'true~on nat~on g2', k); print('   ', A.ev('__q.join()')); A.ev('AMMenu.close()'); time.sleep(4)
+            shot('mn-closed'); ok('it is gone after closing', A.ev("[AMMenu.isOpen(),m83.className].join('~')") == 'false~', A.ev('m83.className'))
+            A.ev("setTheme('dark')"); time.sleep(3); x, y = at(0); sh(f'input motionevent DOWN {x} {y}'); time.sleep(3); sh(f'input motionevent UP {x} {y}'); time.sleep(7); shot('mn-dark'); A.ev("[...m83.querySelectorAll('[data-n]')][5].click()"); time.sleep(6)
+            ok('an option does its job', A.ev("document.querySelector('.page.active').id") == 'page-entry', A.ev("document.querySelector('.page.active').id")); A.ev("setTheme('light')")
+            w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no errors from the menu glass', not w, w[:3])
+        step('Menu glass', t_menu)
         def t_notes():
             A.ev("navMain('purchase','records')"); time.sleep(2.5); nat = lambda: A.ev("[m41.className,(m41.querySelector('.i8')||{}).innerText||''].join('~')")
             A.ev('M80.patience=9000'); A.ev("document.getElementById('app-scroll').scrollTop=0")
