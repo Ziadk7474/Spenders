@@ -1,0 +1,40 @@
+android 16 | web view [('', 'com.google.android.webview, 133.0.6943.137')] | chrome ['133.0.6943.137']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 28.7s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.137 Mobile Safari/537.36 AMNexus/1.4
+size 412,915,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/com.google.android.apps.chrome.IntentDispatcher
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Stress
+   copynobar 5: True, picture 284519
+   copynobar 10: True, picture 284519
+   copynobar 15: True, picture 284519
+   copynobar 20: True, picture 284519
+   copynobar 25: True, picture 284519
+   copynobar 30: True, picture 284519
+   copynobar 35: True, picture 284519
+   copynobar 40: True, picture 284519
+   copynobar 45: True, picture 284519
+   copynobar 50: True, picture 284519
+   copynobar 55: True, picture 284519
+   copynobar 60: True, picture 284519
+   copynobar 65: True, picture 284519
+   copynobar 70: True, picture 284519
+   copynobar 75: True, picture 284519
+   copynobar 80: True, picture 284519
+PASS copynobar: 80 times without a hang
