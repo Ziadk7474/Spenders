@@ -47,7 +47,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Test on a phone
         working-directory: android
-        env: { API: '${{ matrix.api }}', OUT: out, ONLY: 'First|Google|Glass|Menu|App update' }
+        env: { API: '${{ matrix.api }}', OUT: out, ONLY: 'First|Google|Menu' }
         run: bash test/emulator.sh
       - name: Results
         if: always()

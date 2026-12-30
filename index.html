@@ -41431,7 +41431,7 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) #m83-s.g2{
     if(preOnly === btn){ ready(btn, o); return; }
     make(); if(cur){ var same = cur.btn === btn; if(phase !== 'out'){ close(); if(same) return; } done(); }
     if(W.AMIsland && AMIsland.hide) try{ AMIsland.hide(); }catch(e){}
-    var P = ready(btn, o), go2 = function(){ if(!P || P.gone) return; P.gone = true; PRE = null; clearTimeout(tm); begin(btn, P); }, tm = P.done ? 0 : setTimeout(go2, W.M80 && M80.g2 && M80.g2() ? 420 : 170);
+    var P = ready(btn, o), go2 = function(){ if(!P || P.gone) return; P.gone = true; PRE = null; clearTimeout(tm); begin(btn, P); }, tm = P.done ? 0 : setTimeout(go2, W.M80 && M80.g2 && M80.g2() ? AMMenu.patience : 170);
     if(P.done) go2(); else P.f = go2;
   }
   function begin(btn, P){
@@ -41476,7 +41476,7 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) #m83-s.g2{
       try{ if(b.classList.contains('m8-cq-more')){ if(M8.cqMenu) M8.cqMenu(b, b.dataset.cqm); } else if(b.dataset.ca === 'menu'){ if(M8.cqTop) M8.cqTop(); } else if(typeof toggleRowMenu === 'function') toggleRowMenu(b); }catch(x2){} preOnly = null; }, 24);
     W.addEventListener('pointermove', mv, true); W.addEventListener('pointercancel', off, { capture:true, once:true });
   }, { capture:true, passive:true });
-  W.AMMenu = { busy:function(){ return !!cur || !!(PRE && !PRE.done); }, open:open, close:function(){ close(); }, isOpen:function(){ return !!cur && phase !== 'out'; } };
+  W.AMMenu = { patience:420, busy:function(){ return !!cur || !!(PRE && !PRE.done); }, open:open, close:function(){ close(); }, isOpen:function(){ return !!cur && phase !== 'out'; } };
 
   /* ═══ the options ═══ */
   var $ = function(i){ return D.getElementById(i); };
