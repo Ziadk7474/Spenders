@@ -1,1 +1,1 @@
-{"build": 207, "date": "2026-12-30", "notes": ["The page behind the 3-dot menu stays sharp, no blur around it"]}
+{"build": 208, "date": "2026-12-30", "notes": ["Reset on the cheque page clears everything, the search too", "Payments: Clear also empties the search"]}
