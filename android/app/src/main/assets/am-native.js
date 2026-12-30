@@ -213,7 +213,9 @@
     frame:function(csv){ window.AMBridge.postMessage('G' + csv); },
     end:function(){ window.AMBridge.postMessage('G'); }
   };
-  /* (1.4) the 3-dot menu has a layer of its own */
+  /* (1.4) a small soft photo of the screen, for the menu's glass */
+  if(INIT.glass2) window.AMNative.glass.snap = function(r){ return call('glassSnap', { r:r }); };
+  /* a layer of its own for the menu: only for tests */
   if(INIT.glass2) window.AMNative.glass.menu = {
     set:function(o){ return call('glassMenu', o); },
     snap:function(r, b){ return call('glassSnap', { r:r, b:b || null }); },

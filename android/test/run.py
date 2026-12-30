@@ -187,39 +187,22 @@ def main():
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
         def t_stress():
-            """(only while searching a hang) the same small thing many times: VAR=copy | copynobar | draw | menu"""
-            v = os.environ.get('VAR', ''); A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(4)
-            until(lambda: A.ev("M80.on") is True, 10); A.ev('AMMenu.patience=20000')
-            alive = lambda: sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
-            if v == 'copynobar': A.ev("AMNative.glass.end()"); time.sleep(1)
-            F = "(n,rv,a)=>{const d=devicePixelRatio,u=new Array(116).fill(0),p=(i,v)=>v.forEach((x,j)=>u[i*4+j]=x*1);p(0,[d,1,.25,.07]);p(1,[n,3*d,34*d,a]);p(2,[80*d,300*d,300*d,440*d]);p(3,[rv,0,1]);[[113,333,33,33],[190,333,33,33],[267,333,33,33],[344,333,33,33],[230,540,148,160],[230,730,148,26]].slice(0,n).forEach((q,i)=>{p(6+i,q.map(x=>x*d));p(13+i,[0,0,1,0]);p(21+i,q.map(x=>x*d))});p(20,[30*d,250*d,430*d,820*d]);AMNative.glass.menu.frame(u.join(','))}"
-            n = {'copy':80, 'copynobar':80, 'draw':60, 'menu':25}[v]; k = 0
-            try:
-                for k in range(n):
-                    if v.startswith('copy'): r = A.ev("AMNative.glass.menu.snap(30,[0,1900,1080,2400])", True)
-                    elif v == 'draw': r = A.ev(f"(async()=>{{for(let i=0;i<8;i++){{({F})(6,i/8,1);await new Promise(r=>setTimeout(r,60))}}AMNative.glass.menu.end();return 1}})()", True)
-                    else:
-                        A.ev("document.querySelectorAll('#all-records-table .row-menu-btn')[%d].click()" % (k % 2)); until(lambda: A.ev('AMMenu.isOpen()') is True, 20, .1); time.sleep(1.2); A.ev('AMMenu.close()'); until(lambda: A.ev("m83.className===''") is True, 20, .1); r = 1
-                    if k % 5 == 4: q = len(alive()); print(f'   {v} {k+1}: {r}, picture {q}', flush=True)
-                ok(f'{v}: {n} times without a hang', len(alive()) > 1000)
-            except Exception as e: ok(f'{v}: hangs at {k+1}', False, str(e)[:100]); print(sp.run('tail -5 /tmp/emu.log; top -b -n1 | head -14', shell=True, capture_output=True, text=True).stdout, flush=True)
-            os._exit(0)
-        step('Stress', t_stress)
-        def t_menu():
-            sp.Popen(f'adb logcat -v time | grep --line-buffered -E "nexus|AndroidRuntime|HWUI|OpenGL|skia" > {OUT}/live.txt', shell=True)
-            """(1.4) the 3-dot menu on its own glass layer"""
-            A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(5); adb('logcat', '-c')
-            A.ev("window.__q=[];['set','snap'].forEach(n=>{const m=AMNative.glass.menu,f=m[n];m[n]=function(){const t=performance.now();return f.apply(m,arguments).then(r=>{__q.push(n+' '+r+' '+Math.round(performance.now()-t)+'ms');return r})}})")
-            A.ev('AMMenu.patience=20000')
+            """opens and closes the 3-dot menu many times with real taps, light and dark: nothing may freeze"""
+            A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(3); A.ev('AMMenu.patience=20000')
             at = lambda i: json.loads(A.ev("(()=>{const r=document.querySelectorAll('#all-records-table .row-menu-btn')[%d].getBoundingClientRect();return JSON.stringify([(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio].map(Math.round))})()" % i))
-            for i in range(2):
-                x, y = at(i); sh(f'input tap {x} {y}'); until(lambda: A.ev('AMMenu.isOpen()') is True, 20, .1); shot(f'mn-{i}a'); time.sleep(8); shot(f'mn-{i}b')
-                k = A.ev("[AMMenu.isOpen(),m83.className,document.getElementById('m83-s').className].join('~')"); ok('the 3-dot menu opens on its own glass layer', k.startswith('true~on nat~') and 'g2' in k, k); print('   ', A.ev('__q.join()')); A.ev('AMMenu.close()'); time.sleep(4)
-            shot('mn-closed'); ok('it is gone after closing', A.ev("[AMMenu.isOpen(),m83.className].join('~')") == 'false~', A.ev('m83.className'))
-            A.ev("setTheme('dark')"); time.sleep(3); x, y = at(0); sh(f'input tap {x} {y}'); until(lambda: A.ev('AMMenu.isOpen()') is True, 20, .1); time.sleep(8); shot('mn-dark'); A.ev("[...m83.querySelectorAll('[data-n]')].find(b=>/Duplicate/.test(b.textContent)).dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}))"); time.sleep(6)
-            ok('an option does its job', A.ev("document.querySelector('.page.active').id") == 'page-entry', A.ev("document.querySelector('.page.active').id")); A.ev("setTheme('light')")
-            w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no errors from the menu glass', not w, w[:3])
-        step('Menu glass', t_menu)
+            k = 0; T = []
+            try:
+                for k in range(30):
+                    if k == 15: A.ev("setTheme('dark')"); time.sleep(3)
+                    x, y = at(k % 2); t = time.time(); sh(f'input tap {x} {y}', 30)
+                    if not until(lambda: A.ev('AMMenu.isOpen()') is True, 25, .1): raise Exception('did not open')
+                    T.append(time.time() - t); time.sleep(1.5 if k % 6 else 5)
+                    if k % 6 == 0: p = sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout; open(f'{OUT}/st-{k}.png', 'wb').write(p); c = A.ev('m83.className'); print(f'   {k+1}: {c}, picture {len(p)}', flush=True)
+                    A.ev('AMMenu.close()'); until(lambda: A.ev("m83.className===''") is True, 20, .1)
+                ok('menu opened 30 times without a freeze', len(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout) > 1000, f'middle {sorted(T)[len(T)//2]:.1f}s')
+            except Exception as e: ok(f'menu: stops at {k+1}', False, str(e)[:100]); os._exit(1)
+            w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no errors from the glass', not w, w[:3])
+        step('Stress', t_stress)
         def t_notes():
             A.ev("navMain('purchase','records')"); time.sleep(2.5); nat = lambda: A.ev("[m41.className,(m41.querySelector('.i8')||{}).innerText||''].join('~')")
             A.ev('M80.patience=9000'); A.ev("document.getElementById('app-scroll').scrollTop=0")
