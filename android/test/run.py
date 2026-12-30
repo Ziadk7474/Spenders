@@ -188,7 +188,7 @@ def main():
         step('Glass', t_glass)
         def t_stress():
             """opens and closes the 3-dot menu many times with real taps, light and dark: nothing may freeze"""
-            A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(3); A.ev('AMMenu.patience=20000')
+            A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(3); A.ev('AMMenu.patience=30000;M80.patience=30000'); until(lambda: A.ev('M80.on') is True, 15); G = 0
             at = lambda i: json.loads(A.ev("(()=>{const r=document.querySelectorAll('#all-records-table .row-menu-btn')[%d].getBoundingClientRect();return JSON.stringify([(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio].map(Math.round))})()" % i))
             k = 0; T = []
             try:
@@ -196,11 +196,15 @@ def main():
                     if k == 15: A.ev("setTheme('dark')"); time.sleep(3)
                     x, y = at(k % 2); t = time.time(); sh(f'input tap {x} {y}', 30)
                     if not until(lambda: A.ev('AMMenu.isOpen()') is True, 25, .1): raise Exception('did not open')
-                    T.append(time.time() - t); time.sleep(1.5 if k % 6 else 5)
+                    T.append(time.time() - t); time.sleep(1.5 if k % 6 else 5); G += 'nat' in A.ev('m83.className')
                     if k % 6 == 0: p = sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout; open(f'{OUT}/st-{k}.png', 'wb').write(p); c = A.ev('m83.className'); print(f'   {k+1}: {c}, picture {len(p)}', flush=True)
                     A.ev('AMMenu.close()'); until(lambda: A.ev("m83.className===''") is True, 20, .1)
-                ok('menu opened 30 times without a freeze', len(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout) > 1000, f'middle {sorted(T)[len(T)//2]:.1f}s')
-            except Exception as e: ok(f'menu: stops at {k+1}', False, str(e)[:100]); os._exit(1)
+                ok('every time as real glass', G == 30, G); ok('menu opened 30 times without a freeze', len(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout) > 1000, f'middle {sorted(T)[len(T)//2]:.1f}s')
+            except Exception as e:
+                ok(f'menu: stops at {k+1}', False, str(e)[:100])
+                try: print(A.ev("[AMMenu.isOpen(),AMMenu.busy(),m83.className,M80.on,document.querySelector('.page.active').id,String(M80.why)].join('~')"), top()); shot('st-stop')
+                except Exception as e2: print('dead', str(e2)[:80])
+                os._exit(1)
             w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no errors from the glass', not w, w[:3])
         step('Stress', t_stress)
         def t_notes():
