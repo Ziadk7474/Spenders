@@ -35,10 +35,10 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { api: ['37.2', '36'], var: ['1', '2', '3'] }
+      matrix: { api: ['37.2', '36'] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -47,10 +47,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Test on a phone
         working-directory: android
-        env: { API: '${{ matrix.api }}', OUT: out, ONLY: 'First|Google|Stress' }
+        env: { API: '${{ matrix.api }}', OUT: out, ONLY: 'First|Google|Live|Glass|Stress|Full|App update' }
         run: bash test/emulator.sh
       - name: Results
         if: always()
         run: |
           rm -rf /tmp/o && cp -r android/out /tmp/o && cd /tmp/o && git init -q -b out && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm out
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:android-out-s${{ matrix.api }}-${{ matrix.var }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:android-out-${{ matrix.api }}
