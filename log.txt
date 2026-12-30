@@ -1,0 +1,37 @@
+android 16 | web view [('', 'com.google.android.webview, 133.0.6943.137')] | chrome ['133.0.6943.137']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 40.4s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.137 Mobile Safari/537.36 AMNexus/1.4
+size 412,915,2.625,412,915
+
+── Google sign-in
+FAIL sign-in opens Chrome  · com.almadhi.nexus/.MainActivity
+FAIL sign-in page is live
+FAIL Google's own sign-in window opens  · ["am. nexus isn't responding", 'Close app', 'Wait']
+FAIL sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+FAIL every request gets a new code
+FAIL a stranger account gets "No access"
+FAIL Google sign-in (stopped)  · Exception('no #am-signin [data-a=switch]')
+Traceback (most recent call last):
+  File "/home/runner/work/Spenders/Spenders/android/test/run.py", line 124, in step
+    try: f()
+         ~^^
+  File "/home/runner/work/Spenders/Spenders/android/test/run.py", line 157, in t_login
+    A.tap('#am-signin [data-a=switch]'); time.sleep(3); A.attach(); until(lambda: A.ev("!!document.querySelector('#am-signin [data-a=google]')"), 30)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Spenders/Spenders/android/test/run.py", line 69, in tap
+    if not b: raise Exception('no ' + sel)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Exception: no #am-signin [data-a=switch]
+
+── Stress
+FAIL menu: stops at 1  · {"exceptionId": 1, "text": "Uncaught", "lineNumber": 0, "columnNumber": 78, "scriptId": "157", "exce
+
+dead {"exceptionId": 2, "text": "Uncaught", "lineNumber": 0, "columnNumber": 31, "scr
