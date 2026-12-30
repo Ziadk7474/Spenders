@@ -1,0 +1,35 @@
+android 16 | web view [('', 'com.google.android.webview, 133.0.6943.137')] | chrome ['133.0.6943.137']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 24.1s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.137 Mobile Safari/537.36 AMNexus/1.4
+size 412,915,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/com.google.android.apps.chrome.IntentDispatcher
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Stress
+   1: on nat, picture 284631
+   7: on nat, picture 511930
+   13: on nat, picture 519857
+   19: on nat, picture 537433
+   25: on nat, picture 546146
+PASS every time as real glass  · 30
+PASS menu opened 30 times without a freeze  · middle 2.2s
+PASS no errors from the glass  · []
+PASS no crash in the whole test  · []
+page errors: 0
+
+16 passed, 0 failed
