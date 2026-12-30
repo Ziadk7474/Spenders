@@ -1,0 +1,29 @@
+android 17 | web view [('', 'com.google.android.webview, 149.0.7827.5')] | chrome ['149.0.7827.5']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 26.9s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 17; sdk_gphone64_x86_64 Build/CE4A.260930.018) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.5 Mobile Safari/537.36 AMNexus/1.4
+size 411,914,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Stress
+   menu 5: 1, picture 301111
+   menu 10: 1, picture 291299
+   menu 15: 1, picture 300745
+   menu 20: 1, picture 428440
+   menu 25: 1, picture 315867
+PASS menu: 25 times without a hang
