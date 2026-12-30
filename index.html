@@ -41449,11 +41449,13 @@ html:not(#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_#_#_#_#_) #m83-s.g2{
     if(preOnly === btn){ ready(btn, o); return; }
     make(); if(cur){ var same = cur.btn === btn; if(phase !== 'out'){ close(); if(same) return; } done(); }
     if(W.AMIsland && AMIsland.hide) try{ AMIsland.hide(); }catch(e){}
-    var P = ready(btn, o), go2 = function(){ if(!P || P.gone) return; P.gone = true; PRE = null; clearTimeout(tm); begin(btn, P); }, tm = P.done ? 0 : setTimeout(go2, W.M80 && M80.can ? AMMenu.patience : 170);
+    var P = ready(btn, o); P.at = btn.getBoundingClientRect(); var go2 = function(){ if(!P || P.gone) return; P.gone = true; PRE = null; clearTimeout(tm); begin(btn, P); }, tm = P.done ? 0 : setTimeout(go2, W.M80 && M80.can ? AMMenu.patience : 170);
     if(P.done) go2(); else P.f = go2;
   }
   function begin(btn, P){
-    if(!btn.isConnected) return; clear(); var L = P.L, b = btn.getBoundingClientRect(), vw = D.documentElement.clientWidth, top = P.top, bot = P.bot;
+    /* the list was drawn again in between (a bill arrived from the PC): carry on with the new button in the same place */
+    if(!btn.isConnected){ var at = P.at && D.elementFromPoint(P.at.left + P.at.width / 2, P.at.top + P.at.height / 2), n2 = at && at.closest('.row-menu-btn, .m8-cq-more, [data-ca="menu"]'); if(!n2) return; btn = n2; }
+    clear(); var L = P.L, b = btn.getBoundingClientRect(), vw = D.documentElement.clientWidth, top = P.top, bot = P.bot;
     cur = L; L.btn = btn; L.from0 = b; inner = L.node; pic = P.pic; g2 = P.ok; css = !g2 && !pic; hl = -1; held = false; then = null; clock = 0;
     var right = b.left + b.width / 2 > vw / 2, up = b.top - 4 + L.h > bot && b.bottom + 4 - L.h >= top;
     L.x = Math.round(right ? Math.max(10, Math.min(vw - 10, b.right + 5) - L.w) : Math.min(vw - 10 - L.w, Math.max(10, b.left - 5))); L.y = Math.round(up ? b.bottom + 4 - L.h : Math.max(top, Math.min(b.top - 4, bot - L.h)));

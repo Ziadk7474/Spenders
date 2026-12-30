@@ -189,6 +189,7 @@ def main():
         def t_stress():
             """opens and closes the 3-dot menu many times with real taps, light and dark: nothing may freeze"""
             A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(3); A.ev('AMMenu.patience=30000;M80.patience=30000'); until(lambda: A.ev('M80.on') is True, 15); G = 0
+            A.ev("window.__ev=[];['pointerdown','pointerup','pointercancel','click'].forEach(n=>addEventListener(n,e=>__ev.push(n+' '+Math.round(performance.now())+' '+(e.target.className||e.target.tagName)),true));new MutationObserver(()=>__ev.push('table '+Math.round(performance.now()))).observe(document.querySelector('#all-records-table tbody'),{childList:true});[['words',M80],['isl',M80]].forEach(([n,o])=>{const f=o[n];let k=0;o[n]=function(){if(n==='words'||k++<2)__ev.push(n+' '+Math.round(performance.now()));if(n==='words'){const t=arguments[2];arguments[2]=x=>{__ev.push('words back '+!!x+' '+Math.round(performance.now()));t(x)}}return f.apply(o,arguments)}});const S=AMNative.glass.snap;0")
             at = lambda i: json.loads(A.ev("(()=>{const r=document.querySelectorAll('#all-records-table .row-menu-btn')[%d].getBoundingClientRect();return JSON.stringify([(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio].map(Math.round))})()" % i))
             k = 0; T = []
             try:
@@ -202,8 +203,8 @@ def main():
                 ok('every time as real glass', G == 30, G); ok('menu opened 30 times without a freeze', len(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout) > 1000, f'middle {sorted(T)[len(T)//2]:.1f}s')
             except Exception as e:
                 ok(f'menu: stops at {k+1}', False, str(e)[:100])
-                try: print(A.ev("[AMMenu.isOpen(),AMMenu.busy(),m83.className,M80.on,document.querySelector('.page.active').id,String(M80.why)].join('~')"), top()); shot('st-stop')
-                except Exception as e2: print('dead', str(e2)[:80])
+                try: print(A.ev("__ev.join(' | ')"), flush=True); print(A.ev("[AMMenu.isOpen(),AMMenu.busy(),m83.className,M80.on,document.querySelector('.page.active').id,String(M80.why)].join('~')"), top(), flush=True); shot('st-stop')
+                except Exception as e2: print('dead', str(e2)[:80], flush=True)
                 os._exit(1)
             w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no errors from the glass', not w, w[:3])
         step('Stress', t_stress)
