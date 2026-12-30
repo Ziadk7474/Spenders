@@ -1,0 +1,16 @@
+PASS app opens and asks to sign in
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+PASS sign-in opens Chrome
+PASS sign-in page is live
+PASS Google's own sign-in window opens
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app
+PASS every time as real glass
+PASS menu opened 30 times without a freeze
+PASS no errors from the glass
+PASS no crash in the whole test
