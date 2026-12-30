@@ -29,6 +29,7 @@
     afterprint: function(){ window.dispatchEvent(new Event('afterprint')); window.dispatchEvent(new Event('amprinted')); setTimeout(function(){ window._isPrinting = false; }, 1200); },   /* always ends, so the app's own lock works again */
     perm: function(d){ INIT.perm = d.perm; },
     open: function(){ takeOpen(); },
+    screen: function(d){ INIT.screen = d; if(window.AMNative) window.AMNative.screen = d; window.dispatchEvent(new Event('amscreen')); },
     apk: function(d){ if(apkCb) apkCb(+d.pct || 0); }
   };
 
@@ -202,6 +203,10 @@
     testReminder:function(){ return call('testReminder'); },
     /* a newer Android app: downloaded, checked and installed over this one (books and sign-in stay) */
     installApk:function(a, prog){ apkCb = prog || null; return call('installApk', { url:a.url, sha256:a.sha256 }); } };
+  /* full screen on / off, the camera hole's exact place, and where a slide is not Android's "back" (app 1.3+) */
+  if(INIT.screen){ window.AMNative.screen = INIT.screen;
+    window.AMNative.look = function(o){ return call('look', o).then(function(d){ EV.screen(d); return d; }); };
+    window.AMNative.edges = function(r){ return call('edges', { r:r }); }; }
   /* the liquid glass bottom bar, drawn by the phone (Android 13+) */
   if(INIT.glass) window.AMNative.glass = {
     set:function(o){ return call('glass', o); },

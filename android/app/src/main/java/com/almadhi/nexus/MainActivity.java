@@ -12,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
@@ -22,6 +24,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Display;
+import android.view.DisplayCutout;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
@@ -80,6 +83,7 @@ public class MainActivity extends Activity {
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         smooth(lp);
         getWindow().setAttributes(lp);
+        clearBars();
 
         PackageInfo wv = WebViewCompat.getCurrentWebViewPackage(this);
         try { webVer = Integer.parseInt(wv.versionName.split("\\.")[0]); } catch (Exception e) { webVer = 0; }
@@ -90,7 +94,10 @@ public class MainActivity extends Activity {
            Older ones need the room made here. */
         box.setOnApplyWindowInsetsListener((v, in) -> {
             Insets ime = in.getInsets(WindowInsets.Type.ime());
-            v.setPadding(0, 0, 0, webVer < 139 ? ime.bottom : 0);
+            /* the same with the phone's bars when full screen is off: a newer web view tells the page how much room they take */
+            Insets bars = full() || webVer >= 139 ? Insets.NONE : in.getInsets(WindowInsets.Type.systemBars());
+            v.setPadding(0, bars.top, 0, Math.max(webVer < 139 ? ime.bottom : 0, bars.bottom));
+            tellScreen();
             return in;
         });
         makeWeb();
@@ -125,10 +132,54 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
+    /* ── full screen on or off (Settings in the app). Off: the phone's status bar and its home / back buttons stay
+          visible, the app's own colours run on under them ── */
+    private SharedPreferences look() { return getSharedPreferences("look", MODE_PRIVATE); }
+    boolean full() { return look().getBoolean("full", true); }
+    void look(JSONObject o) {
+        SharedPreferences.Editor e = look().edit();
+        for (String k : new String[]{"full", "inkTop", "inkBottom"}) if (o.has(k)) e.putBoolean(k, o.optBoolean(k));
+        e.apply(); bars();
+    }
     private void bars() {
         WindowInsetsController c = getWindow().getInsetsController(); if (c == null) return;
         c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        c.hide(WindowInsets.Type.systemBars());
+        int top = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS, low = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        c.setSystemBarsAppearance((look().getBoolean("inkTop", false) ? top : 0) | (look().getBoolean("inkBottom", true) ? low : 0), top | low);
+        if (full()) c.hide(WindowInsets.Type.systemBars()); else c.show(WindowInsets.Type.systemBars());
+    }
+    @SuppressWarnings("deprecation") private void clearBars() {
+        getWindow().setNavigationBarContrastEnforced(false); getWindow().setStatusBarContrastEnforced(false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT); getWindow().setNavigationBarColor(Color.TRANSPARENT);
+    }
+    /** what the page has to know about the screen: the exact middle and size of the camera hole, and the room the phone's bars take (in page units) */
+    JSONObject screen() {
+        JSONObject o = new JSONObject();
+        try {
+            float d = getResources().getDisplayMetrics().density;
+            WindowInsets in = getWindowManager().getCurrentWindowMetrics().getWindowInsets();
+            o.put("full", full());
+            Insets b = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            o.put("top", b.top / d).put("bottom", b.bottom / d);
+            DisplayCutout c = in.getDisplayCutout(); if (c == null) return o;
+            RectF r = new RectF();
+            if (Build.VERSION.SDK_INT >= 31 && c.getCutoutPath() != null) c.getCutoutPath().computeBounds(r, true);
+            if (r.isEmpty()) r.set(c.getBoundingRectTop());
+            if (r.isEmpty() || r.width() > 260 * d) return o;
+            float w = r.width(), h = r.height();
+            if (h > w * 1.15f && r.top < 2) { r.top = r.bottom - w; h = w; }     /* some phones give the strip from the edge down to the hole */
+            o.put("cx", r.centerX() / d).put("cy", r.centerY() / d).put("cd", Math.min(w, h) / d);
+        } catch (Exception e) { Log.w(TAG, "screen", e); }
+        return o;
+    }
+    private String lastScreen = "";
+    private void tellScreen() { ui.removeCallbacks(screenJob); ui.postDelayed(screenJob, 60); }
+    private final Runnable screenJob = () -> { if (bridge == null) return; JSONObject o = screen(); String s = o.toString(); if (s.equals(lastScreen)) return; lastScreen = s; bridge.event("screen", o); };
+    /** places where a sideways slide belongs to the app (the bottom bar), not to Android's "back" swipe */
+    void edges(org.json.JSONArray a) {
+        float d = getResources().getDisplayMetrics().density; java.util.ArrayList<Rect> l = new java.util.ArrayList<>();
+        for (int i = 0; a != null && i < a.length() && i < 6; i++) { org.json.JSONArray q = a.optJSONArray(i); if (q != null && q.length() == 4) l.add(new Rect((int) (q.optDouble(0) * d), (int) (q.optDouble(1) * d), (int) (q.optDouble(2) * d), (int) (q.optDouble(3) * d))); }
+        if (web != null) web.setSystemGestureExclusionRects(l);
     }
 
     private void makeWeb() {
@@ -157,7 +208,7 @@ public class MainActivity extends Activity {
         bridge = new Bridge(this);
         WebViewCompat.addWebMessageListener(web, "AMBridge", ours, bridge);
         try {
-            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("glass", Glass.can()).put("token", freshToken() != null);
+            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("glass", Glass.can()).put("screen", screen()).put("token", freshToken() != null);
             String js = WebStore.str(getAssets().open("am-native.js")).replace("__AMN_INIT__", init.toString());
             WebViewCompat.addDocumentStartJavaScript(web, js, ours);
         } catch (Exception e) { throw new RuntimeException(e); }
@@ -232,7 +283,7 @@ public class MainActivity extends Activity {
         if (r != null) ui.postDelayed(() -> { if (signReply == r && onScreen) { signReply = null; r.fail("auth/popup-closed-by-user", "closed"); } }, 1200);
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { bars(); ui.postDelayed(() -> { if (web != null && hasWindowFocus() && !web.hasFocus()) web.requestFocus(); }, 250); } }   /* after the print screen Android left nothing focused: the page did not know you were back */
-    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); bars(); WindowManager.LayoutParams lp = getWindow().getAttributes(); smooth(lp); getWindow().setAttributes(lp); }   /* fold / unfold / turn: the page stays as it is */
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); bars(); tellScreen(); WindowManager.LayoutParams lp = getWindow().getAttributes(); smooth(lp); getWindow().setAttributes(lp); }   /* fold / unfold / turn: the page stays as it is */
     @Override protected void onDestroy() { if (web != null) { box.removeView(web); web.destroy(); web = null; } super.onDestroy(); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
 
@@ -286,7 +337,7 @@ public class MainActivity extends Activity {
             if (WebStore.HOST.equals(u.getHost()) && (p.equals(WebStore.BASE) || p.equals(WebStore.BASE + "index.html"))) return false;
             external(u); return true;
         }
-        @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { store.starting(); }
+        @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { store.starting(); glass.off(); }   /* a restart (update) must not keep the old page's glass on the screen */
         @Override public void onPageCommitVisible(WebView v, String url) { drawn = true; box.invalidate(); }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             /* the phone took the page's memory (long time in the background): open it again instead of closing the app */

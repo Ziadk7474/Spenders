@@ -182,7 +182,7 @@ def main():
             A.ev("navMain('purchase','records')"); time.sleep(1.5); A.ev("viewRecord(DB.purchase.records[0].id)"); time.sleep(2); ok('window open: glass is off', g() == 'true,false,false', g()); shot('gl-window'); A.ev("document.getElementById('inv-modal').style.display='none'"); time.sleep(1)
             A.ev("setTheme('dark')"); time.sleep(3); shot('gl-dark'); A.ev("setTheme('light')"); time.sleep(1.5); A.ev("navMain(null,'dashboard')"); time.sleep(2.5); shot('gl-home')
             js = """(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)); const sc=document.getElementById('app-scroll'); const run=async()=>{const g=[];let on=true,l=performance.now(),y=0;const t=n=>{g.push(n-l);l=n;sc.scrollTop=(y+=6)%400;if(on)requestAnimationFrame(t)};requestAnimationFrame(t);await W(2500);on=false;g.sort((a,b)=>a-b);return [g.length,Math.round(g[g.length>>1]*10)/10,Math.round(g[Math.floor(g.length*.95)]*10)/10]};
-              const a=await run(); M80.set(false); await W(900); const b=await run(); M80.set(true); await W(1500); return JSON.stringify({glass:a,without:b})})()"""
+              const a=await run(); return JSON.stringify({glass:a})})()"""
             print('scrolling frames [count, middle ms, slow ms] (no graphics chip here):', A.ev(js, True)); w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors', not w, w[:2])
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
@@ -204,6 +204,20 @@ def main():
             sh(f'input motionevent UP {X(1)} {y}'); time.sleep(6); shot('tg-end'); ok('and it switched to Sales', A.ev("DB.mode") == 'sales', A.ev("DB.mode")); ok('switch is back to normal', A.ev("String(!!document.querySelector('.m80-seg'))") == 'false')
             w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors at all', not w, w[:2])
         step('Notices', t_notes)
+        def t_full():
+            sc = lambda: A.ev("JSON.stringify(AMNative.screen)"); env = "(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:0;width:1px';document.body.appendChild(d);const r=d.getBoundingClientRect();d.remove();return [r.top,innerHeight-r.bottom].map(Math.round).join()})()"
+            A.ev("navMain(null,'dashboard')"); time.sleep(2); print('full screen on :', sc(), 'room top,bottom', A.ev(env)); shot('fs-on'); o = json.loads(sc()); ok('the phone tells where the camera hole is', o.get('cd', 0) > 3, sc())
+            A.ev("AMIsland.show({type:'ok',icon:'ok',text:'Saved',dur:9000})"); [shot(f'fs-hole{q}') for q in range(4)]; print('camera used by notices', A.ev("(()=>{const g=AMIsland.geo();return [g.hx,g.hy,g.hd,g.exact].join()})()")); A.ev("AMIsland.hide()"); time.sleep(2)
+            A.ev("openSettings()"); time.sleep(2); A.ev("document.querySelector('[data-act=full]').scrollIntoView({block:'center'})"); time.sleep(1); ok('Full screen switch is in Settings', A.ev("!!document.querySelector('[data-act=full]')&&!!document.querySelector('[data-act=intro]')&&!document.querySelector('[data-act=glass]')")); shot('fs-set')
+            A.ev("document.querySelector('[data-act=full]').click()"); vis = lambda: re.findall(r'type=(statusBars|navigationBars)[^\n]*?visible=(\w+)', sh('dumpsys window | grep -E "InsetsSource .*type=(statusBars|navigationBars)"'))[:4]
+            ok('full screen off', until(lambda: A.ev('AMNative.screen.full===false'), 8), sc()); time.sleep(3); print('bars', vis(), 'room', A.ev(env)); shot('fs-off-set'); A.ev("navMain(null,'dashboard')"); time.sleep(2.5); shot('fs-off-home')
+            bot = json.loads(sc())['bottom']; r = A.ev("innerHeight-document.getElementById('m10-bar').getBoundingClientRect().bottom"); ih = A.ev("innerHeight*devicePixelRatio"); ok("bottom bar stands above the phone's buttons", r >= bot - 1 or ih < 2300 and r > 0, f'{r} / {bot} / {ih}')
+            A.ev("setTheme('dark')"); time.sleep(2); shot('fs-off-dark'); A.ev("setTheme('light')"); time.sleep(1); A.ev("toast('Saved: INV-1060','success')"); time.sleep(1.2); shot('fs-off-note')
+            sh(f'am force-stop {PKG}'); time.sleep(1); start(); A.attach(); until(lambda: A.ev(APPUP), 40); time.sleep(3); ok('still off after a new start', A.ev('AMNative.screen.full===false'), sc()); shot('fs-off-again')
+            A.ev("AMNative.look({full:true})"); ok('full screen on again', until(lambda: A.ev('AMNative.screen.full===true'), 8), sc()); time.sleep(3); shot('fs-on-again')
+            A.ev("navMain(null,'dashboard')"); time.sleep(3); A.ev("sessionStorage.removeItem('am_upd_reload'); setTimeout(()=>location.reload(),50)"); [shot(f'rl-{q}') for q in range(6)]; A.attach(); until(lambda: A.ev(APPUP), 40); time.sleep(3); shot('rl-end')
+            A.ev("localStorage.setItem('am_intro','0'); setTimeout(()=>location.reload(),50)"); [shot(f'ni-{q}') for q in range(4)]; A.attach(); until(lambda: A.ev(APPUP), 40); ok('no opening animation when it is off', not A.ev("!!document.getElementById('amx-intro')")); A.ev("localStorage.removeItem('am_intro')")
+        step('Full screen', t_full)
         def t_home():
             sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); time.sleep(3)
             w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]); pg = lambda: A.ev("document.querySelector('.page.active').id")

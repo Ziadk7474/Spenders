@@ -65,5 +65,5 @@ final class Glass {
         if (!on) return; on = false;
         w.postVisualStateCallback(1, new WebView.VisualStateCallback() { @Override public void onComplete(long id) { if (!on) off(); } });
     }
-    private void off() { on = false; if (Build.VERSION.SDK_INT >= 31) w.setRenderEffect(null); }
+    void off() { on = false; if (Build.VERSION.SDK_INT >= 31) w.setRenderEffect(null); }
 }
