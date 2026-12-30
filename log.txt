@@ -1,0 +1,44 @@
+android 17 | web view [('', 'com.google.android.webview, 149.0.7827.5')] | chrome ['149.0.7827.5']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 25.8s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 17; sdk_gphone64_x86_64 Build/CE4A.260930.018) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.5 Mobile Safari/537.36 AMNexus/1.4
+size 411,914,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Stress
+FAIL draw: hangs at 1  · Command '['adb', 'shell', 'top -b -n1 -m6 | tail -7']' timed out after 60 seconds
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 430
+ERROR        | Failed to bind to texture: invalid color buffer.
+ERROR        | Failed to find ColorBuffer: 437
+ERROR        | Failed to bind to texture: invalid color buffer.
+top - 16:05:39 up 7 min,  0 users,  load average: 3.32, 3.97, 1.97
+Tasks: 193 total,   1 running, 192 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  2.3 us,  2.3 sy, 11.6 ni, 72.1 id, 11.6 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15983.0 total,    181.0 free,   8335.9 used,   8016.3 buff/cache     
+MiB Swap:   3072.0 total,   3071.9 free,      0.1 used.   7647.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   3460 root      29   9   20060  10760   5976 D  54.5   0.1   0:20.85 systemd+
+      1 root      20   0   25480  16948  11552 S   0.0   0.1   0:02.81 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+
