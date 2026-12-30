@@ -213,6 +213,13 @@
     frame:function(csv){ window.AMBridge.postMessage('G' + csv); },
     end:function(){ window.AMBridge.postMessage('G'); }
   };
+  /* (1.4) the 3-dot menu has a layer of its own */
+  if(INIT.glass2) window.AMNative.glass.menu = {
+    set:function(o){ return call('glassMenu', o); },
+    snap:function(r){ return call('glassSnap', { r:r }); },
+    frame:function(csv){ window.AMBridge.postMessage('M' + csv); },
+    end:function(){ window.AMBridge.postMessage('M'); }
+  };
   /* the phone's own short ticks */
   if(INIT.tick) window.AMNative.haptic = function(k, lv){ call('haptic', { k:k, l:lv }).catch(function(){}); };
 

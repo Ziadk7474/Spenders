@@ -46,9 +46,15 @@ final class Bridge implements WebViewCompat.WebMessageListener {
         if (!main) return;
         page = p;
         String raw = String.valueOf(msg.getData());
-        if (raw.startsWith("G")) { if (raw.length() > 1) a.glass.frame(raw.substring(1)); else a.glass.end(); return; }   /* a frame of the glass bar: many per second, no answer */
+        if (raw.startsWith("G")) { if (raw.length() > 1) a.glass.frame(raw, false); else a.glass.end(); return; }   /* a frame of the glass: many per second, no answer */
+        if (raw.startsWith("M")) { if (raw.length() > 1) a.glass.frame(raw, true); else a.glass.endMenu(); return; }   /* the same for the 3-dot menu */
+        /* (1.4) a big message is a picture for the glass: read on the other thread, so nothing on the screen has to wait */
+        if (raw.length() > 6000 && raw.lastIndexOf("\"m\":\"glass", 60) >= 0) { Glass.WORK.execute(() -> { try { take(new JSONObject(raw), p); } catch (Exception e) { Log.w("nexus", "message", e); } }); return; }
+        try { take(new JSONObject(raw), p); } catch (Exception e) { Log.w("nexus", "message", e); }
+    }
+    private void take(JSONObject d, JavaScriptReplyProxy p) {
         try {
-            JSONObject d = new JSONObject(raw); final int id = d.getInt("id"); final boolean[] done = {false};
+            final int id = d.getInt("id"); final boolean[] done = {false};
             Reply r = new Reply() {
                 public void ok(Object x) { send(true, x, null, null); }
                 public void fail(String c, String m) { send(false, null, c, m); }
@@ -74,7 +80,9 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "cancelNotify": a.getSystemService(NotificationManager.class).cancel(o.optString("tag"), 1); r.ok(true); break;
             case "haptic": a.haptics.play(o.optString("k", "tap"), o.optInt("l", 1)); r.ok(true); break;
             case "installApk": bg.execute(() -> { try { Updater.run(a, o, r, p -> a.runOnUiThread(() -> { try { event("apk", new JSONObject().put("pct", p)); } catch (Exception ignored) { } })); } catch (Exception e) { Log.w("nexus", "update", e); r.fail("error", "Could not update. Try again"); } }); break;
-            case "glass": r.ok(a.glass.set(o)); break;
+            case "glass": Glass.WORK.execute(() -> a.glass.set(o, false, r)); break;
+            case "glassMenu": Glass.WORK.execute(() -> a.glass.set(o, true, r)); break;
+            case "glassSnap": a.glass.snap(a.getWindow(), (float) o.optDouble("r", 40), r); break;
             case "look": a.look(o); r.ok(a.screen()); break;
             case "edges": a.edges(o.optJSONArray("r")); r.ok(true); break;
             case "bio": a.bio(r); break;

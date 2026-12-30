@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
         bridge = new Bridge(this);
         WebViewCompat.addWebMessageListener(web, "AMBridge", ours, bridge);
         try {
-            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("glass", Glass.can()).put("screen", screen()).put("token", freshToken() != null);
+            JSONObject init = new JSONObject().put("perm", notifyState()).put("bio", canBio()).put("version", BuildConfig.VERSION_NAME).put("tick", haptics.has()).put("glass", Glass.can()).put("glass2", Glass.can()).put("screen", screen()).put("token", freshToken() != null);
             String js = WebStore.str(getAssets().open("am-native.js")).replace("__AMN_INIT__", init.toString());
             WebViewCompat.addDocumentStartJavaScript(web, js, ours);
         } catch (Exception e) { throw new RuntimeException(e); }
