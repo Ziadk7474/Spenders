@@ -3,7 +3,6 @@ package com.almadhi.nexus;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
-import android.graphics.ImageDecoder;
 import android.graphics.Matrix;
 import android.graphics.Rect;
 import android.graphics.RenderEffect;
@@ -20,7 +19,6 @@ import android.webkit.WebView;
 
 import org.json.JSONObject;
 
-import java.nio.ByteBuffer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -60,10 +58,11 @@ final class Glass {
             });
         } catch (Throwable e) { w.post(() -> { broken(e, menu); r.ok(false); }); }
     }
+    /** kept in normal memory and sent to the graphics chip ahead of time. (Unpacked straight into the chip's own memory
+        it stopped the whole screen on the test phones as soon as the menu's words were drawn.) */
     private static Bitmap picture(String img) throws Exception {
         byte[] b = Base64.decode(img.substring(img.indexOf(',') + 1), 0);
-        try { return ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(b)), (d, i, s) -> d.setAllocator(ImageDecoder.ALLOCATOR_HARDWARE)); }
-        catch (Throwable e) { Bitmap m = BitmapFactory.decodeByteArray(b, 0, b.length); if (m == null) throw new Exception("picture"); m.prepareToDraw(); return m; }
+        Bitmap m = BitmapFactory.decodeByteArray(b, 0, b.length); if (m == null) throw new Exception("picture"); m.prepareToDraw(); return m;
     }
     private static BitmapShader shader(Bitmap m, Shader.TileMode t) { BitmapShader s = new BitmapShader(m, t, t); if (Build.VERSION.SDK_INT >= 33) s.setFilterMode(BitmapShader.FILTER_MODE_LINEAR); return s; }
     private static BitmapShader nothing() { return shader(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888), Shader.TileMode.CLAMP); }
