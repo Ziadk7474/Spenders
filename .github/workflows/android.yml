@@ -35,10 +35,10 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 22
     strategy:
       fail-fast: false
-      matrix: { api: ['37.2'] }
+      matrix: { api: ['37.2', '36'] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7

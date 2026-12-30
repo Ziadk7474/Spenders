@@ -186,6 +186,23 @@ def main():
             print('scrolling frames [count, middle ms, slow ms] (no graphics chip here):', A.ev(js, True)); w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors', not w, w[:2])
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
+        def t_parts():
+            """each part of the menu glass alone, with a live log, so a hang can be placed"""
+            sp.Popen(f'adb logcat -v time > {OUT}/live.txt', shell=True); A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(4)
+            def part(n, js, wait=1):
+                t = time.time(); r = None
+                try: r = A.ev(js, True)
+                except Exception as e: r = 'ERR ' + str(e)[:120]
+                a = time.time() - t; time.sleep(wait); t = time.time()
+                try: p = sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=40).stdout; open(f'{OUT}/p-{n}.png', 'wb').write(p); q = len(p)
+                except Exception: q = 'NO PICTURE'
+                print(f'   part {n}: {str(r)[:160]}  {a:.1f}s, picture {q} in {time.time()-t:.1f}s', flush=True); return q != 'NO PICTURE'
+            F = "(n,rv,a)=>{const d=devicePixelRatio,u=new Array(112).fill(0),p=(i,v)=>v.forEach((x,j)=>u[i*4+j]=x*1);p(0,[d,1,.25,.07]);p(1,[n,3*d,34*d,a]);p(2,[80*d,300*d,300*d,440*d]);p(3,[rv,0,1]);[[113,333,33,33],[190,333,33,33],[267,333,33,33],[344,333,33,33],[230,540,148,160],[230,730,148,26]].slice(0,n).forEach((q,i)=>{p(6+i,q.map(x=>x*d));p(13+i,[0,0,1,0]);p(21+i,q.map(x=>x*d))});p(20,[30*d,250*d,430*d,820*d]);AMNative.glass.menu.frame(u.join(','))}"
+            for n, js in (('snap', "AMNative.glass.menu.snap(30)"), ('empty', f"({F})(0,0,0)"), ('one', f"({F})(1,0,1)"), ('six', f"({F})(6,0,1)"), ('end', "AMNative.glass.menu.end()"),
+                          ('words', "(async()=>{const c=document.createElement('canvas');c.width=800;c.height=1100;const x=c.getContext('2d');x.font='60px sans-serif';for(let i=0;i<9;i++)x.fillText('Row number '+i,80,200+i*90);return await AMNative.glass.menu.set({img:c.toDataURL()})})()"),
+                          ('full', f"({F})(6,1,1)"), ('end2', "AMNative.glass.menu.end()")):
+                if not part(n, js): break
+        step('Menu parts', t_parts)
         def t_menu():
             """(1.4) the 3-dot menu on its own glass layer"""
             A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(5); adb('logcat', '-c')
