@@ -1,0 +1,26 @@
+android 17 | web view [('', 'com.google.android.webview, 149.0.7827.5')] | chrome ['149.0.7827.5']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 27.4s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 17; sdk_gphone64_x86_64 Build/CE4A.260930.018) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.5 Mobile Safari/537.36 AMNexus/1.4
+size 411,914,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Stress
+FAIL menu: stops at 1  · did not open
+isl 81012 | isl 81013 | pointerdown 82331 row-menu-btn | pointerup 82357 row-menu-btn m23-p m23-down | words 82510 | click 86213 row-menu-btn m23-p | words 86222 | words back true 111891
+true~true~on nat~true~page-records~true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors com.almadhi.nexus/.MainActivity
