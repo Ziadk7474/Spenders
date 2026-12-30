@@ -28,7 +28,8 @@ import java.util.concurrent.Executors;
     Android 13 and newer; older phones keep the web version.
       layer 1  the bottom bar, the switches, the notices
       layer 2  (1.4) the 3-dot menu, with its own small shader. What is behind it is blurred once, when the finger lands,
-               and not again for every point of every frame.
+               and not again for every point of every frame. Only one layer is on the screen at a time: while the menu is
+               open the bottom bar is a sharp picture taken at the same moment. (Both stacked froze the test phones.)
     (1.4) Pictures are unpacked and handed to the graphics chip on their own thread: on the drawing thread that was a
     freeze of a tenth of a second, right in the middle of an animation. */
 final class Glass {
@@ -47,7 +48,7 @@ final class Glass {
         try {
             String src = o.optString("src"), img = o.optString("img"); final int n = o.optInt("n", 32);
             final RuntimeShader s = src.isEmpty() ? null : new RuntimeShader(src);
-            if (s != null && menu) { s.setInputShader("words", nothing()); s.setInputShader("snap", nothing()); }
+            if (s != null && menu) { s.setInputShader("words", nothing()); s.setInputShader("snap", nothing()); s.setInputShader("bar", nothing()); }
             final BitmapShader p = img.isEmpty() ? null : shader(picture(img), Shader.TileMode.DECAL);
             w.post(() -> {
                 try {
@@ -68,18 +69,27 @@ final class Glass {
     private static BitmapShader nothing() { return shader(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888), Shader.TileMode.CLAMP); }
     private void broken(Throwable e, boolean menu) { Log.w("nexus", "glass", e); if (menu) { on2 = false; sh2 = null; } else { on = false; sh = null; } apply(); }
 
-    /** what is on the screen now, small and soft: the menu's glass looks through this */
-    void snap(Window win, float radius, Bridge.Reply r) {
+    /** what is on the screen now, small and soft: the menu's glass looks through this. bar = the place of the bottom bar, kept sharp */
+    void snap(Window win, float radius, Rect bar, Bridge.Reply r) {
         if (Build.VERSION.SDK_INT < 33 || sh2 == null || w.getWidth() < 8 || w.getHeight() < 8) { r.ok(false); return; }
         final int k = 6; int[] at = new int[2]; w.getLocationInWindow(at);
         final Bitmap b = Bitmap.createBitmap(Math.max(1, w.getWidth() / k), Math.max(1, w.getHeight() / k), Bitmap.Config.ARGB_8888);
         final float sx = w.getWidth() / (float) b.getWidth(), sy = w.getHeight() / (float) b.getHeight();
+        final Rect q = new Rect(bar); boolean has = q.intersect(0, 0, w.getWidth(), w.getHeight()) && q.width() > 2 && q.height() > 2;
+        final int[] left = {has ? 2 : 1}; final Runnable half = () -> { if (--left[0] == 0) r.ok(sh2 != null); };
         try {
+            if (has) {
+                final Bitmap c = Bitmap.createBitmap(q.width(), q.height(), Bitmap.Config.ARGB_8888);
+                PixelCopy.request(win, new Rect(at[0] + q.left, at[1] + q.top, at[0] + q.right, at[1] + q.bottom), c, res -> {
+                    if (res != PixelCopy.SUCCESS) { r.ok(false); return; }
+                    try { BitmapShader s = shader(c, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setTranslate(q.left, q.top); s.setLocalMatrix(m); if (sh2 != null) sh2.setInputShader("bar", s); half.run(); } catch (Throwable e) { broken(e, true); r.ok(false); }
+                }, new Handler(Looper.getMainLooper()));
+            }
             PixelCopy.request(win, new Rect(at[0], at[1], at[0] + w.getWidth(), at[1] + w.getHeight()), b, res -> {
                 if (res != PixelCopy.SUCCESS) { Log.w("nexus", "glass snap " + res); r.ok(false); return; }
                 WORK.execute(() -> {
                     soften(b, Math.max(1, Math.round(radius / k)));
-                    w.post(() -> { try { BitmapShader s = shader(b, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(sx, sy); s.setLocalMatrix(m); if (sh2 != null) sh2.setInputShader("snap", s); r.ok(sh2 != null); } catch (Throwable e) { broken(e, true); r.ok(false); } });
+                    w.post(() -> { try { BitmapShader s = shader(b, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(sx, sy); s.setLocalMatrix(m); if (sh2 != null) sh2.setInputShader("snap", s); half.run(); } catch (Throwable e) { broken(e, true); r.ok(false); } });
                 });
             }, new Handler(Looper.getMainLooper()));
         } catch (Throwable e) { Log.w("nexus", "glass snap", e); r.ok(false); }
@@ -123,7 +133,7 @@ final class Glass {
     private void apply() {
         if (Build.VERSION.SDK_INT < 33) return;
         RenderEffect a = on && sh != null ? RenderEffect.createRuntimeShaderEffect(sh, "content") : null, b = on2 && sh2 != null ? RenderEffect.createRuntimeShaderEffect(sh2, "content") : null;
-        w.setRenderEffect(a == null ? b : b == null ? a : RenderEffect.createChainEffect(b, a));
+        w.setRenderEffect(b != null ? b : a);
     }
 
     /** the page shows its own bar again: take the glass away once that bar is really on the screen */

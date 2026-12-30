@@ -82,7 +82,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "installApk": bg.execute(() -> { try { Updater.run(a, o, r, p -> a.runOnUiThread(() -> { try { event("apk", new JSONObject().put("pct", p)); } catch (Exception ignored) { } })); } catch (Exception e) { Log.w("nexus", "update", e); r.fail("error", "Could not update. Try again"); } }); break;
             case "glass": Glass.WORK.execute(() -> a.glass.set(o, false, r)); break;
             case "glassMenu": Glass.WORK.execute(() -> a.glass.set(o, true, r)); break;
-            case "glassSnap": a.glass.snap(a.getWindow(), (float) o.optDouble("r", 40), r); break;
+            case "glassSnap": { org.json.JSONArray q = o.optJSONArray("b"); a.glass.snap(a.getWindow(), (float) o.optDouble("r", 40), q == null || q.length() != 4 ? new android.graphics.Rect() : new android.graphics.Rect(q.getInt(0), q.getInt(1), q.getInt(2), q.getInt(3)), r); break; }
             case "look": a.look(o); r.ok(a.screen()); break;
             case "edges": a.edges(o.optJSONArray("r")); r.ok(true); break;
             case "bio": a.bio(r); break;

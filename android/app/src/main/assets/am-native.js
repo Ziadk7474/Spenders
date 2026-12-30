@@ -216,7 +216,7 @@
   /* (1.4) the 3-dot menu has a layer of its own */
   if(INIT.glass2) window.AMNative.glass.menu = {
     set:function(o){ return call('glassMenu', o); },
-    snap:function(r){ return call('glassSnap', { r:r }); },
+    snap:function(r, b){ return call('glassSnap', { r:r, b:b || null }); },
     frame:function(csv){ window.AMBridge.postMessage('M' + csv); },
     end:function(){ window.AMBridge.postMessage('M'); }
   };
