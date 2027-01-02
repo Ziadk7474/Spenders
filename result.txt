@@ -1,0 +1,46 @@
+PASS app opens and asks to sign in
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+PASS sign-in opens Chrome
+PASS sign-in page is live
+PASS Google's own sign-in window opens
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app
+PASS PC saved a bill
+PASS bill from the PC shows in the APK
+PASS bill from the APK shows on the PC
+PASS both have the same bills
+PASS an edit made elsewhere arrives
+PASS glass bar is drawn by the phone
+PASS sliding opens the tab under the drop
+PASS menu open: the page draws its own bar
+PASS menu closed: glass is back
+PASS window open: glass is off
+PASS no glass errors
+PASS glass is there after coming back
+FAIL a notice is drawn by the phone as glass
+PASS it leaves by itself
+PASS card is glass too
+FAIL swipe up sends it away
+PASS a resting finger moves nothing
+PASS the switch is glass while it slides
+PASS and it switched to Sales
+PASS switch is back to normal
+PASS no glass errors at all
+PASS cold start dark-off
+PASS cold start light-off
+PASS cold start dark-on
+PASS a passing finger wakes no pill
+PASS App update says it is the newest
+PASS a newer Android app is offered
+PASS a file from another place is refused
+PASS asks for the install permission first
+PASS a changed file is refused
+FAIL Android's installer opens by itself
+PASS the update is installed
+PASS still signed in, same books after it
+PASS no crash in the whole test

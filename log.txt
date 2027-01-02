@@ -1,0 +1,85 @@
+android 16 | web view [('', 'com.google.android.webview, 133.0.6943.137')] | chrome ['133.0.6943.137']
+Performing Streamed Install
+Success
+
+── First start
+PASS app opens and asks to sign in  · 29.4s
+PASS books are not visible before sign-in
+PASS full screen seen by the app
+ua Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.6943.137 Mobile Safari/537.36 AMNexus/1.4
+size 412,915,2.625,412,915
+
+── Google sign-in
+PASS sign-in opens Chrome  · com.android.chrome/com.google.android.apps.chrome.IntentDispatcher
+PASS sign-in page is live
+PASS Google's own sign-in window opens  · ['Sign in - Google Accounts', 'Sign in with Google', 'Sign in', 'to continue to ', 'al-madhi-ledger.firebaseapp.com', 'Forgot email?', 'Next', 'Create account']
+PASS sign-in request has a secret code
+PASS a foreign sign-in answer is ignored
+PASS sign-in button works again after coming back
+PASS every request gets a new code
+PASS a stranger account gets "No access"
+PASS right account opens the app  · boss@example.com
+
+── Live sync
+PASS PC saved a bill
+PASS bill from the PC shows in the APK  · 0.59s
+PASS bill from the APK shows on the PC  · 0.00s
+PASS both have the same bills  · 2
+PASS an edit made elsewhere arrives
+
+── Glass
+PASS glass bar is drawn by the phone  · true,true,true
+    0 true,true,true true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors
+    1 true,true,true true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors
+    2 true,true,true true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors
+    3 true,true,true true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors
+    4 true,true,true true,true,true,false,0,300|58|false||#e8613a|Home|Bills|Paid|Vendors
+PASS sliding opens the tab under the drop
+PASS menu open: the page draws its own bar  · true,false,false
+PASS menu closed: glass is back  · true,true,true
+PASS window open: glass is off  · true,false,false
+scrolling frames [count, middle ms, slow ms] (no graphics chip here): {"glass":[7,350,433.4]}
+PASS no glass errors  · []
+PASS glass is there after coming back  · true,true,true
+
+── Notices
+FAIL a notice is drawn by the phone as glass  · idle~
+PASS it leaves by itself  · idle~
+PASS card is glass too  · on nat~MURAD KHAN TRADING
+ 12,500.00
+Cheque 004512 is due tomorrow
+Open
+1 h later
+Cleared
+FAIL swipe up sends it away  · idle~
+PASS a resting finger moves nothing
+PASS the switch is glass while it slides  · true
+PASS and it switched to Sales  · sales
+PASS switch is back to normal
+PASS no glass errors at all  · []
+
+── Cold start
+PASS cold start dark-off  · first-paint 848,first-contentful-paint 848
+PASS cold start light-off  · first-paint 868,first-contentful-paint 868
+PASS cold start dark-on  · first-paint 896,first-contentful-paint 896
+
+── Pull
+PASS a passing finger wakes no pill
+
+── App update
+PASS App update says it is the newest  · Nothing to install for normal updates
+PASS a newer Android app is offered
+PASS a file from another place is refused
+PASS asks for the install permission first  · com.android.settings/.Settings$ManageAppExternalSourcesActivity
+PASS a changed file is refused
+FAIL Android's installer opens by itself
+PASS the update is installed
+PASS still signed in, same books after it  · 5
+PASS no crash in the whole test  · []
+page errors: 1
+   01-02 07:23:47.083 I/nexus-js( 3729): ERROR ResizeObserver loop completed with undelivered notifications. @0
+
+43 passed, 3 failed
+  ✗ a notice is drawn by the phone as glass
+  ✗ swipe up sends it away
+  ✗ Android's installer opens by itself
