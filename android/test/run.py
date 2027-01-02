@@ -186,6 +186,24 @@ def main():
             print('scrolling frames [count, middle ms, slow ms] (no graphics chip here):', A.ev(js, True)); w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors', not w, w[:2])
             r = sh('input keyevent 3'); time.sleep(2); start(); time.sleep(2); A.attach(); ok('glass is there after coming back', until(lambda: g() == 'true,true,true', 8), g()); shot('gl-back')
         step('Glass', t_glass)
+        def t_cold():
+            """a cold start, filmed: one plain screen with the logo, never a half-coloured one"""
+            for n, th, intro in (('dark-off', 'dark', '0'), ('light-off', 'light', '0'), ('dark-on', 'dark', '1')):
+                A.ev(f"setTheme('{th}');localStorage.setItem('am_intro','{intro}')"); time.sleep(2)
+                for k in range(2):
+                    sh('input keyevent 3'); time.sleep(1.5); sh(f'am force-stop {PKG}'); time.sleep(2)
+                    f = sp.Popen(['adb', 'shell', f'screenrecord --bit-rate 20000000 --time-limit 14 /sdcard/c{k}.mp4']); time.sleep(1.5); start(); f.wait(30); adb('pull', f'/sdcard/c{k}.mp4', f'{OUT}/cold-{n}-{k}.mp4')
+                    A.attach(); until(lambda: A.ev(APPUP), 40); time.sleep(1)
+                ok(f'cold start {n}', A.ev(APPUP) and not A.ev("!!document.getElementById('amx-pre')||document.documentElement.classList.contains('amx-on')"), A.ev("(()=>{const n=performance.getEntriesByType('paint').map(e=>e.name+' '+Math.round(e.startTime));return n.join()})()"))
+            A.ev("localStorage.removeItem('am_intro');setTheme('light')"); time.sleep(1)
+        step('Cold start', t_cold)
+        def t_pull():
+            """a finger pulls down at the top of the cheque page, starting on the pills"""
+            A.ev("AMIsland.hide();navMain(null,'cheques')"); time.sleep(3); A.ev("document.getElementById('app-scroll').scrollTop=0"); time.sleep(1); c = json.loads(A.ev("(()=>{const r=document.querySelector('#page-cheques .m8-seg.m22-glide').getBoundingClientRect();return JSON.stringify([r.x+r.width*.6,r.y+r.height/2].map(v=>Math.round(v*devicePixelRatio)))})()"))
+            def pull(n): shot(f'pull-{n}-0'); sh('; '.join([f'input motionevent DOWN {c[0]} {c[1]}'] + [f'input motionevent MOVE {c[0]+i} {c[1]+i*40}' for i in range(1, 9)])); time.sleep(.5); shot(f'pull-{n}-1'); q = A.ev("[!!document.querySelector('.m80-seg,.m23-down,.m70-press'),document.getElementById('app-scroll').scrollTop].join()"); sh(f'input motionevent UP {c[0]+8} {c[1]+320}'); time.sleep(1.5); return q
+            ok('a passing finger wakes no pill', pull('new') == 'false,0')
+            A.ev("(()=>{const s=document.createElement('style');s.id='oldpull';s.textContent='html:not(#_#_#_#_#_#_#_#_),html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_),html:not(#_#_#_#_#_#_#_#_) body:not(#_#_#_#_#_#_#_#_) #m24-screen > #app-scroll{overscroll-behavior-y:contain!important}';document.head.append(s)})()"); time.sleep(.5); pull('old'); A.ev("document.getElementById('oldpull').remove()"); A.ev("navMain(null,'dashboard')")
+        step('Pull', t_pull)
         def t_stress():
             """opens and closes the 3-dot menu many times with real taps, light and dark: nothing may freeze"""
             A.ev("setTheme('light')"); [A.ev(BILL(40 + q, 900 + q), True) for q in range(4)]; A.ev("AMIsland.show=function(){};AMIsland.hide();navMain('purchase','records')"); time.sleep(3); A.ev('AMMenu.patience=30000;M80.patience=30000'); until(lambda: A.ev('M80.on') is True, 15); G = 0
@@ -221,7 +239,7 @@ def main():
             sh(f'input motionevent MOVE {x(.8)} {y}'); time.sleep(1); sh(f'input motionevent UP {x(.8)} {y}'); time.sleep(1.5)
             sh(f'input swipe {x(.5)} {y} {x(.5)} {max(5, y - 300)} 150'); ok('swipe up sends it away', until(lambda: 'idle' in nat(), 8), nat())
             t = json.loads(A.ev("(()=>{const c=[...document.querySelectorAll('.m8-switch')].filter(e=>e.offsetWidth)[0];return JSON.stringify([...c.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]}))})()")); y = int(t[0][1]); X = lambda q: int(t[0][0] + (t[1][0] - t[0][0]) * q)
-            sh(f'input motionevent DOWN {X(0)} {y}'); time.sleep(4); shot('tg-press'); k = A.ev("String(!!document.querySelector('.m80-seg'))"); ok('the switch is glass while held', k == 'true', k)
+            sh(f'input motionevent DOWN {X(0)} {y}'); time.sleep(1); ok('a resting finger moves nothing', A.ev("String(!!document.querySelector('.m80-seg'))") == 'false'); sh(f'input motionevent MOVE {X(.12)} {y}'); time.sleep(4); shot('tg-press'); k = A.ev("String(!!document.querySelector('.m80-seg'))"); ok('the switch is glass while it slides', k == 'true', k)
             for i in range(1, 5): sh(f'input motionevent MOVE {X(i/4)} {y}'); time.sleep(1.2); shot(f'tg-move{i}')
             sh(f'input motionevent UP {X(1)} {y}'); time.sleep(6); shot('tg-end'); ok('and it switched to Sales', A.ev("DB.mode") == 'sales', A.ev("DB.mode")); ok('switch is back to normal', A.ev("String(!!document.querySelector('.m80-seg'))") == 'false')
             w = [x for x in log().split('\n') if ' glass' in x and 'nexus' in x]; ok('no glass errors at all', not w, w[:2])
